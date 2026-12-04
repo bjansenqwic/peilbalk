@@ -5,7 +5,7 @@ async function dl(blob,name){if(DLN){try{await DLN.save({filename:name,data:blob
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()}
 /* ===== recorder ===== */
 function recChunk(l,r){const n=E.sr*RC.sec;if(!RC.ring||RC.ring[0].length!==n){RC.ring=[new Float32Array(n),new Float32Array(n)];RC.rp=0;RC.rf=0}
- if(!actv())return;const[A,B]=RC.ring;for(let i=0;i<l.length;i++){A[RC.rp]=l[i];B[RC.rp]=r[i];RC.rp=RC.rp+1===n?0:RC.rp+1}RC.rf=Math.min(n,RC.rf+l.length);
+ if(!actv())return;const[A,B]=RC.ring;for(let i=0;i<l.length;i++){A[RC.rp]=l[i];B[RC.rp]=r[i];RC.rp=RC.rp+1===n?0:RC.rp+1}RC.rf=Math.min(n,RC.rf+l.length);{const E2=RC.env=RC.env||[],seg=Math.max(64,Math.round(E.sr*.01));for(let o=0;o<l.length;o+=seg){let p=0;for(let i=o,e=Math.min(l.length,o+seg);i<e;i++){const a=Math.abs(l[i]),b=Math.abs(r[i]);if(a>p)p=a;if(b>p)p=b}E2.push(p)}if(E2.length>8000)E2.splice(0,E2.length-6000)}
  if(RC.on){RC.L.push(l);RC.R.push(r);RC.len+=l.length}}
 const recBits=()=>{const m=LAY.find(x=>x.t==='rec');return m?+m.s.bits:24};
 async function recToggle(){if(RC.on){RC.on=false;setStream();if(RC.len<E.sr*.2){toast('Opname te kort');return}const cat=a=>{const o=new Float32Array(RC.len);let p=0;for(const c of a){o.set(c,p);p+=c.length}return o};addTake(cat(RC.L),cat(RC.R),E.sr,'Opname '+stamp());RC.L=[];RC.R=[];return}
@@ -95,6 +95,7 @@ function modEl(m){const d=MT[m.t],el=document.createElement('section');el.classN
  for(const[a,l] of d.acts){const b=document.createElement('button');b.className='k';b.textContent=l;b.dataset.a=a;b.onclick=()=>act(m,a);mf.append(b)}
  const h=document.createElement('button');h.className='k';h.textContent='?';hint(h,'Uitleg bij deze module en zijn toetsen');h.onclick=()=>el.querySelector('.help').classList.toggle('show');mf.append(h);
  if(m.t==='rec'){const s=document.createElement('span');s.className='src';s.dataset.src='1';mf.append(s)}
+ el.querySelector('.disp').addEventListener('click',()=>{if(matchMedia('(hover:none)').matches)selMod(SELM===m?null:m)});
  const mh=el.querySelector('.mh');mh.onclick=e=>{if(e.target.closest('button'))return;selMod(m)};mh.ondblclick=e=>{if(!e.target.closest('button'))renameMod(m)};
  el.querySelector('[data-g]').onclick=e=>{selMod(m);gearMenu(m,e.currentTarget)};
  const ppb=el.querySelector('[data-pp]');if(ppb)ppb.onclick=()=>{m.frz=!m.frz;refreshKeys()};
@@ -164,9 +165,17 @@ function setSide(side){S.side=side;const sw=$('srcSw');sw.dataset.side=side;$$('
 function selectTab(k){takeStop();if(k!=='track')stopTrack(true);if(k!=='in')stopIn();if(k!=='tab')stopTab();E.kind=k;if(k==='in'&&S.side!=='ext')setSide('ext');if(k==='tab'&&S.side!=='int')setSide('int');setMon();uiLive()}
 function uiLive(){const on=S.side==='ext'?!!E.inNode:!!E.tabNode,g=$('liveGo'),i=$('liveInfo');if(!g)return;g.textContent=on?'■ Stop':'▶ Luisteren';g.classList.toggle('on',on);
  if(S.side==='ext'){const lab=E.inStream&&E.inStream.getAudioTracks()[0]?E.inStream.getAudioTracks()[0].label:'';i.textContent=on?'Luistert naar: '+(lab||'microfoon'):'Microfoon of gekoppeld apparaat';i.title=i.textContent}
- else{const lab=E.tabStream&&E.tabStream.getVideoTracks()[0]?E.tabStream.getVideoTracks()[0].label:'';i.textContent=on?'Luistert naar: '+(lab||'intern geluid'):CAN_INT?'Geluid van deze computer':'Intern geluid kan niet op dit apparaat';i.title=i.textContent}}
+ else{const lab=E.tabStream&&E.tabStream.getVideoTracks()[0]?E.tabStream.getVideoTracks()[0].label:'';i.textContent=on?'Luistert naar: '+(lab||'intern geluid'):CAN_INT?'Geluid van deze computer':'Bestand of microfoon';i.title=i.textContent}}
 const uiIn=uiLive,uiTab=uiLive;
-async function goInt(){if(!CAN_INT){toast('Een browser op een telefoon of tablet mag het geluid van andere apps niet opnemen. Gebruik Extern (de microfoon) of open Peilbalk op een computer met Chrome of Edge.',8000);setSide('ext');return}setSide('int');selectTab('tab');await startTab();uiLive()}
+/* bestand gedeeld vanuit een andere app (Android, geïnstalleerde app) */
+(async()=>{if(!/[?&]shared=1/.test(location.search)||!('caches' in self))return;try{const c=await caches.open('pb-share'),r=await c.match('shared-file');if(!r)return;const name=decodeURIComponent(r.headers.get('x-name')||'Gedeeld bestand'),b=await r.blob();await c.delete('shared-file');history.replaceState(null,'',location.pathname);await loadFile(new File([b],name,{type:b.type}),false);toast('Gedeeld bestand geopend: '+name+'. Tik op ▶ om af te spelen.',7000)}catch(e){}})();
+const IS_ANDROID=/Android/i.test(navigator.userAgent),IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,IS_STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function phoneIntMenu(){setSide('int');openMenu($('srcSw'),`<div style="padding:.35rem .6rem .1rem;font-weight:600">Intern geluid op je telefoon</div><div class="small" style="padding:0 .6rem .45rem;max-width:21rem">Telefoons laten een website het geluid van andere apps (Spotify, YouTube) niet opnemen. Dit kan wel:</div>
+ <button data-pf><b style="font-weight:500">Muziek- of videobestand kiezen</b><small>Uit Bestanden, Downloads, opnames of je galerij: wordt meteen geanalyseerd</small></button>
+ <button data-pm><b style="font-weight:500">Via de microfoon</b><small>Leg je telefoon bij de speaker; Peilbalk luistert mee</small></button>
+ ${IS_ANDROID?`<div class="foot">${IS_STANDALONE?'Tip: tik in een andere app op <b>Delen</b> en kies <b>Peilbalk</b>, dan opent het bestand hier.':'Tip: installeer Peilbalk (menu ⋮ → <b>App installeren</b>). Daarna kun je in andere apps op <b>Delen</b> tikken en <b>Peilbalk</b> kiezen.'}</div>`:IS_IOS?`<div class="foot">Tip voor iPhone: sla een spraakmemo of audiobestand op in <b>Bestanden</b> en kies het hier. Muziek uit Apple Music of Spotify is beveiligd en kan geen enkele app analyseren.</div>`:''}`,
+ mn=>{mn.querySelector('[data-pf]').onclick=()=>{closeMenu();$('fPhone').click()};mn.querySelector('[data-pm]').onclick=()=>{closeMenu();goExt()}})}
+async function goInt(){if(!CAN_INT){phoneIntMenu();return}setSide('int');selectTab('tab');await startTab();uiLive()}
 async function goExt(){setSide('ext');selectTab('in');await startIn();uiLive();extMenu()}
 async function extMenu(){const devs=await listDevs(),cur=E.inStream&&E.inStream.getAudioTracks()[0]?E.inStream.getAudioTracks()[0].getSettings().deviceId:'';const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
  const items=[{id:'',l:'Standaard (systeeminstelling)'}].concat(devs.map((d,i)=>({id:d.deviceId,l:d.label||'Ingang '+(i+1)})));
@@ -179,7 +188,8 @@ function uiTrack(){const has=!!E.track;$('play').disabled=!has;$('play').textCon
  $('ab').disabled=!(E.ref&&E.track);$('ab').textContent=E.ab==='B'?'B · referentie':'A/B';$('ab').classList.toggle('on',E.ab==='B');$('loop').classList.toggle('on',E.loop);$('loop').setAttribute('aria-pressed',E.loop);
  $('refInfo').textContent=E.ref?'Ref: '+E.ref.name.slice(0,22)+(E.ref.an?' · '+f1(E.ref.an.lufs)+' LUFS':' · analyseren…'):'';ovCache=null;if($('dVid').open)vUi()}
 $('play').onclick=togglePlay;$('loop').onclick=()=>{E.loop=!E.loop;if(E.playing&&E.kind==='track')playTrack(tpos());uiTrack()};$('ab').onclick=toggleAB;
-$('fTrack').onchange=e=>{loadFile(e.target.files[0],false);e.target.value=''};$('fRef').onchange=e=>{loadFile(e.target.files[0],true);e.target.value=''};
+$('fTrack').onchange=e=>{loadFile(e.target.files[0],false);e.target.value=''};
+$('fPhone').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;await loadFile(f,false);if(E.track){playTrack(0).then(()=>{if(E.ctx.state!=='running')toast('Tik op ▶ om af te spelen en te analyseren',6000)})}};$('fRef').onchange=e=>{loadFile(e.target.files[0],true);e.target.value=''};
 $('mono').onclick=()=>{setMono(!E.mono);refreshKeys()};
 $('ovw').onclick=e=>{if(!E.track)return;const r=e.currentTarget.getBoundingClientRect();seek((e.clientX-r.left)/r.width*tdur())};
 let ovCache=null;function drawOv(){const c=$('ovw');const rs=fit(c);const g=c.getContext('2d'),W=c.width,H=c.height;const b=E.ab==='B'&&E.ref?E.ref:E.track;
@@ -198,21 +208,22 @@ document.addEventListener('keydown',e=>{const mod=e.metaKey||e.ctrlKey;if(e.targ
  if(e.code==='Space'){e.preventDefault();togglePlay()}else if(e.key==='ArrowRight')seek(tpos()+5);else if(e.key==='ArrowLeft')seek(tpos()-5);else if(e.key==='b'||e.key==='B')toggleAB();else if(e.key==='m'||e.key==='M'){setMono(!E.mono);refreshKeys()}else if(e.key==='Escape')selMod(null)});
 
 /* ===== instellingen ===== */
-const THEMES=['nacht','grafiet','oceaan','bos','aubergine','studio','zand'];
-const CT_DEF={acc:'#ff5a1f',acc2:'#4cc3ff',warn:'#ff3b3b',b1:'#ff5a5a',b2:'#5ae07a',b3:'#5aa8ff',b4:'#d08cff',ink:'#e9eaec',tgt:'#c79bff',src:'#e8ecf4'};
+const THEMES=['grijs','nacht','grafiet','oceaan','bos','aubergine','studio','zand'];
+const CT_DEF={acc:'#f2a47c',acc2:'#8cc8f5',warn:'#ff3b3b',b1:'#ff5a5a',b2:'#5ae07a',b3:'#5aa8ff',b4:'#d08cff',ink:'#e9eaec',tgt:'#c79bff',src:'#e8ecf4'};
 const CT_LAB={acc:'Hoofdkleur',acc2:'Tweede kleur',warn:'Waarschuwing',b1:'Band laag',b2:'Band midden',b3:'Band hoog',b4:'Band lucht',ink:'Inkt (tekst)',tgt:'Doel (referentie)',src:'Bron (je track)'};
 const darkMQ=matchMedia('(prefers-color-scheme: dark)');darkMQ.addEventListener&&darkMQ.addEventListener('change',()=>{if(S.th==='systeem')applyS()});
-function applyS(){const r=document.documentElement,th=S.th==='systeem'?(darkMQ.matches?'nacht':'studio'):S.th==='eigen'?'nacht':S.th;r.dataset.th=THEMES.includes(th)?th:'nacht';
+function applyS(){const r=document.documentElement,th=S.th==='systeem'?(darkMQ.matches?'grijs':'studio'):S.th==='eigen'?'grijs':S.th;r.dataset.th=THEMES.includes(th)?th:'grijs';r.classList.toggle('flat',S.look!=='hw');
  for(const k of Object.keys(CT_DEF)){const v=S.th==='eigen'&&S.ct&&S.ct[k];if(v)r.style.setProperty('--'+k,v);else r.style.removeProperty('--'+k)}
  r.style.setProperty('--z',S.z);r.style.setProperty('--barH',S.barH+'px');readTheme();applySm();$('app').classList.toggle('onder',S.pos==='onder');
  $('zV').textContent=Math.round(S.z*100)+'%';$('hV').textContent=S.barH+' px';$('mV').textContent=S.sm.toFixed(2);$('ctBox').hidden=S.th!=='eigen';ovCache=null;for(const m of LAY)m.T={}}
 function ctUI(){const g=$('ctg');S.ct=Object.assign({},CT_DEF,S.ct||{});g.innerHTML=Object.keys(CT_DEF).map(k=>`<label><input type="color" data-c="${k}" value="${S.ct[k]}"> ${CT_LAB[k]}</label>`).join('')+'<button class="b" id="ctRst" type="button">Terug naar standaard</button>';
  $$('[data-c]',g).forEach(i=>i.oninput=()=>{S.ct[i.dataset.c]=i.value;applyS();save()});$('ctRst').onclick=()=>{S.ct=Object.assign({},CT_DEF);ctUI();applyS();save()}}
-function openSettings(){$('sTh').value=S.th;$('sZ').value=S.z;$('sH').value=S.barH;$('sSm').value=S.sm;$('sFps').value=S.fps;$('sTp').value=S.tp;$('sAbm').value=S.abm;$('sPos').value=S.pos||'boven';$('sHints').value=S.hints?'1':'0';ctUI();applyS();if(!$('dSet').open)$('dSet').showModal()}
+function openSettings(){$('sTh').value=S.th;$('sZ').value=S.z;$('sH').value=S.barH;$('sSm').value=S.sm;$('sFps').value=S.fps;$('sTp').value=S.tp;$('sAbm').value=S.abm;$('sPos').value=S.pos||'boven';$('sHints').value=S.hints?'1':'0';$('sLook').value=S.look||'plat';ctUI();applyS();if(!$('dSet').open)$('dSet').showModal()}
 $('setBtn').onclick=openSettings;
 $$('#dSet [data-tab]').forEach(b=>b.onclick=()=>{$$('#dSet [data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('#dSet [data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
 const bindS=(id,k,num,ev='change')=>$(id).addEventListener(ev,e=>{S[k]=num?+e.target.value:e.target.value;applyS();save()});
 bindS('sTh','th');bindS('sZ','z',1,'input');bindS('sH','barH',1,'input');bindS('sSm','sm',1,'input');bindS('sFps','fps',1);bindS('sTp','tp',1);bindS('sAbm','abm',1);bindS('sPos','pos');
+$('sLook').onchange=e=>{S.look=e.target.value;save();applyS()};
 $('sHints').onchange=e=>{S.hints=e.target.value==='1';save();renderRow()};
 $('mRst').onclick=()=>{LAY=PRE.Masteren.map(t=>newMod(t));SELM=null;renderRow();toast('Standaardlayout hersteld')};
 $('mPre').onclick=()=>{UP={};S.mp={};save();toast('Eigen presets gewist')};
@@ -327,8 +338,9 @@ document.addEventListener('visibilitychange',()=>{document.title=document.hidden
 
 /* ===== start ===== */
 applyS();
+if((S.ver||0)<2){S.th='systeem';S.look='plat';if(Array.isArray(S.lay))for(const x of S.lay)if(x.t==='sgram'&&x.s)x.s.cm='vuur';S.ver=2}
 if(Array.isArray(S.lay)&&S.lay.length)LAY=S.lay.filter(x=>MT[x.t]).map(x=>newMod(x.t,x.s,x.w,x.n));else LAY=PRE.Masteren.map(t=>newMod(t));
-resetMeters();renderRow();setFold(!!S.fold);uiTrack();setMono(false);if(!CAN_INT&&S.side==='int')S.side='ext';setSide(S.side);
+resetMeters();renderRow();setFold(!!S.fold);uiTrack();setMono(false);setSide(S.side);
 (async()=>{try{if(S.side==='ext'&&navigator.permissions){const p=await navigator.permissions.query({name:'microphone'});if(p.state==='granted'){selectTab('in');await startIn();uiLive();if(E.ctx&&E.ctx.state!=='running')toast('Peilbalk luistert naar extern geluid. Klik ergens op de pagina als de meters nog stilstaan.',6000)}}}catch(e){}})();
 document.fonts&&document.fonts.ready.then(()=>{ovCache=null});
 requestAnimationFrame(frame);

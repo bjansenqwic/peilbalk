@@ -1,5 +1,5 @@
 let ctxP=null;
-function ensureCtx(){if(!ctxP)ctxP=initCtx();return ctxP.then(()=>E.ctx.resume())}
+function ensureCtx(){if(!ctxP)ctxP=initCtx();return ctxP.then(()=>Promise.race([E.ctx.resume().catch(()=>{}),new Promise(r=>setTimeout(r,400))]))}
 
 /* analyse-graaf: analysers + meter-worklet; ook gebruikt voor snel (offline) video maken */
 function anaGraph(ctx,inp,sp,mkNode,pull){const N={};const G=(v=1)=>{const x=ctx.createGain();x.gain.value=v;return x};const z=G(0);z.connect(ctx.destination);

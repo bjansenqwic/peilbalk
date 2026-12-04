@@ -17,7 +17,7 @@ html[data-th=nacht]{--bg:#0f1012;--pan:#17181b;--ink:#e9eaec;--mut:#8d929a;--lin
 html[data-th=grafiet]{--bg:#1d1f22;--pan:#26282c;--ink:#ececec;--mut:#9a9da3;--line:#383b40;--acc:#f5c542;--acc2:#7ee0b0;color-scheme:dark}
 html[data-th=oceaan]{--bg:#0b1620;--pan:#102231;--ink:#e2f1fb;--mut:#86a6bb;--line:#1f3a4f;--acc:#39c6ff;--acc2:#ff7a59;color-scheme:dark}
 html[data-th=bos]{--bg:#0f1611;--pan:#172219;--ink:#e5efe6;--mut:#8fa593;--line:#26352a;--acc:#7bdc6b;--acc2:#ffb347;color-scheme:dark}
-html[data-th=studio]{--bg:#e8e9eb;--pan:#f7f7f8;--ink:#111214;--mut:#5d6168;--line:#cfd1d5;--acc:#ff4f00;--acc2:#1f8fff;color-scheme:light}
+html[data-th=studio]{--bg:#e8e9eb;--pan:#f7f7f8;--ink:#111214;--mut:#5d6168;--line:#cfd1d5;--acc:#ec8a5c;--acc2:#1f8fff;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{font-size:calc(15px*var(--z))}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 Geist,system-ui,sans-serif;overflow-x:clip}
@@ -153,6 +153,7 @@ dialog{background:linear-gradient(180deg,var(--face1),var(--face2))}
 
 /* ===== balk-indeling ===== */
 :root{--warn:#ff3b3b;--b1:#ff5a5a;--b2:#5ae07a;--b3:#5aa8ff;--b4:#d08cff;--tgt:#c79bff;--src:#e8ecf4}
+html[data-th=grijs]{--bg:#1b1b1b;--pan:#2d2d2d;--ink:#e8e8e8;--mut:#9a9a9a;--line:#3d3d3d;--acc:#f2a47c;--acc2:#8cc8f5;--face1:#2f2f2f;--face2:#2a2a2a;--well:#262626;color-scheme:dark}
 html[data-th=aubergine]{--bg:#17111d;--pan:#21182a;--ink:#efe6f5;--mut:#a493b3;--line:#3a2c47;--acc:#ff7ad9;--acc2:#7ee0ff;--face1:#2a2033;--face2:#1d1625;color-scheme:dark}
 html[data-th=zand]{--bg:#ece5d8;--pan:#f6f1e7;--ink:#2a2219;--mut:#6f6455;--line:#d6cbb6;--acc:#d9622b;--acc2:#2f7f9e;--face1:#efe7d8;--face2:#e0d5c1;color-scheme:light}
 .app{display:flex;flex-direction:column;min-height:100vh}
@@ -187,7 +188,7 @@ html[data-th=zand]{--bg:#ece5d8;--pan:#f6f1e7;--ink:#2a2219;--mut:#6f6455;--line
 .row.bar .mod .mh b[contenteditable=true]{outline:1px solid var(--acc);padding:0 .3rem;border-radius:3px;background:var(--well)}
 .row.bar .mod .mf{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:.25rem;gap:2px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82) 40%);opacity:0;transition:opacity .14s ease;pointer-events:none}
 .row.bar .mod:hover .mf,.row.bar .mod.sel .mf,.row.bar .mod .mf:focus-within{opacity:1;pointer-events:auto}
-@media (hover:none){.row.bar .mod .mf{opacity:1;pointer-events:auto}.row.bar .mod .mh{transform:none}}
+@media (hover:none){.row.bar .mod .mf{opacity:1;pointer-events:auto}}
 .row.bar .mod .k{min-height:1.7rem;font-size:.74rem;padding:0 .45rem;background:rgba(30,32,37,.92);color:#e6e9ee}
 .row.bar .mod .k.on{color:#fff}
 .row.bar .mod.sel{outline:2px solid var(--acc);outline-offset:-2px}
@@ -211,12 +212,32 @@ html[data-th=zand]{--bg:#ece5d8;--pan:#f6f1e7;--ink:#2a2219;--mut:#6f6455;--line
 .menu .opts button{padding:.35rem .6rem;font-size:.9rem}
 .menu .opts button.cur{color:var(--acc)}
 .menu .opts button.cur::before{content:"● ";font-size:.6rem;vertical-align:middle}
+.menu button small{display:block;color:var(--mut);font-size:.78rem}
+.menu .foot b{color:var(--ink)}
 .menu .foot{border-top:1px solid var(--line);margin-top:.3rem;padding:.5rem .6rem .3rem;font-size:.8rem;color:var(--mut);min-height:2.8rem;max-width:22rem}
 .menu .pr{display:flex;align-items:center}
 .menu .pr>button:first-child{flex:1}
 .menu .pr .ib{min-width:1.8rem;min-height:1.8rem}
 .menu input[type=text]{min-height:2rem;border:1px solid var(--line);border-radius:.4rem;background:var(--bg);color:var(--ink);padding:0 .5rem;margin:.2rem .5rem;width:calc(100% - 1rem)}
 .menu button:disabled{opacity:.4}
+
+/* ===== platte afwerking (standaard) ===== */
+html.flat .top,html.flat dialog{background:var(--face1);box-shadow:none;border-color:#111}
+html.flat .b,html.flat .k{background:var(--line);border-color:transparent;box-shadow:none}
+html.flat .b:hover:not(:disabled),html.flat .k:hover{background:color-mix(in srgb,var(--line) 70%,var(--ink) 18%)}
+html.flat .b.on{background:var(--acc);color:#1b1b1b;box-shadow:none}
+html.flat .b.rec,html.flat .k.red{background:#e8251f;color:#fff}
+html.flat .seg,html.flat .srcsw{background:#1b1b1b;box-shadow:none;border-color:#111}
+html.flat .srcsw .knob{background:var(--acc);box-shadow:none}
+html.flat .srcsw button[aria-pressed=true]{color:#1b1b1b}
+html.flat .row.bar .mod .mh{background:var(--face1);border-bottom:1px solid #111}
+html.flat .row.bar .mod .k{background:#3a3a3a;color:#e6e6e6}
+html.flat .row.bar .mod .k.on{color:#1b1b1b;background:var(--acc);padding-left:.45rem}
+html.flat .row.bar .mod .k.on::before{display:none}
+html.flat .mod.hw::before,html.flat .mod.hw::after{display:none}
+html.flat .brand i{box-shadow:none}
+html.flat body{background:var(--bg)}
+html.flat .menu{background:var(--face1);border-color:#111}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -239,7 +260,7 @@ html[data-th=zand]{--bg:#ece5d8;--pan:#f6f1e7;--ink:#2a2219;--mut:#6f6455;--line
     <span class="small" id="liveInfo">Geluid van deze computer</span>
   </div>
   <div class="sp" id="pTrack">
-    <label class="b" title="Open een audiobestand, of sleep het op de pagina">Track…<input type="file" id="fTrack" accept="audio/*,video/*"></label>
+    <label class="b" title="Open een audiobestand, of sleep het op de pagina">Track…<input type="file" id="fTrack" accept="audio/*,video/*"></label><input type="file" id="fPhone" accept="audio/*,video/*" hidden>
     <button class="b" id="play" disabled aria-label="Afspelen" title="Afspelen / pauze (spatie)">▶</button>
     <canvas class="ovw" id="ovw" title="Klik om te spoelen"></canvas>
     <span class="num small" id="tTime">0:00 / 0:00</span>
@@ -276,9 +297,10 @@ html[data-th=zand]{--bg:#ece5d8;--pan:#f6f1e7;--ink:#2a2219;--mut:#6f6455;--line
     <label class="f">Afvlakking analyzers <span class="num" id="mV"></span><input type="range" id="sSm" min="0" max="0.9" step="0.05"></label>
   </div>
   <div class="db sgrid" data-pane="wrg" hidden>
-    <label class="f">Kleurthema<select id="sTh"><option value="systeem">Systeem volgen (licht/donker)</option><option value="nacht">Nacht</option><option value="grafiet">Grafiet</option><option value="oceaan">Oceaan</option><option value="bos">Bos</option><option value="aubergine">Aubergine</option><option value="studio">Studio (licht)</option><option value="zand">Zand (licht)</option><option value="eigen">Eigen thema…</option></select></label>
+    <label class="f">Kleurthema<select id="sTh"><option value="systeem">Systeem volgen (licht/donker)</option><option value="grijs">Grijs</option><option value="nacht">Nacht</option><option value="grafiet">Grafiet</option><option value="oceaan">Oceaan</option><option value="bos">Bos</option><option value="aubergine">Aubergine</option><option value="studio">Studio (licht)</option><option value="zand">Zand (licht)</option><option value="eigen">Eigen thema…</option></select></label>
     <label class="f">Weergavezoom <span class="num" id="zV"></span><input type="range" id="sZ" min="1" max="2" step="0.1"></label>
     <label class="f">Hoogte balk <span class="num" id="hV"></span><input type="range" id="sH" min="120" max="900" step="10"></label>
+    <label class="f">Stijl van de modules<select id="sLook"><option value="plat">Plat (standaard)</option><option value="hw">Hardware (glas, VU-wijzerplaat, bandrecorder)</option></select></label>
     <label class="f">Hints bij toetsen<select id="sHints"><option value="0">Uit</option><option value="1">Aan</option></select></label>
     <div class="f" id="ctBox" style="grid-column:1/-1" hidden><span>Eigen thema</span><div class="ctg" id="ctg"></div></div>
   </div>

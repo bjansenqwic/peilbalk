@@ -10,7 +10,7 @@ const stamp=()=>{const d=new Date();return d.getHours()+'.'+String(d.getMinutes(
 let toastT;const toast=(t,ms=3800)=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),ms)};
 const sleep0=()=>new Promise(r=>setTimeout(r));
 
-const DEF={th:'systeem',acc:'',z:1,fps:60,view:'rows',barH:340,sm:.6,tgt:-14,tp:-1,abm:1,lay:null,side:'int',dev:'',monIn:false,pos:'boven',hints:false,fold:false,ct:null,mp:{}};
+const DEF={th:'systeem',acc:'',z:1,fps:60,view:'rows',barH:340,sm:.6,tgt:-14,tp:-1,abm:1,lay:null,side:'int',dev:'',monIn:false,pos:'boven',hints:false,look:'plat',fold:false,ct:null,mp:{}};
 let S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('pb.s')||'{}'))}catch(e){}
 let UP={};try{UP=JSON.parse(localStorage.getItem('pb.p')||'{}')}catch(e){}
 let LAY=[],uid=0,saveT;
