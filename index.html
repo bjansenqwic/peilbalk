@@ -38,6 +38,7 @@ button,select,input{font:inherit;color:inherit}
 .b:disabled{opacity:.4;cursor:not-allowed}
 .b input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 select.b{padding-right:.4rem}
+a.b{text-decoration:none;color:inherit}
 .sp{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 .ovw{width:clamp(140px,20vw,300px);height:2.5rem;background:#08090a;border-radius:.5rem;cursor:pointer;display:block}
 .small{font-size:.85rem;color:var(--mut)}
@@ -175,7 +176,8 @@ html[data-th=zand]{--bg:#ece5d8;--pan:#f6f1e7;--ink:#2a2219;--mut:#6f6455;--line
 .strip::-webkit-scrollbar{display:none}
 .strip>*{flex:none}
 .strip .right{margin-left:auto}
-.strip #pTrack{flex:1 1 auto;flex-wrap:nowrap;min-width:0}
+.strip #pTrack{flex:1 1 auto;flex-wrap:nowrap;min-width:auto}
+@media(max-width:1480px){#liveInfo{display:none}}
 .strip #pTrack>*{flex:none}
 .strip .ovw{flex:1 1 160px!important;width:auto;min-width:120px;max-width:420px}
 @media(max-width:760px){.strip{flex-wrap:wrap}.strip .right{margin-left:0}}
@@ -307,6 +309,8 @@ html.flat .menu{background:var(--face1);border-color:#111}
   </div>
   <div class="db" data-pane="ond" hidden>
     <div class="row2b"><button class="b" id="mRst">Standaardlayout herstellen</button><button class="b" id="mPre">Eigen presets wissen</button><button class="b" id="mAll">Alle instellingen wissen</button></div>
+    <div class="row2b" id="appRow"><a class="b" id="apkLink" href="https://github.com/bjansenqwic/peilbalk/releases/latest/download/Peilbalk.apk">Android-app downloaden (APK)</a><button class="b" id="updBtn" hidden>Controleer op updates</button></div>
+    <p class="small" id="appNote">De Android-app kan ook het geluid van andere apps (Spotify, YouTube) analyseren. Installeren: open de APK op je telefoon en sta installeren uit deze bron toe.</p>
     <p class="small" style="margin:0">Instellingen, layouts en presets worden alleen in deze browser bewaard. Sneltoetsen: spatie afspelen · ← → spoelen · B A/B · M mono · Delete module verwijderen · Ctrl+D dupliceren · Ctrl+R hernoemen · Ctrl+, instellingen · Ctrl+Shift+F volledig scherm.</p>
   </div>
 </dialog>
@@ -3655,13 +3659,13 @@ async function startIn(){await ensureCtx();takeStop();stopTrack(true);stopTab();
  catch(e){if(id){S.dev='';save();return startIn()}toast(window.claude?'In de online versie op claude.ai is de microfoon geblokkeerd. Open Peilbalk.html op je computer of zet hem op een eigen https-site.':'Geen toegang tot de microfoon of het apparaat. Sta microfoontoegang toe (slotje in de adresbalk).',8000);uiIn();return}
  E.inNode=E.ctx.createMediaStreamSource(E.inStream);E.inNode.connect(E.inp);E.kind='in';setMon();resetMeters();uiIn();E.inStream.getAudioTracks()[0].onended=()=>stopIn()}
 function stopIn(){if(E.inNode){E.inNode.disconnect();E.inNode=null}if(E.inStream){E.inStream.getTracks().forEach(t=>t.stop());E.inStream=null}uiIn()}
-async function startTab(){await ensureCtx();
+async function startTab(){if(NATIVE)return startNative();await ensureCtx();
  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('Intern geluid opnemen kan alleen in Chrome of Edge op een computer. Op telefoons staat de browser dit niet toe.',7000);return}
  let st;try{st=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},systemAudio:'include',windowAudio:'system',restrictOwnAudio:true,selfBrowserSurface:'exclude'})}catch(e){return}
  if(!st.getAudioTracks().length){st.getTracks().forEach(t=>t.stop());toast('Er kwam geen geluid mee. Kies opnieuw en zet het delen van audio aan (tabaudio, vensteraudio of systeemaudio).',7000);return}
  takeStop();stopTrack(true);stopIn();stopTab();E.tabStream=st;E.tabNode=E.ctx.createMediaStreamSource(new MediaStream(st.getAudioTracks()));E.tabNode.connect(E.inp);E.kind='tab';setMon();resetMeters();
  st.getAudioTracks()[0].onended=()=>stopTab();uiTab()}
-function stopTab(){if(E.tabNode){E.tabNode.disconnect();E.tabNode=null}if(E.tabStream){E.tabStream.getTracks().forEach(t=>t.stop());E.tabStream=null}uiTab()}
+function stopTab(){if(NATIVE)stopNative();if(E.tabNode){E.tabNode.disconnect();E.tabNode=null}if(E.tabStream){E.tabStream.getTracks().forEach(t=>t.stop());E.tabStream=null}uiTab()}
 
 async function loadFile(f,isRef){if(!f)return;await ensureCtx();toast((isRef?'Referentie':'Track')+' inlezen: '+f.name,9000);let buf;
  try{buf=await E.ctx.decodeAudioData(await f.arrayBuffer())}catch(e){toast('Kon '+f.name+' niet lezen. Probeer wav, mp3, flac, ogg of m4a.');return}
@@ -3672,9 +3676,44 @@ async function loadFile(f,isRef){if(!f)return;await ensureCtx();toast((isRef?'Re
  toast((isRef?'Referentie':'Track')+' geanalyseerd: '+f1(o.an.lufs)+' LUFS geïntegreerd, piek '+f1(o.an.pk)+' dBFS')}
 
 function setSolo(b){E.solo=b||null;if(!E.sHP)return;const ny=E.ctx.sampleRate/2-100,R={lo:[10,200],mid:[200,2000],hi:[2000,8000],air:[8000,ny]}[E.solo]||[10,ny];E.sHP.frequency.value=R[0];E.sLP.frequency.value=Math.min(R[1],ny)}
+/* ===== Android-app (Capacitor): intern geluid, opslaan, gedeelde bestanden, updates ===== */
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const NP=NATIVE?{sa:Capacitor.registerPlugin('SystemAudio'),fs:Capacitor.registerPlugin('Filesystem'),sh:Capacitor.registerPlugin('Share')}:null;
+const FEED_SRC=`class PBFeed extends AudioWorkletProcessor{constructor(o){super();this.N=1<<17;this.L=new Float32Array(this.N);this.R=new Float32Array(this.N);this.w=0;this.rd=0;this.r=o.processorOptions.ratio;this.prime=true;
+ this.port.onmessage=e=>{const d=e.data,N=this.N;for(let i=0;i+1<d.length;i+=2){const k=this.w%N;this.L[k]=d[i];this.R[k]=d[i+1];this.w++}}}
+ process(_,outs){const o=outs[0],L=o[0],R=o[1]||o[0],n=L.length,r=this.r,N=this.N;let av=this.w-this.rd;
+  if(this.prime){if(av<2400){L.fill(0);R.fill(0);return true}this.prime=false}
+  if(av<n*r+2){L.fill(0);R.fill(0);this.prime=true;return true}
+  if(av>14400)this.rd=this.w-2400;
+  for(let k=0;k<n;k++){const p=this.rd+k*r,i=Math.floor(p),f=p-i,a=i%N,b=(i+1)%N;L[k]=this.L[a]+(this.L[b]-this.L[a])*f;R[k]=this.R[a]+(this.R[b]-this.R[a])*f}
+  this.rd+=n*r;return true}}
+registerProcessor('pbfeed',PBFeed);`;
+async function feedNode(sr){const ctx=E.ctx;if(!E.feedOk){try{await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([FEED_SRC],{type:'text/javascript'})))}catch(e){await ctx.audioWorklet.addModule('data:text/javascript;base64,'+btoa(FEED_SRC))}E.feedOk=1}
+ const n=new AudioWorkletNode(ctx,'pbfeed',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{ratio:sr/ctx.sampleRate}});
+ n.push=b64=>{const s=atob(b64),len=s.length>>1,f=new Float32Array(len);for(let i=0,j=0;i<len;i++,j+=2){let v=s.charCodeAt(j)|s.charCodeAt(j+1)<<8;if(v&32768)v-=65536;f[i]=v/32768}n.port.postMessage(f,[f.buffer])};return n}
+async function startNative(){await ensureCtx();let r;
+ try{r=await NP.sa.start()}catch(e){const c=e&&e.code;toast(c==='UNSUPPORTED'?'Intern geluid opnemen kan vanaf Android 10.':c==='DENIED'?'Geen toestemming gegeven. Tik nogmaals op Intern en kies Starten (hele scherm).':'Intern geluid starten lukte niet: '+(e&&e.message||e),7000);return}
+ takeStop();stopTrack(true);stopIn();stopTab();
+ let node;try{node=await feedNode(r.sampleRate||48000)}catch(e){NP.sa.stop().catch(()=>{});toast('Audioverwerking starten lukte niet: '+(e&&e.message||e),7000);return}E.tabNode=node;E.tabStream=null;node.connect(E.inp);E.kind='tab';setMon();resetMeters();
+ E.nat=[await NP.sa.addListener('pcm',e=>node.push(e.d)),await NP.sa.addListener('state',e=>{if(e.state==='stopped'&&E.tabNode===node)stopTab();else if(e.state==='error')toast('Intern geluid: '+(e.message||'fout'),6000)})];
+ uiTab();toast('Peilbalk luistert nu mee met andere apps. Start je muziek in Spotify, YouTube of een andere app.',6000)}
+function stopNative(){if(!E.nat)return;E.nat.forEach(h=>h&&h.remove&&h.remove());E.nat=null;NP.sa.stop().catch(()=>{})}
+const b64of=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(b)});
+async function dlNative(blob,name){const CH=3<<20;let uri;toast('Opslaan: '+name+'…',20000);
+ try{if(!blob.size)uri=(await NP.fs.writeFile({path:name,data:'',directory:'CACHE'})).uri;
+  for(let o=0;o<blob.size;o+=CH){const d=await b64of(blob.slice(o,o+CH));if(!o)uri=(await NP.fs.writeFile({path:name,data:d,directory:'CACHE'})).uri;else await NP.fs.appendFile({path:name,data:d,directory:'CACHE'})}}
+ catch(e){toast('Opslaan lukte niet: '+(e&&e.message||e),7000);return}
+ try{const r=await NP.sa.saveDownload({uri,name,mime:blob.type||'application/octet-stream'});toast('Opgeslagen in Downloads › Peilbalk: '+name,6000);return}catch(e){}
+ try{await NP.sh.share({title:name,url:uri,dialogTitle:'Bewaar of deel '+name})}catch(e){}}
+async function openShared(r){if(!r||!r.path)return;try{const b=await(await fetch(Capacitor.convertFileSrc(r.path))).blob();await loadFile(new File([b],r.name||'Gedeeld bestand',{type:b.type}),false);toast('Geopend: '+(r.name||'gedeeld bestand')+'. Tik op ▶ om af te spelen.',6000)}catch(e){toast('Gedeeld bestand openen lukte niet',6000)}}
+const GH_REPO='bjansenqwic/peilbalk';
+async function checkUpdate(manual){if(!NATIVE)return;try{const me=await NP.sa.info(),r=await fetch('https://api.github.com/repos/'+GH_REPO+'/releases/latest',{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw 0;const j=await r.json(),m=/(\d+)$/.exec(j.tag_name||''),latest=m?+m[1]:0;
+  if(latest>(+me.versionCode||0)){const a=(j.assets||[]).find(a=>/\.apk$/.test(a.name));openMenu($('setBtn'),`<div style="padding:.4rem .6rem;font-weight:600">Nieuwe versie beschikbaar</div><div class="small" style="padding:0 .6rem .5rem;max-width:20rem">Je hebt versie ${me.versionName}, de nieuwste is ${j.tag_name}. Download de APK en tik erop om bij te werken; je instellingen blijven bewaard.</div><button data-u>Download update</button><button data-x>Later</button>`,mn=>{mn.querySelector('[data-u]').onclick=()=>{closeMenu();window.open(a?a.browser_download_url:j.html_url,'_system')};mn.querySelector('[data-x]').onclick=closeMenu})}
+  else if(manual)toast('Je hebt de nieuwste versie ('+me.versionName+')')}catch(e){if(manual)toast('Kon niet op updates controleren')}}
+if(NATIVE){document.documentElement.classList.add('native');setTimeout(async()=>{try{openShared(await NP.sa.takeShared());NP.sa.addListener('shared',openShared)}catch(e){}checkUpdate(false)},900)}
 /* ===== bestanden opslaan (ook in de online versie) ===== */
 let DLN=null;setTimeout(async()=>{try{if(window.claude&&claude.use)DLN=await claude.use('downloads')}catch(e){}},0);
-async function dl(blob,name){if(DLN){try{await DLN.save({filename:name,data:blob});toast('Opgeslagen: '+name)}catch(e){const c=e&&e.code;if(c==='declined')return;
+async function dl(blob,name){if(NATIVE)return dlNative(blob,name);if(DLN){try{await DLN.save({filename:name,data:blob});toast('Opgeslagen: '+name)}catch(e){const c=e&&e.code;if(c==='declined')return;
   toast(c==='rejected_extension'?'WAV-bestanden kunnen in de online versie niet worden opgeslagen (video wel). Gebruik daarvoor Peilbalk.html op je computer.':c==='host_unavailable'?'Opslaan lukt niet in deze app. Open de link in je browser.':'Opslaan lukte niet ('+(c||'onbekend')+')',8000)}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()}
 /* ===== recorder ===== */
@@ -3836,12 +3875,12 @@ function setFold(f){S.fold=!!f;$('barwrap').classList.toggle('folded',S.fold);$(
 $('foldBtn').onclick=()=>setFold(!S.fold);$('edge').ondblclick=()=>setFold(!S.fold);
 $('edge').onpointerdown=e=>{e.preventDefault();const ed=$('edge');ed.setPointerCapture(e.pointerId);const y0=e.clientY,h0=S.fold?0:S.barH,dir=S.pos==='onder'?-1:1;ed.onpointermove=ev=>{const h=h0+(ev.clientY-y0)*dir/S.z;if(h<70){if(!S.fold)setFold(true)}else{if(S.fold)setFold(false);S.barH=Math.round(clamp(h,120,900));document.documentElement.style.setProperty('--barH',S.barH+'px')}};ed.onpointerup=()=>{ed.onpointermove=null;save()}};
 /* ===== bovenbalk ===== */
-const CAN_INT=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
+const CAN_INT=NATIVE||!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
 function setSide(side){S.side=side;const sw=$('srcSw');sw.dataset.side=side;$$('button',sw).forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===side));save();uiLive()}
 function selectTab(k){takeStop();if(k!=='track')stopTrack(true);if(k!=='in')stopIn();if(k!=='tab')stopTab();E.kind=k;if(k==='in'&&S.side!=='ext')setSide('ext');if(k==='tab'&&S.side!=='int')setSide('int');setMon();uiLive()}
 function uiLive(){const on=S.side==='ext'?!!E.inNode:!!E.tabNode,g=$('liveGo'),i=$('liveInfo');if(!g)return;g.textContent=on?'■ Stop':'▶ Luisteren';g.classList.toggle('on',on);
  if(S.side==='ext'){const lab=E.inStream&&E.inStream.getAudioTracks()[0]?E.inStream.getAudioTracks()[0].label:'';i.textContent=on?'Luistert naar: '+(lab||'microfoon'):'Microfoon of gekoppeld apparaat';i.title=i.textContent}
- else{const lab=E.tabStream&&E.tabStream.getVideoTracks()[0]?E.tabStream.getVideoTracks()[0].label:'';i.textContent=on?'Luistert naar: '+(lab||'intern geluid'):CAN_INT?'Geluid van deze computer':'Bestand of microfoon';i.title=i.textContent}}
+ else{const lab=E.tabStream&&E.tabStream.getVideoTracks()[0]?E.tabStream.getVideoTracks()[0].label:'';i.textContent=on?'Luistert naar: '+(lab||'intern geluid'):CAN_INT?(NATIVE?'Geluid van andere apps':'Geluid van deze computer'):'Bestand of microfoon';i.title=i.textContent}}
 const uiIn=uiLive,uiTab=uiLive;
 /* bestand gedeeld vanuit een andere app (Android, geïnstalleerde app) */
 (async()=>{if(!/[?&]shared=1/.test(location.search)||!('caches' in self))return;try{const c=await caches.open('pb-share'),r=await c.match('shared-file');if(!r)return;const name=decodeURIComponent(r.headers.get('x-name')||'Gedeeld bestand'),b=await r.blob();await c.delete('shared-file');history.replaceState(null,'',location.pathname);await loadFile(new File([b],name,{type:b.type}),false);toast('Gedeeld bestand geopend: '+name+'. Tik op ▶ om af te spelen.',7000)}catch(e){}})();
@@ -4006,6 +4045,7 @@ async function vFastPar(){const tr=E.track;await ensureCtx();takeStop();stopTrac
 async function vRealtime(){await ensureCtx();selectTab('track');if(E.ab==='B'){E.ab='A';uiTrack()}resetMeters();vLayout();if(!vStart('track'))return;await playTrack(0,()=>setTimeout(vStop,600));setMon()}
 function vStop(){if(V.rec&&V.rec.state!=='inactive')V.rec.stop()}
 $('vFrame').checked=!!S.vFrame;$('vFrame').onchange=e=>{S.vFrame=e.target.checked;save();vLayout()};
+if(NATIVE){$('apkLink').hidden=true;$('updBtn').hidden=false;$('updBtn').onclick=()=>checkUpdate(true);$('appNote').textContent='Nieuwe versies verschijnen automatisch als melding. Je instellingen blijven bewaard bij bijwerken.'}
 $('vidBtn').onclick=()=>{if(!$('dVid').open){$('dVid').show();vMods();vUi()}else $('dVid').close()};
 $('vTrack').onclick=async()=>{if(!V.on)$('vOut').hidden=true;if(V.on){V.cancel=true;if(V.abort)V.abort();if(V.kind==='track'){stopTrack();vStop()}return}if(!E.track)return;PAR?vFastPar():FAST?vFast():vRealtime()};
 $('vLive').onclick=async()=>{if(V.on){vStop();return}$('vOut').hidden=true;await ensureCtx();if(!E.active)toast('De opname loopt. Start een bron (track, Intern of Extern) om geluid en beeld te krijgen.',6000);vLayout();vStart('live')};
@@ -4032,5 +4072,5 @@ document.fonts&&document.fonts.ready.then(()=>{ovCache=null});
 requestAnimationFrame(frame);
 }
 </script>
-<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"&&!window.Capacitor)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body></html>

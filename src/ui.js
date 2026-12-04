@@ -1,6 +1,6 @@
 /* ===== bestanden opslaan (ook in de online versie) ===== */
 let DLN=null;setTimeout(async()=>{try{if(window.claude&&claude.use)DLN=await claude.use('downloads')}catch(e){}},0);
-async function dl(blob,name){if(DLN){try{await DLN.save({filename:name,data:blob});toast('Opgeslagen: '+name)}catch(e){const c=e&&e.code;if(c==='declined')return;
+async function dl(blob,name){if(NATIVE)return dlNative(blob,name);if(DLN){try{await DLN.save({filename:name,data:blob});toast('Opgeslagen: '+name)}catch(e){const c=e&&e.code;if(c==='declined')return;
   toast(c==='rejected_extension'?'WAV-bestanden kunnen in de online versie niet worden opgeslagen (video wel). Gebruik daarvoor Peilbalk.html op je computer.':c==='host_unavailable'?'Opslaan lukt niet in deze app. Open de link in je browser.':'Opslaan lukte niet ('+(c||'onbekend')+')',8000)}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()}
 /* ===== recorder ===== */
@@ -162,12 +162,12 @@ function setFold(f){S.fold=!!f;$('barwrap').classList.toggle('folded',S.fold);$(
 $('foldBtn').onclick=()=>setFold(!S.fold);$('edge').ondblclick=()=>setFold(!S.fold);
 $('edge').onpointerdown=e=>{e.preventDefault();const ed=$('edge');ed.setPointerCapture(e.pointerId);const y0=e.clientY,h0=S.fold?0:S.barH,dir=S.pos==='onder'?-1:1;ed.onpointermove=ev=>{const h=h0+(ev.clientY-y0)*dir/S.z;if(h<70){if(!S.fold)setFold(true)}else{if(S.fold)setFold(false);S.barH=Math.round(clamp(h,120,900));document.documentElement.style.setProperty('--barH',S.barH+'px')}};ed.onpointerup=()=>{ed.onpointermove=null;save()}};
 /* ===== bovenbalk ===== */
-const CAN_INT=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
+const CAN_INT=NATIVE||!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
 function setSide(side){S.side=side;const sw=$('srcSw');sw.dataset.side=side;$$('button',sw).forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===side));save();uiLive()}
 function selectTab(k){takeStop();if(k!=='track')stopTrack(true);if(k!=='in')stopIn();if(k!=='tab')stopTab();E.kind=k;if(k==='in'&&S.side!=='ext')setSide('ext');if(k==='tab'&&S.side!=='int')setSide('int');setMon();uiLive()}
 function uiLive(){const on=S.side==='ext'?!!E.inNode:!!E.tabNode,g=$('liveGo'),i=$('liveInfo');if(!g)return;g.textContent=on?'■ Stop':'▶ Luisteren';g.classList.toggle('on',on);
  if(S.side==='ext'){const lab=E.inStream&&E.inStream.getAudioTracks()[0]?E.inStream.getAudioTracks()[0].label:'';i.textContent=on?'Luistert naar: '+(lab||'microfoon'):'Microfoon of gekoppeld apparaat';i.title=i.textContent}
- else{const lab=E.tabStream&&E.tabStream.getVideoTracks()[0]?E.tabStream.getVideoTracks()[0].label:'';i.textContent=on?'Luistert naar: '+(lab||'intern geluid'):CAN_INT?'Geluid van deze computer':'Bestand of microfoon';i.title=i.textContent}}
+ else{const lab=E.tabStream&&E.tabStream.getVideoTracks()[0]?E.tabStream.getVideoTracks()[0].label:'';i.textContent=on?'Luistert naar: '+(lab||'intern geluid'):CAN_INT?(NATIVE?'Geluid van andere apps':'Geluid van deze computer'):'Bestand of microfoon';i.title=i.textContent}}
 const uiIn=uiLive,uiTab=uiLive;
 /* bestand gedeeld vanuit een andere app (Android, geïnstalleerde app) */
 (async()=>{if(!/[?&]shared=1/.test(location.search)||!('caches' in self))return;try{const c=await caches.open('pb-share'),r=await c.match('shared-file');if(!r)return;const name=decodeURIComponent(r.headers.get('x-name')||'Gedeeld bestand'),b=await r.blob();await c.delete('shared-file');history.replaceState(null,'',location.pathname);await loadFile(new File([b],name,{type:b.type}),false);toast('Gedeeld bestand geopend: '+name+'. Tik op ▶ om af te spelen.',7000)}catch(e){}})();
@@ -332,6 +332,7 @@ async function vFastPar(){const tr=E.track;await ensureCtx();takeStop();stopTrac
 async function vRealtime(){await ensureCtx();selectTab('track');if(E.ab==='B'){E.ab='A';uiTrack()}resetMeters();vLayout();if(!vStart('track'))return;await playTrack(0,()=>setTimeout(vStop,600));setMon()}
 function vStop(){if(V.rec&&V.rec.state!=='inactive')V.rec.stop()}
 $('vFrame').checked=!!S.vFrame;$('vFrame').onchange=e=>{S.vFrame=e.target.checked;save();vLayout()};
+if(NATIVE){$('apkLink').hidden=true;$('updBtn').hidden=false;$('updBtn').onclick=()=>checkUpdate(true);$('appNote').textContent='Nieuwe versies verschijnen automatisch als melding. Je instellingen blijven bewaard bij bijwerken.'}
 $('vidBtn').onclick=()=>{if(!$('dVid').open){$('dVid').show();vMods();vUi()}else $('dVid').close()};
 $('vTrack').onclick=async()=>{if(!V.on)$('vOut').hidden=true;if(V.on){V.cancel=true;if(V.abort)V.abort();if(V.kind==='track'){stopTrack();vStop()}return}if(!E.track)return;PAR?vFastPar():FAST?vFast():vRealtime()};
 $('vLive').onclick=async()=>{if(V.on){vStop();return}$('vOut').hidden=true;await ensureCtx();if(!E.active)toast('De opname loopt. Start een bron (track, Intern of Extern) om geluid en beeld te krijgen.',6000);vLayout();vStart('live')};

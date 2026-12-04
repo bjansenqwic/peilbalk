@@ -35,3 +35,27 @@ De bron staat in `src/`:
 Na een wijziging: `./build.sh` bouwt `index.html` opnieuw.
 
 De DSP (K-weighting, true peak, tape) is geschreven als losse, platte code zodat die later naar C++ (bijv. een JUCE-plugin) overgezet kan worden.
+
+## Android-app
+
+De Android-app gebruikt dezelfde webcode (Capacitor) plus een eigen stukje Android-code dat het geluid van andere apps opneemt (`AudioPlaybackCapture`, Android 10+).
+
+- **Downloaden:** <https://github.com/bjansenqwic/peilbalk/releases/latest/download/Peilbalk.apk>. Open de APK op je telefoon en sta installeren uit deze bron toe.
+- **Intern geluid:** tik op **Intern** › **Luisteren** en kies *Starten* / *Hele scherm*. Android toont een melding zolang Peilbalk meeluistert. Apps die opnemen blokkeren (sommige streamingdiensten, beveiligde video) blijven stil.
+- **Delen:** in een andere app *Delen* › **Peilbalk** opent een audio- of videobestand direct.
+- **Opslaan:** video's en opnames komen in *Downloads/Peilbalk*.
+
+### Bijwerken
+
+Elke push naar `main` bouwt automatisch een nieuwe APK (GitHub Actions, `.github/workflows/android.yml`) en publiceert die als release. De app meldt zelf als er een nieuwe versie is; installeer de nieuwe APK over de oude heen, je instellingen blijven bewaard.
+
+Lokaal bouwen (met Android SDK): `npm ci && npm run sync && cd android && ./gradlew assembleRelease`.
+
+### Ondertekensleutel
+
+Alle APK's worden met dezelfde sleutel ondertekend, zodat updates over de vorige versie heen installeren. Standaard is dat `android/peilbalk.keystore` (wachtwoord `peilbalk`). Die staat openbaar in de repo; voor een app die je alleen zelf gebruikt is dat prima. Wil je een eigen, geheime sleutel:
+
+1. `keytool -genkeypair -keystore mijn.keystore -alias peilbalk -keyalg RSA -keysize 2048 -validity 20000`
+2. Ga op GitHub naar *Settings › Secrets and variables › Actions* en voeg toe: `KEYSTORE_BASE64` (uitvoer van `base64 -w0 mijn.keystore`), `KEYSTORE_PASSWORD`, en eventueel `KEY_ALIAS` en `KEY_PASSWORD`.
+
+Let op: na het wisselen van sleutel moet je de app één keer verwijderen en opnieuw installeren.

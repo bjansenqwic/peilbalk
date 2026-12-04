@@ -1,0 +1,79 @@
+name: Android-app (APK)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Webcode bouwen en naar Android kopiëren
+        run: |
+          npm ci
+          npm run sync
+
+      - name: Eigen ondertekensleutel (optioneel, uit secrets)
+        env:
+          KS: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "Eigen sleutel gebruikt"
+          else
+            echo "Standaardsleutel uit de repo gebruikt"
+          fi
+
+      - name: APK bouwen
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          [ -z "$KEYSTORE_PASSWORD" ] && unset KEYSTORE_PASSWORD
+          [ -z "$KEY_ALIAS" ] && unset KEY_ALIAS
+          [ -z "$KEY_PASSWORD" ] && unset KEY_PASSWORD
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk ../Peilbalk.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Peilbalk-apk
+          path: Peilbalk.apk
+
+      - name: Release publiceren
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-${{ github.run_number }}
+          name: Peilbalk Android ${{ github.run_number }}
+          body: |
+            Nieuwste Android-versie van Peilbalk, automatisch gebouwd uit ${{ github.sha }}.
+            Download **Peilbalk.apk** op je telefoon en tik erop om te installeren of bij te werken.
+          files: Peilbalk.apk
+          make_latest: true

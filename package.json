@@ -1,0 +1,19 @@
+{
+  "name": "peilbalk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Peilbalk audio-analyzer, web en Android",
+  "scripts": {
+    "www": "./build.sh && rm -rf www && mkdir -p www && cp index.html manifest.webmanifest icon-192.png icon-512.png www/",
+    "sync": "npm run www && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.0",
+    "@capacitor/core": "^7.4.0",
+    "@capacitor/filesystem": "^7.1.0",
+    "@capacitor/share": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.0"
+  }
+}

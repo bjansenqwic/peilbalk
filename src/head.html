@@ -38,6 +38,7 @@ button,select,input{font:inherit;color:inherit}
 .b:disabled{opacity:.4;cursor:not-allowed}
 .b input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 select.b{padding-right:.4rem}
+a.b{text-decoration:none;color:inherit}
 .sp{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 .ovw{width:clamp(140px,20vw,300px);height:2.5rem;background:#08090a;border-radius:.5rem;cursor:pointer;display:block}
 .small{font-size:.85rem;color:var(--mut)}
@@ -175,7 +176,8 @@ html[data-th=zand]{--bg:#ece5d8;--pan:#f6f1e7;--ink:#2a2219;--mut:#6f6455;--line
 .strip::-webkit-scrollbar{display:none}
 .strip>*{flex:none}
 .strip .right{margin-left:auto}
-.strip #pTrack{flex:1 1 auto;flex-wrap:nowrap;min-width:0}
+.strip #pTrack{flex:1 1 auto;flex-wrap:nowrap;min-width:auto}
+@media(max-width:1480px){#liveInfo{display:none}}
 .strip #pTrack>*{flex:none}
 .strip .ovw{flex:1 1 160px!important;width:auto;min-width:120px;max-width:420px}
 @media(max-width:760px){.strip{flex-wrap:wrap}.strip .right{margin-left:0}}
@@ -307,6 +309,8 @@ html.flat .menu{background:var(--face1);border-color:#111}
   </div>
   <div class="db" data-pane="ond" hidden>
     <div class="row2b"><button class="b" id="mRst">Standaardlayout herstellen</button><button class="b" id="mPre">Eigen presets wissen</button><button class="b" id="mAll">Alle instellingen wissen</button></div>
+    <div class="row2b" id="appRow"><a class="b" id="apkLink" href="https://github.com/bjansenqwic/peilbalk/releases/latest/download/Peilbalk.apk">Android-app downloaden (APK)</a><button class="b" id="updBtn" hidden>Controleer op updates</button></div>
+    <p class="small" id="appNote">De Android-app kan ook het geluid van andere apps (Spotify, YouTube) analyseren. Installeren: open de APK op je telefoon en sta installeren uit deze bron toe.</p>
     <p class="small" style="margin:0">Instellingen, layouts en presets worden alleen in deze browser bewaard. Sneltoetsen: spatie afspelen · ← → spoelen · B A/B · M mono · Delete module verwijderen · Ctrl+D dupliceren · Ctrl+R hernoemen · Ctrl+, instellingen · Ctrl+Shift+F volledig scherm.</p>
   </div>
 </dialog>
