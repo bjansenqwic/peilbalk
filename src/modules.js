@@ -229,9 +229,11 @@ function paintRec(g,W,H,m,dt,T,u){if(!T.pl||T.pk!==W+'x'+H){T.pl=recPlate(W,H,u)
 /* ===== compositie voor video (ook in workers) ===== */
 const MODN={loud:'Luidheid',vu:'VU-meter',spec:'Spectrum',sgram:'Spectrogram',scope:'Oscilloscoop',img:'Stereobeeld',hist:'Luidheidsverloop',tuner:'Stemapparaat',rec:'Recorder'};
 const WT={sgram:1.3,spec:1,scope:.6,loud:.75,vu:.8,img:.9,hist:.8,tuner:.6,rec:.9};
+const VSZ=[0,.6,1,1.65];
 function vCells(W,H,mods,title){const U=Math.min(W,H)/1080,pad=Math.round(34*U),head=Math.round((title?112:64)*U),fm=!!S.vFrame,gap=Math.round((fm?18:12)*U),land=W>H*1.2,cols=mods.length>=3&&land?2:mods.length>=4&&W===H?2:1,rows=[];
- for(let i=0;i<mods.length;i+=cols)rows.push(mods.slice(i,i+cols));const tw=rows.reduce((s,r)=>s+Math.max(...r.map(m=>WT[m.t]||1)),0),avail=H-head-pad*2-gap*Math.max(0,rows.length-1);let y=pad+head;const cells=[],lab=fm?Math.round(24*U):0,fr=fm?Math.round(8*U):0;
- for(const r of rows){const h=Math.round(avail*Math.max(...r.map(m=>WT[m.t]||1))/tw),w=(W-2*pad-gap*(r.length-1))/r.length;r.forEach((m,i)=>{const x=Math.round(pad+i*(w+gap)),iw=Math.round(w)-2*fr,ih=h-lab-fr;cells.push({m,x,y,w:Math.round(w),h,ix:x+fr,iy:y+lab,iw,ih,T:{}})});y+=h+gap}
+ let cur=[];for(const m of mods){const z=m.vsz||2;if(cols>1&&z===3){if(cur.length)rows.push(cur);rows.push([m]);cur=[];continue}cur.push(m);if(cur.length>=cols){rows.push(cur);cur=[]}}if(cur.length)rows.push(cur);
+ const rw=r=>Math.max(...r.map(m=>(WT[m.t]||1)*VSZ[m.vsz||2])),tw=rows.reduce((s,r)=>s+rw(r),0),avail=H-head-pad*2-gap*Math.max(0,rows.length-1);let y=pad+head;const cells=[],lab=fm?Math.round(24*U):0,fr=fm?Math.round(8*U):0;
+ for(const r of rows){const h=Math.round(avail*rw(r)/tw),tot=W-2*pad-gap*(r.length-1),sz=r.reduce((s,m)=>s+VSZ[m.vsz||2],0);let x=pad;r.forEach(m=>{const w=Math.round(tot*VSZ[m.vsz||2]/sz),iw=w-2*fr,ih=h-lab-fr;cells.push({m,x:Math.round(x),y,w,h,ix:Math.round(x)+fr,iy:y+lab,iw,ih,T:{}});x+=w+gap});y+=h+gap}
  cells.need=needOf(mods);cells.frame=fm;return cells}
 /* welke kanalen moeten geanalyseerd worden voor deze modules */
 function needOf(mods){const n={M:1};for(const m of mods)if(m.t==='spec'){if(m.s.ch==='lr'){n.L=1;n.R=1}if(m.s.ch==='ms')n.S=1}return Object.keys(n).join('')}

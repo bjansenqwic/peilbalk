@@ -238,7 +238,7 @@ const V={on:false,kind:'',rec:null,chunks:[],cells:[],sel:new Set(),t0:0,cancel:
 const VMIMES=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
 const vMime=window.MediaRecorder?VMIMES.find(m=>MediaRecorder.isTypeSupported(m))||'':'',vExt=vMime.includes('mp4')?'mp4':'webm';
 const vcv=$('vcv'),vg=vcv.getContext('2d');
-function vSelMods(){const ids=LAY.map(m=>m.id);V.ord=(V.ord||[]).filter(id=>ids.includes(id));for(const id of ids)if(!V.ord.includes(id))V.ord.push(id);return V.ord.filter(id=>V.sel.has(id)).map(id=>LAY.find(m=>m.id===id))}
+function vSelMods(){const ids=LAY.map(m=>m.id);V.ord=(V.ord||[]).filter(id=>ids.includes(id));for(const id of ids)if(!V.ord.includes(id))V.ord.push(id);const sz=S.vSz||{};return V.ord.filter(id=>V.sel.has(id)).map(id=>{const m=LAY.find(m=>m.id===id);m.vsz=sz[id]||2;return m})}
 function vMods(){const box=$('vMods'),ms=LAY;if(!V.sel.size||![...V.sel].some(id=>ms.some(m=>m.id===id))){V.sel=new Set(ms.filter(m=>m.t==='sgram'||m.t==='spec').map(m=>m.id));if(!V.sel.size)ms.slice(0,2).forEach(m=>V.sel.add(m.id))}
  vSelMods();box.innerHTML='';const byId=id=>ms.find(m=>m.id===id),mv=(id,d)=>{const i=V.ord.indexOf(id),j=i+d;if(j<0||j>=V.ord.length)return;[V.ord[i],V.ord[j]]=[V.ord[j],V.ord[i]];vMods()};
  V.ord.forEach((id,i)=>{const m=byId(id),r=document.createElement('div');r.className='vm'+(V.sel.has(id)?' on':'');r.draggable=!V.on;r.dataset.id=id;
@@ -248,7 +248,8 @@ function vMods(){const box=$('vMods'),ms=LAY;if(!V.sel.size||![...V.sel].some(id
   const h=document.createElement('span');h.className='grip';h.textContent='⋮⋮';h.title='Sleep om de volgorde te wijzigen';
   r.ondragstart=e=>{e.dataTransfer.setData('text/plain',id);r.classList.add('drag')};r.ondragend=()=>r.classList.remove('drag');r.ondragover=e=>e.preventDefault();
   r.ondrop=e=>{e.preventDefault();const from=e.dataTransfer.getData('text/plain');if(!from||from===id)return;V.ord.splice(V.ord.indexOf(from),1);V.ord.splice(V.ord.indexOf(id),0,from);vMods()};
-  r.append(h,l,up,dn);box.append(r)});
+  const zb=document.createElement('button'),ZL=['','Klein','Normaal','Groot'],cz=()=>(S.vSz||{})[id]||2;zb.className='b mini sz';zb.textContent=ZL[cz()];zb.title='Grootte in de video';zb.disabled=V.on;zb.onclick=()=>{S.vSz=S.vSz||{};S.vSz[id]=cz()%3+1;save();zb.textContent=ZL[cz()];vLayout()};
+  r.append(h,l,zb,up,dn);box.append(r)});
  if(!ms.length)box.textContent='Voeg eerst modules toe aan je balk';vLayout()}
 const vSize=()=>{const[a,b]=$('vFmt').value.split(':').map(Number),sc=+$('vRes').value;let W,H;if(a>=b){H=1080;W=Math.round(1080*a/b)}else{W=1080;H=Math.round(1080*b/a)}return[Math.round(W*sc/2)*2,Math.round(H*sc/2)*2]};
 function vLayout(){const[W,H]=vSize();vcv.width=W;vcv.height=H;V.cells=vCells(W,H,vSelMods(),$('vTitle').value.trim())}
@@ -304,7 +305,7 @@ async function vFastPar(){const tr=E.track;await ensureCtx();takeStop();stopTrac
  const vc=await pickVideo(W,H),ac=await pickAudio(sr);if(!vc||!ac)return vRealtime();
  V.on=true;V.kind='fast';V.cancel=false;V.prog=0;V.workers=nW;vUi();const t0=performance.now();
  const Q=Math.ceil(Math.round(sr*.1)/128)*128,L=buf.getChannelData(0),R=buf.numberOfChannels>1?buf.getChannelData(1):L,fonts=await getFonts(),title=$('vTitle').value.trim();
- const mods=vSelMods().map(m=>({t:m.t,s:JSON.parse(JSON.stringify(m.s)),id:m.id,frz:false})),sgs=Math.max(4,...mods.filter(m=>m.t==='sgram').map(m=>+m.s.secs||10));
+ const mods=vSelMods().map(m=>({vsz:m.vsz,t:m.t,s:JSON.parse(JSON.stringify(m.s)),id:m.id,frz:false})),sgs=Math.max(4,...mods.filter(m=>m.t==='sgram').map(m=>+m.s.secs||10));
  const tan=tr.an?{avg:tr.an.avg,bh:tr.an.bh}:null,ran=E.ref&&E.ref.an?{avg:E.ref.an.avg,bh:E.ref.an.bh,w:E.ref.an.w}:null,seg=Math.ceil(nF/nW),ws=[];
  const audioP=encAudio(buf,ac);let failed=null;const prog=[];
  const pv=vcv.getContext('2d');

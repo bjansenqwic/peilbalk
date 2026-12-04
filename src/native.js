@@ -13,14 +13,18 @@ const FEED_SRC=`class PBFeed extends AudioWorkletProcessor{constructor(o){super(
 registerProcessor('pbfeed',PBFeed);`;
 async function feedNode(sr){const ctx=E.ctx;if(!E.feedOk){try{await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([FEED_SRC],{type:'text/javascript'})))}catch(e){await ctx.audioWorklet.addModule('data:text/javascript;base64,'+btoa(FEED_SRC))}E.feedOk=1}
  const n=new AudioWorkletNode(ctx,'pbfeed',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{ratio:sr/ctx.sampleRate}});
- n.push=b64=>{const s=atob(b64),len=s.length>>1,f=new Float32Array(len);for(let i=0,j=0;i<len;i++,j+=2){let v=s.charCodeAt(j)|s.charCodeAt(j+1)<<8;if(v&32768)v-=65536;f[i]=v/32768}n.port.postMessage(f,[f.buffer])};return n}
+ n.push=b64=>{const s=atob(b64),len=s.length>>1,f=new Float32Array(len);let pk=0;for(let i=0,j=0;i<len;i++,j+=2){let v=s.charCodeAt(j)|s.charCodeAt(j+1)<<8;if(v&32768)v-=65536;f[i]=v/32768;if(v>pk)pk=v;else if(-v>pk)pk=-v}n.port.postMessage(f,[f.buffer]);return pk};return n}
 async function startNative(){await ensureCtx();let r;
  try{r=await NP.sa.start()}catch(e){const c=e&&e.code;toast(c==='UNSUPPORTED'?'Intern geluid opnemen kan vanaf Android 10.':c==='DENIED'?'Geen toestemming gegeven. Tik nogmaals op Intern en kies Starten (hele scherm).':'Intern geluid starten lukte niet: '+(e&&e.message||e),7000);return}
  takeStop();stopTrack(true);stopIn();stopTab();
  let node;try{node=await feedNode(r.sampleRate||48000)}catch(e){NP.sa.stop().catch(()=>{});toast('Audioverwerking starten lukte niet: '+(e&&e.message||e),7000);return}E.tabNode=node;E.tabStream=null;node.connect(E.inp);E.kind='tab';setMon();resetMeters();
- E.nat=[await NP.sa.addListener('pcm',e=>node.push(e.d)),await NP.sa.addListener('state',e=>{if(e.state==='stopped'&&E.tabNode===node)stopTab();else if(e.state==='error')toast('Intern geluid: '+(e.message||'fout'),6000)})];
+ E.natT0=E.natLast=performance.now();E.natWarned=false;clearInterval(E.natTimer);E.natTimer=setInterval(silenceCheck,1000);
+ E.nat=[await NP.sa.addListener('pcm',e=>{if(node.push(e.d)>3)E.natLast=performance.now()}),await NP.sa.addListener('state',e=>{if(e.state==='stopped'&&E.tabNode===node)stopTab();else if(e.state==='error')toast('Intern geluid: '+(e.message||'fout'),6000)})];
  uiTab();toast('Peilbalk luistert nu mee met andere apps. Start je muziek in Spotify, YouTube of een andere app.',6000)}
-function stopNative(){if(!E.nat)return;E.nat.forEach(h=>h&&h.remove&&h.remove());E.nat=null;NP.sa.stop().catch(()=>{})}
+function stopNative(){clearInterval(E.natTimer);if(!E.nat)return;E.nat.forEach(h=>h&&h.remove&&h.remove());E.nat=null;NP.sa.stop().catch(()=>{})}
+function silenceCheck(){if(!E.nat)return;const quiet=performance.now()-E.natLast,i=$('liveInfo');
+ if(quiet>6000){if(i)i.textContent='Stil: er komt geen geluid binnen';if(!E.natWarned){E.natWarned=true;openMenu($('srcSw'),`<div style="padding:.4rem .6rem;font-weight:600">Er komt geen geluid binnen</div><div class="small" style="padding:0 .6rem .5rem;max-width:21rem">Speelt de muziek? Sommige apps, zoals <b>SoundCloud</b> en veel betaalde streamingdiensten, blokkeren dat andere apps hun geluid opnemen. Android levert dan alleen stilte. Luister in dat geval mee via de microfoon, of open het bestand zelf.</div><button data-m>Via de microfoon meeluisteren</button><button data-f>Bestand kiezen</button><button data-x>Blijven wachten</button>`,mn=>{mn.querySelector('[data-m]').onclick=()=>{closeMenu();goExt()};mn.querySelector('[data-f]').onclick=()=>{closeMenu();$('fPhone').click()};mn.querySelector('[data-x]').onclick=closeMenu})}}
+ else if(E.natWarned&&quiet<1000){E.natWarned=false;uiLive()}}
 const b64of=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(b)});
 async function dlNative(blob,name){const CH=3<<20;let uri;toast('Opslaan: '+name+'…',20000);
  try{if(!blob.size)uri=(await NP.fs.writeFile({path:name,data:'',directory:'CACHE'})).uri;
