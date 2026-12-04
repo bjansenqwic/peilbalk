@@ -4,16 +4,16 @@ Meters en analyzers voor muziek, in de browser. Een rij modules die je kunt slep
 
 ## Modules
 - **Luidheid**: LUFS geïntegreerd, kort en moment (ITU-R BS.1770 / EBU R128), true peak (4× oversampling), LRA, PSR
-- **VU-meter**: naald of K-System (K-12, K-14, K-20) met piekindicator
+- **VU-meter**: verlichte analoge wijzerplaat met mechanische naald, of K-System LED-ladder (K-12, K-14, K-20) met piekindicator
 - **Spectrum**: Hz of pianotoetsen, lijn of strepen, heat, piek, gemiddelde, helling, L/R en M/S
 - **Spectrogram**: liggend of staand, scrollen of sweep, 7 kleurenschema's
 - **Oscilloscoop**: gekleurd naar laag/midden/hoog
 - **Stereobeeld**: vectorscoop, breedte en correlatie per band, mono-check
 - **Luidheidsverloop**: hele track of live, klik om te spoelen
 - **Stemapparaat**
-- **Recorder**: WAV (16/24-bit), intern geluid met één klik, laatste minuut achteraf bewaren, speler met tape-karakter (wow, flutter, saturatie, ruis, slijtage), achteruit, herhalen, ½× en 2×
+- **Recorder**: bandrecorder met draaiende spoelen tijdens opnemen en afspelen; WAV (16/24-bit), intern geluid met één klik, laatste minuut achteraf bewaren, speler met tape-karakter (wow, flutter, saturatie, ruis, slijtage), achteruit, herhalen, ½× en 2×
 
-Verder: referentietrack (curves, verschil, EQ-voorstel, A/B op gelijk volume), video maken (16:9, 1:1, 9:16): van een hele track sneller dan realtime als MP4 (WebCodecs, zonder af te spelen), of live, thema's, zoom en eigen layouts.
+Verder: referentietrack (curves, verschil, EQ-voorstel, A/B op gelijk volume), video maken (16:9, 1:1, 9:16): van een hele track sneller dan realtime als MP4 (WebCodecs, zonder af te spelen, verdeeld over meerdere processorkernen), of live, thema's, zoom en eigen layouts.
 
 ## Gebruiken
 - **Online:** zet GitHub Pages aan (Settings → Pages → Deploy from a branch → `main` / root). De app staat dan op `https://<gebruikersnaam>.github.io/peilbalk/` en is op je telefoon te installeren via "Zet op beginscherm".
@@ -26,9 +26,11 @@ Gebruikte bibliotheek: [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT),
 
 De bron staat in `src/`:
 - `head.html` – opmaak (CSS) en HTML
-- `engine.js` – audio: bronnen, AudioWorklet voor LUFS/true peak/stereo, tape-DSP, offline analyse
-- `modules.js` – tekenen van alle modules en de moduledefinities
-- `ui.js` – layout, recorder, takes met tape, video, instellingen en de hoofdlus
+- `core.js` – meetkern zonder DOM: LUFS/true peak/stereo (worklet-code), tape-DSP, FFT, analyse van audiobuffers; draait ook in de render-workers
+- `modules.js` – tekenen van alle modules (analyzers, hardware-VU, bandrecorder) en de videocompositie; ook worker-veilig
+- `engine.js` – audio-engine in de browser: bronnen, analysers, monitoring
+- `ui.js` – layout, recorder, takes met tape, video (enkel en parallel), instellingen en de hoofdlus
+- `worker.js` – render-worker: analyseert, tekent en codeert één segment van de video
 
 Na een wijziging: `./build.sh` bouwt `index.html` opnieuw.
 

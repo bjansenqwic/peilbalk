@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--z:1;--barH:300px}
 html[data-th=nacht]{--bg:#0f1012;--pan:#17181b;--ink:#e9eaec;--mut:#8d929a;--line:#2a2c31;--acc:#ff5a1f;--acc2:#4cc3ff;color-scheme:dark}
@@ -107,6 +107,35 @@ input[type=range]{accent-color:var(--acc);width:100%}
 #toast.show{transform:translate(-50%,0)}
 @media(max-width:860px){.vgrid{grid-template-columns:minmax(0,1fr)}#dVid{inset:auto .5rem .5rem .5rem;width:auto}}
 @media(max-width:600px){.mod{flex-basis:100%!important}.row.bar .mod{flex-basis:88vw!important}}
+
+/* ===== high-end afwerking ===== */
+html[data-th]{--face1:#232529;--face2:#18191c;--well:#07090c}
+html[data-th=studio]{--face1:#e9eaed;--face2:#d9dbdf;--well:#0b0d10}
+body{background:radial-gradient(1200px 600px at 50% -200px,rgba(255,255,255,.04),transparent),var(--bg)}
+.top{background:linear-gradient(180deg,var(--face1),var(--face2));border-bottom:1px solid rgba(0,0,0,.6);box-shadow:0 1px 0 rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.25)}
+.brand i{box-shadow:0 0 10px var(--acc)}
+.b{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0)),var(--pan);border-color:rgba(0,0,0,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35)}
+.b.on{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0)),var(--acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 14px color-mix(in srgb,var(--acc) 45%,transparent)}
+.b.rec{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0)),#d3231f}
+.seg{background:var(--well);border-color:rgba(0,0,0,.6);box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+.seg button[aria-selected=true]{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02));box-shadow:inset 0 -2px var(--acc)}
+.mod{background:linear-gradient(180deg,var(--face1),var(--face2));border:1px solid rgba(0,0,0,.65);border-radius:.6rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 28px rgba(0,0,0,.35)}
+.mh{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:.3rem .35rem .3rem .65rem}
+.mh b{font-weight:600;color:var(--ink)}
+.mh>span[aria-hidden]{opacity:.35}
+.disp{background:var(--well);border-radius:.4rem;box-shadow:inset 0 2px 6px rgba(0,0,0,.8),inset 0 0 0 1px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.06)}
+.mod.hw{background:linear-gradient(180deg,#2b2d32,#1a1b1f)}
+html[data-th=studio] .mod.hw{background:linear-gradient(180deg,#d3d6da,#b9bcc1)}
+.mod.hw::before,.mod.hw::after{content:"";position:absolute;top:.5rem;width:.5rem;height:.5rem;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f2f3f5,#7b7f86 70%);box-shadow:0 1px 1px rgba(0,0,0,.5);pointer-events:none}
+.mod.hw::before{left:.4rem}.mod.hw::after{right:.4rem}
+.mod.hw .mh{padding-left:1.1rem;padding-right:1rem}
+.k{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.01));border-color:rgba(0,0,0,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 1px rgba(0,0,0,.4);position:relative}
+.k.on{color:var(--ink);border-color:rgba(0,0,0,.6);padding-left:1.1rem}
+.k.on::before{content:"";position:absolute;left:.4rem;top:50%;width:.36rem;height:.36rem;margin-top:-.18rem;border-radius:50%;background:var(--acc);box-shadow:0 0 6px var(--acc)}
+.k.red{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0)),#d3231f;color:#fff}
+.add{border-color:rgba(255,255,255,.08);background:rgba(0,0,0,.12)}
+.ovw{box-shadow:inset 0 2px 5px rgba(0,0,0,.8);border:1px solid rgba(0,0,0,.6)}
+dialog{background:linear-gradient(180deg,var(--face1),var(--face2))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>

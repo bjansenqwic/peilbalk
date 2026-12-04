@@ -4,9 +4,10 @@ set -e
 cd "$(dirname "$0")"
 {
   cat src/head.html
+  echo '<script id="wsrc" type="text/plain">'; cat src/core.js src/modules.js src/worker.js; echo '</script>'
   echo '<script>'; cat lib/mp4-muxer.js; echo '</script>'
   echo '<script>'; echo '{'
-  cat src/engine.js src/modules.js src/ui.js
+  cat src/core.js src/modules.js src/engine.js src/ui.js
   echo '}'; echo '</script>'
   echo '<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>'
   echo '</body></html>'
