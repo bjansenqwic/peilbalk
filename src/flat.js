@@ -11,10 +11,11 @@ function fFreqGrid(g,W,H,fm,u,ax,bot){if(ax==='keys')return fgrid(g,W,H,fm,u,ax)
 /* spectrum: gevulde vorm in de hoofdkleur, lichter waar het luider is */
 function fSpec(g,W,H,m,dt,T,u){const s=m.s;if(s.ref==='verschil')return paintSpec(g,W,H,m,dt,T,u);fbg(g,W,H);
  const fm=Math.min(+s.max,E.sr/2),tilt=+s.tilt,top=4*u,bot=H-(s.ax==='keys'?15:13)*u,dT=tilt?5:-10,dB=dT-90,yOf=v=>top+(bot-top)*clamp((dT-v)/(dT-dB),0,1);
- fFreqGrid(g,W,H,fm,u,s.ax,bot);g.font=mfnt(9*u);for(let d=dT-6;d>dB;d-=26){const y=yOf(d);g.fillStyle=FL.grid;g.fillRect(0,y,W,1);g.fillStyle=FL.lab;g.textAlign='right';g.fillText('−'+Math.abs(d),W-3*u,y-2*u);g.textAlign='left'}
+ fFreqGrid(g,W,H,fm,u,s.ax,bot);g.font=mfnt(8.5*u);for(let d=Math.floor(dT/6)*6;d>dB;d-=6){const y=Math.round(yOf(d)),maj=d%12===0;g.fillStyle=maj?FL.grid2:FL.grid;g.fillRect(0,y,W,1);if(maj&&y>22*u&&y<bot-8*u&&(bot-top>150*u||d%24===0)){g.fillStyle=FL.lab;g.textAlign='right';g.fillText(d===0?'0':'−'+Math.abs(d),W-3*u,y-2*u);g.textAlign='left'}}
  const bh=E.sr/8192,strp=s.sty==='strepen',heat=+s.heat,step=Math.max(1,Math.round((strp?5:1)*u)),main=s.ch==='lr'?'L':'M',sec=s.ch==='lr'?'R':s.ch==='ms'?'S':null;
  const ys=curve(FD[main],bh,W,step,fm,tilt);
  for(let k=0;k<ys.length;k++){const y=yOf(ys[k]),t=1-(y-top)/(bot-top);g.fillStyle=heat?lutC(LUT.heat,t):shade(C.acc,.7+.42*t);g.fillRect(k*step,y,strp?step-Math.max(1,u):step,bot-y)}
+ if(!strp){g.beginPath();for(let k=0;k<ys.length;k++){const y=yOf(ys[k]);k?g.lineTo(k*step,y):g.moveTo(0,y)}g.strokeStyle=heat?'rgba(255,255,255,.55)':shade(C.acc,1.35);g.lineWidth=Math.max(1,u);g.lineJoin='round';g.stroke()}
  if(sec){const y2=curve(FD[sec],bh,W,2*u,fm,tilt);g.beginPath();y2.forEach((v,k)=>k?g.lineTo(k*2*u,yOf(v)):g.moveTo(0,yOf(v)));g.strokeStyle=C.acc2;g.lineWidth=1.3*u;g.stroke()}
  if(+s.pk){const p=curve(PK[main],bh,W,2*u,fm,tilt);g.beginPath();p.forEach((v,k)=>k?g.lineTo(k*2*u,yOf(v)):g.moveTo(0,yOf(v)));g.strokeStyle='rgba(255,255,255,.32)';g.lineWidth=u;g.stroke()}
  const showRef=s.ref!=='uit'&&E.ref&&E.ref.an,src=srcAvg(s);
@@ -25,7 +26,7 @@ function fSpec(g,W,H,m,dt,T,u){const s=m.s;if(s.ref==='verschil')return paintSpe
 
 /* scoop: gevulde golfvorm vanaf de nullijn */
 function fScope(g,W,H,m,dt,T,u){fbg(g,W,H);const s=m.s,sr=E.sr,d=SC.m,N=d.length,win=Math.min(Math.round(+s.win/1000*sr),N-1),z=+s.zoom,mid=H/2,amp=H*.44*z,thrA=s.thr!=null?Math.pow(10,s.thr/20):0;
- g.font=mfnt(9*u);for(const db of [0,-6,-12,-24]){const a=Math.pow(10,db/20)*amp;if(a>H*.5)continue;g.fillStyle=db===0?rgba(FL.red,.45):FL.grid;g.fillRect(0,mid-a,W,1);g.fillRect(0,mid+a,W,1);g.fillStyle=FL.lab;g.textAlign='right';g.fillText(db===0?'0 dB':''+db,W-4*u,mid-a-2*u);g.textAlign='left'}
+ g.font=mfnt(9*u);for(const db of [0,-6,-12,-24]){const a=Math.pow(10,db/20)*amp;if(a>H*.5)continue;g.fillStyle=db===0?rgba(FL.red,.45):FL.grid;g.fillRect(0,mid-a,W,1);g.fillRect(0,mid+a,W,1);g.fillStyle=FL.lab;g.fillText(db===0?'0 dB':''+db,4*u,mid-a-2*u)}
  g.fillStyle=FL.grid2;g.fillRect(0,mid,W,1);fCorner(g,W,u,(+s.win)+' ms'+(z>1?' · '+z+'×':''));
  if(!E.active&&!T.seen){msg(g,W,H,u,'Wacht op geluid');return}T.seen=1;
  let st=N-win;if(+s.win<=50){const lim=Math.max(1,N-win-Math.min(Math.round(sr/25),N-win-1));for(let i=N-win;i>lim;i--)if(d[i-1]<0&&d[i]>=0){st=i;break}}

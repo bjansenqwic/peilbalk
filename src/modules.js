@@ -229,17 +229,17 @@ function paintRec(g,W,H,m,dt,T,u){if(!T.pl||T.pk!==W+'x'+H){T.pl=recPlate(W,H,u)
 /* ===== compositie voor video (ook in workers) ===== */
 const MODN={loud:'Luidheid',vu:'VU-meter',spec:'Spectrum',sgram:'Spectrogram',scope:'Oscilloscoop',img:'Stereobeeld',hist:'Luidheidsverloop',tuner:'Stemapparaat',rec:'Recorder'};
 const WT={sgram:1.3,spec:1,scope:.6,loud:.75,vu:.8,img:.9,hist:.8,tuner:.6,rec:.9};
-function vCells(W,H,mods,title){const U=Math.min(W,H)/1080,pad=Math.round(34*U),head=Math.round((title?112:64)*U),gap=Math.round(18*U),land=W>H*1.2,cols=mods.length>=3&&land?2:mods.length>=4&&W===H?2:1,rows=[];
- for(let i=0;i<mods.length;i+=cols)rows.push(mods.slice(i,i+cols));const tw=rows.reduce((s,r)=>s+Math.max(...r.map(m=>WT[m.t]||1)),0),avail=H-head-pad*2-gap*Math.max(0,rows.length-1);let y=pad+head;const cells=[],lab=Math.round(24*U),fr=Math.round(8*U);
+function vCells(W,H,mods,title){const U=Math.min(W,H)/1080,pad=Math.round(34*U),head=Math.round((title?112:64)*U),fm=!!S.vFrame,gap=Math.round((fm?18:12)*U),land=W>H*1.2,cols=mods.length>=3&&land?2:mods.length>=4&&W===H?2:1,rows=[];
+ for(let i=0;i<mods.length;i+=cols)rows.push(mods.slice(i,i+cols));const tw=rows.reduce((s,r)=>s+Math.max(...r.map(m=>WT[m.t]||1)),0),avail=H-head-pad*2-gap*Math.max(0,rows.length-1);let y=pad+head;const cells=[],lab=fm?Math.round(24*U):0,fr=fm?Math.round(8*U):0;
  for(const r of rows){const h=Math.round(avail*Math.max(...r.map(m=>WT[m.t]||1))/tw),w=(W-2*pad-gap*(r.length-1))/r.length;r.forEach((m,i)=>{const x=Math.round(pad+i*(w+gap)),iw=Math.round(w)-2*fr,ih=h-lab-fr;cells.push({m,x,y,w:Math.round(w),h,ix:x+fr,iy:y+lab,iw,ih,T:{}})});y+=h+gap}
- cells.need=needOf(mods);return cells}
+ cells.need=needOf(mods);cells.frame=fm;return cells}
 /* welke kanalen moeten geanalyseerd worden voor deze modules */
 function needOf(mods){const n={M:1};for(const m of mods)if(m.t==='spec'){if(m.s.ch==='lr'){n.L=1;n.R=1}if(m.s.ch==='ms')n.S=1}return Object.keys(n).join('')}
 function cellPaint(c,dt,g){const u=clamp(Math.min(c.ih/230,c.iw/360),.9,4);if(g){g.save();g.translate(c.ix,c.iy);g.beginPath();g.rect(0,0,c.iw,c.ih);g.clip();MT[c.m.t].p(g,c.iw,c.ih,c.m,dt,c.T,u);g.restore()}else{if(!c.c){c.c=mkCanvas(c.iw,c.ih);c.g=c.c.getContext('2d')}MT[c.m.t].p(c.g,c.iw,c.ih,c.m,dt,c.T,u)}}
 /* vaste lagen (achtergrond, titel, frontplaten) één keer tekenen */
 function vStatic(W,H,cells,title){const c=mkCanvas(W,H),g=c.getContext('2d'),U=Math.min(W,H)/1080,pad=Math.round(34*U);const bgr=g.createRadialGradient(W/2,H*.4,Math.min(W,H)*.1,W/2,H/2,Math.max(W,H)*.75);bgr.addColorStop(0,S.look==='hw'?'#14171d':'#1e1e1e');bgr.addColorStop(1,S.look==='hw'?'#050608':'#1a1a1a');g.fillStyle=bgr;g.fillRect(0,0,W,H);
  if(title){g.fillStyle='#f2f4f8';g.font=fnt(44*U,'600');let t=title;while(g.measureText(t).width>W*.6&&t.length>3)t=t.slice(0,-2);if(t!==title)t+='…';g.fillText(t,pad,pad+42*U)}
- for(const k of cells){const fg=g.createLinearGradient(0,k.y,0,k.y+k.h);fg.addColorStop(0,S.look==='hw'?'#24262c':'#2d2d2d');fg.addColorStop(1,S.look==='hw'?'#16171b':'#2d2d2d');g.fillStyle=fg;rrect(g,k.x,k.y,k.w,k.h,10*U);g.fill();g.fillStyle='rgba(255,255,255,.07)';g.fillRect(k.x+10*U,k.y,k.w-20*U,1);g.fillStyle='rgba(220,228,240,.75)';g.font=fnt(15*U,'600');g.fillText(MODN[k.m.t]||'',k.x+12*U,k.y+17*U)}
+ if(cells.frame)for(const k of cells){const fg=g.createLinearGradient(0,k.y,0,k.y+k.h);fg.addColorStop(0,S.look==='hw'?'#24262c':'#2d2d2d');fg.addColorStop(1,S.look==='hw'?'#16171b':'#2d2d2d');g.fillStyle=fg;rrect(g,k.x,k.y,k.w,k.h,10*U);g.fill();g.fillStyle='rgba(255,255,255,.07)';g.fillRect(k.x+10*U,k.y,k.w-20*U,1);g.fillStyle='rgba(220,228,240,.75)';g.font=fnt(15*U,'600');g.fillText(MODN[k.m.t]||'',k.x+12*U,k.y+17*U)}
  if(!cells.length){g.fillStyle='rgba(255,255,255,.5)';g.font=fnt(28*U);g.textAlign='center';g.fillText('Kies welke modules in beeld komen',W/2,H/2);g.textAlign='left'}return c}
 function vCompose(g,W,H,cells,title,sub,dt){const U=Math.min(W,H)/1080,pad=Math.round(34*U),key=W+'x'+H+'|'+title;if(!cells.st||cells.stk!==key){cells.st=vStatic(W,H,cells,title);cells.stk=key}
  g.drawImage(cells.st,0,0);g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='rgba(220,228,240,.6)';g.font=mfnt(24*U);if(sub)g.fillText(sub,pad,pad+(title?84:30)*U);

@@ -1,7 +1,7 @@
 /* ===== render-worker: één segment van de video analyseren, tekenen en coderen ===== */
 const WSTATE={};
 self.onmessage=async ev=>{const d=ev.data;try{
- if(d.cmd==='init'){Object.assign(WSTATE,d);Object.assign(S,d.S);Object.assign(C,d.C);LED.ov=C.warn;E.sr=d.sr;E.kind='track';E.ab='A';E.mono=false;E.trackDur=d.dur;E.track={buf:{duration:d.dur},an:d.tan,name:d.title};E.ref=d.ran?{an:d.ran}:null;
+ if(d.cmd==='init'){Object.assign(WSTATE,d);Object.assign(S,d.S);Object.assign(C,d.C);LED.ov=C.warn;E.sr=d.sr;E.kind='track';E.ab='A';E.mono=false;E.trackDur=d.dur;E.track={buf:{duration:d.dur},an:d.tan,name:d.title,wf:d.wf};E.ref=d.ran?{an:d.ran}:null;
   if(d.fonts&&self.fonts&&typeof FontFace!=='undefined')await Promise.all(d.fonts.map(f=>{try{const ff=new FontFace(f.family,'url('+f.url+')',{weight:f.weight});self.fonts.add(ff);return ff.load().catch(()=>{})}catch(e){return null}}));
   const Q=d.Q,reg={},got=[];class AWP{constructor(){this.port={onmessage:null,postMessage:m=>got.push(m)}}}new Function('AudioWorkletProcessor','registerProcessor','sampleRate',WK)(AWP,(k,c)=>reg[k]=c,d.sr);const P=new reg.pbm();
   const b0=d.b0,b1=d.b1,pre=Math.max(d.off,(b0-10)*Q),end=Math.min(d.off+d.L.length,b1*Q),L=d.L,R=d.R,out=[];

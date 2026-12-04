@@ -81,7 +81,7 @@ async function loadFile(f,isRef){if(!f)return;await ensureCtx();toast((isRef?'Re
  const o={buf,name:f.name.replace(/\.[^.]+$/,''),an:null};
  if(isRef){const wasB=E.ab==='B';E.ref=o;if(wasB&&E.playing){E.ab='A';toggleAB()}}
  else{stopTrack();E.track=o;E.offset=0;E.ab='A';o.ov=overview(buf);selectTab('track');resetMeters();if(!$('vTitle').value||$('vTitle').dataset.auto){$('vTitle').value=o.name;$('vTitle').dataset.auto='1'}}
- uiTrack();o.an=await analyze(buf,isRef);uiTrack();
+ uiTrack();if(!isRef){const L=buf.getChannelData(0),R=buf.numberOfChannels>1?buf.getChannelData(1):L;o.wf=await computeWF(L,R,buf.sampleRate)}o.an=await analyze(buf,isRef);uiTrack();
  toast((isRef?'Referentie':'Track')+' geanalyseerd: '+f1(o.an.lufs)+' LUFS geïntegreerd, piek '+f1(o.an.pk)+' dBFS')}
 
 function setSolo(b){E.solo=b||null;if(!E.sHP)return;const ny=E.ctx.sampleRate/2-100,R={lo:[10,200],mid:[200,2000],hi:[2000,8000],air:[8000,ny]}[E.solo]||[10,ny];E.sHP.frequency.value=R[0];E.sLP.frequency.value=Math.min(R[1],ny)}
