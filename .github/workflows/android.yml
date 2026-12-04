@@ -29,8 +29,6 @@ jobs:
           java-version: 21
           cache: gradle
 
-      - uses: android-actions/setup-android@v3
-
       - name: Webcode bouwen en naar Android kopiëren
         run: |
           npm ci
