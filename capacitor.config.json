@@ -2,5 +2,9 @@
   "appId": "nl.peilbalk.app",
   "appName": "Peilbalk",
   "webDir": "www",
-  "android": { "allowMixedContent": false, "backgroundColor": "#1b1b1b" }
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#1b1b1b",
+    "webContentsDebuggingEnabled": true
+  }
 }
