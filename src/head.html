@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="nl" data-th="nacht">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peilbalk</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1012">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--z:1;--barH:300px}
+html[data-th=nacht]{--bg:#0f1012;--pan:#17181b;--ink:#e9eaec;--mut:#8d929a;--line:#2a2c31;--acc:#ff5a1f;--acc2:#4cc3ff;color-scheme:dark}
+html[data-th=grafiet]{--bg:#1d1f22;--pan:#26282c;--ink:#ececec;--mut:#9a9da3;--line:#383b40;--acc:#f5c542;--acc2:#7ee0b0;color-scheme:dark}
+html[data-th=oceaan]{--bg:#0b1620;--pan:#102231;--ink:#e2f1fb;--mut:#86a6bb;--line:#1f3a4f;--acc:#39c6ff;--acc2:#ff7a59;color-scheme:dark}
+html[data-th=bos]{--bg:#0f1611;--pan:#172219;--ink:#e5efe6;--mut:#8fa593;--line:#26352a;--acc:#7bdc6b;--acc2:#ffb347;color-scheme:dark}
+html[data-th=studio]{--bg:#e8e9eb;--pan:#f7f7f8;--ink:#111214;--mut:#5d6168;--line:#cfd1d5;--acc:#ff4f00;--acc2:#1f8fff;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{font-size:calc(15px*var(--z))}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 Geist,system-ui,sans-serif;overflow-x:clip}
+.num{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:center;padding:.55rem 1rem}
+.brand{font-weight:600;font-size:1.15rem;display:flex;gap:.5rem;align-items:center;letter-spacing:-.01em}
+.brand i{width:.75rem;height:.75rem;border-radius:3px;background:var(--acc)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:.6rem;overflow:hidden;background:var(--bg)}
+.seg button{border:0;background:transparent;padding:0 .8rem;min-height:2.5rem;cursor:pointer;color:var(--mut)}
+.seg button[aria-selected=true]{background:var(--pan);color:var(--ink);box-shadow:inset 0 -2px var(--acc)}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.5rem;padding:0 .8rem;border-radius:.6rem;border:1px solid var(--line);background:var(--pan);cursor:pointer;white-space:nowrap;position:relative;text-decoration:none;color:var(--ink)}
+.b:hover:not(:disabled){border-color:var(--mut)}
+.b.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.b.rec{background:#e5262b;border-color:#e5262b;color:#fff}
+.b:disabled{opacity:.4;cursor:not-allowed}
+.b input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+select.b{padding-right:.4rem}
+.sp{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.ovw{width:clamp(140px,20vw,300px);height:2.5rem;background:#08090a;border-radius:.5rem;cursor:pointer;display:block}
+.small{font-size:.85rem;color:var(--mut)}
+.grow{flex:1}
+.recdot{width:.6rem;height:.6rem;border-radius:50%;background:#e5262b;animation:bl 1s infinite;display:inline-block}
+@keyframes bl{50%{opacity:.25}}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;padding:.8rem 1rem;align-items:stretch}
+.row.bar{flex-wrap:nowrap;overflow-x:auto}
+.mod{flex:1 1 var(--w);min-width:200px;height:var(--barH);background:var(--pan);border:1px solid var(--line);border-radius:.7rem;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.row.bar .mod{flex:0 0 var(--w)}
+.mod.drag{opacity:.35}
+.mh{display:flex;align-items:center;gap:.3rem;padding:.2rem .3rem .2rem .55rem;font-size:.85rem;color:var(--mut);cursor:grab;user-select:none}
+.mh b{color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{border:0;background:transparent;color:var(--mut);cursor:pointer;min-width:2rem;min-height:2rem;border-radius:.4rem;flex:none}
+.ib:hover{background:var(--line);color:var(--ink)}
+.disp{flex:1;position:relative;background:#08090a;margin:0 .35rem;border-radius:.45rem;overflow:hidden}
+.disp canvas{position:absolute;inset:0;width:100%;height:100%}
+.help{position:absolute;inset:0;background:rgba(8,9,10,.95);color:#d6d9de;padding:.8rem 1rem;font-size:.9rem;overflow:auto;display:none;line-height:1.5}
+.help.show{display:block}
+.mf{display:flex;gap:.25rem;padding:.3rem .35rem;overflow-x:auto;scrollbar-width:none}
+.mf::-webkit-scrollbar{display:none}
+.k{flex:none;border:1px solid var(--line);background:transparent;border-radius:.4rem;padding:0 .5rem;min-height:2rem;font-size:.8rem;cursor:pointer;color:var(--ink);white-space:nowrap}
+.k:hover{border-color:var(--mut)}
+.k.on{border-color:var(--acc);color:var(--acc)}
+.k.red{border-color:#e5262b;background:#e5262b;color:#fff}
+.rz{position:absolute;right:0;top:0;bottom:0;width:8px;cursor:ew-resize;touch-action:none}
+.rz:hover{background:linear-gradient(90deg,transparent,var(--acc))}
+.add{min-height:var(--barH);flex:0 0 4.2rem;display:grid;place-items:center;border:1px dashed var(--line);border-radius:.7rem;background:transparent;color:var(--mut);font-size:1.7rem;cursor:pointer}
+.add:hover{color:var(--acc);border-color:var(--acc)}
+.menu{position:fixed;z-index:60;background:var(--pan);border:1px solid var(--line);border-radius:.7rem;padding:.4rem;box-shadow:0 14px 40px rgba(0,0,0,.45);display:grid;gap:2px;min-width:15rem;max-height:80vh;overflow:auto}
+.menu button{text-align:left;border:0;background:transparent;padding:.5rem .7rem;border-radius:.45rem;cursor:pointer;color:var(--ink)}
+.menu button:hover{background:var(--line)}
+.menu button small{display:block;color:var(--mut);font-size:.78rem}
+.menu label{display:grid;gap:.2rem;font-size:.8rem;color:var(--mut);padding:.3rem .5rem}
+.menu select{min-height:2.3rem;background:var(--bg);border:1px solid var(--line);border-radius:.4rem;padding:0 .4rem;color:var(--ink);font-size:.95rem}
+.menu hr{border:0;border-top:1px solid var(--line);margin:.3rem 0}
+dialog{background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:1rem;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+#dSet{width:min(760px,96vw)}
+#dVid{position:fixed;inset:auto 1rem 1rem auto;margin:0;width:min(940px,calc(100vw - 2rem));max-height:calc(100vh - 2rem);overflow:auto;z-index:40;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:.6rem .6rem .6rem 1rem;border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font-size:1.05rem;font-weight:600}
+.db{padding:1rem;display:grid;gap:1rem}
+.sgrid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:1rem;padding:1rem}
+.vprev{background:#000;border-radius:.6rem;display:grid;place-items:center;padding:.5rem;min-height:220px}
+.vprev canvas{max-width:100%;max-height:52vh;display:block;border-radius:4px}
+.f{display:grid;gap:.25rem;font-size:.85rem;color:var(--mut)}
+.f select,.f input[type=text]{min-height:2.5rem;border-radius:.5rem;border:1px solid var(--line);background:var(--bg);padding:0 .5rem;color:var(--ink);font-size:1rem}
+.f input[type=color]{width:100%;height:2.5rem;border:1px solid var(--line);border-radius:.5rem;background:var(--bg);padding:2px}
+.chk{display:flex;flex-wrap:wrap;gap:.2rem .9rem}
+.chk label{display:flex;align-items:center;gap:.35rem;font-size:.95rem;color:var(--ink);min-height:2rem;cursor:pointer}
+input[type=checkbox]{accent-color:var(--acc);width:1.05rem;height:1.05rem}
+input[type=range]{accent-color:var(--acc);width:100%}
+.outs{padding:0 1rem 2rem}
+.outs h2{font-size:1rem;margin:.4rem 0 .6rem;font-weight:600}
+.og{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.6rem}
+.oc{background:var(--pan);border:1px solid var(--line);border-radius:.7rem;padding:.6rem;display:grid;gap:.45rem}
+.oc video,.oc audio{width:100%}
+.tw{width:100%;height:3.4rem;border-radius:.4rem;display:block;cursor:pointer}
+.tr{display:flex;flex-wrap:wrap;gap:.35rem}.tr>.b{flex:1 1 auto}
+.tsl{display:grid;gap:.4rem;padding-top:.4rem}
+.oc details summary{cursor:pointer;min-height:1.8rem;display:flex;align-items:center}
+.oc video{border-radius:.4rem;background:#000;max-height:260px}
+.oc .t{font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,150%);background:var(--ink);color:var(--bg);padding:.6rem 1rem;border-radius:.6rem;font-size:.95rem;max-width:min(560px,92vw);transition:transform .25s;z-index:80;pointer-events:none}
+#toast.show{transform:translate(-50%,0)}
+@media(max-width:860px){.vgrid{grid-template-columns:minmax(0,1fr)}#dVid{inset:auto .5rem .5rem .5rem;width:auto}}
+@media(max-width:600px){.mod{flex-basis:100%!important}.row.bar .mod{flex-basis:88vw!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><i></i>Peilbalk</div>
+  <div class="seg" role="tablist" id="srcTabs">
+    <button role="tab" data-src="track" aria-selected="true">Track</button>
+    <button role="tab" data-src="in" aria-selected="false">Ingang</button>
+    <button role="tab" data-src="tab" aria-selected="false">Tab / systeem</button>
+  </div>
+  <div class="sp" id="pTrack">
+    <label class="b" title="Of sleep een bestand op de pagina">Track openen<input type="file" id="fTrack" accept="audio/*,video/*"></label>
+    <button class="b" id="play" disabled aria-label="Afspelen" title="Afspelen / pauze (spatie)">▶</button>
+    <canvas class="ovw" id="ovw" title="Klik om te spoelen"></canvas>
+    <span class="num small" id="tTime">0:00 / 0:00</span>
+    <button class="b" id="loop" aria-pressed="false">Herhalen</button>
+    <button class="b" id="ab" disabled title="Wissel tussen je track (A) en de referentie (B) — toets B">A/B</button>
+  </div>
+  <div class="sp" id="pIn" hidden>
+    <select class="b" id="dev" aria-label="Ingang"><option value="">Standaard ingang</option></select>
+    <button class="b" id="inGo">Luisteren starten</button>
+    <label class="small" style="display:flex;gap:.35rem;align-items:center"><input type="checkbox" id="monIn"> Meeluisteren</label>
+  </div>
+  <div class="sp" id="pTab" hidden>
+    <button class="b" id="tabGo">Kies tabblad of scherm</button>
+    <span class="small" id="tabInfo">Zet "audio delen" aan in het venster dat verschijnt</span>
+  </div>
+  <div class="grow"></div>
+  <div class="sp">
+    <label class="b" title="Laad een referentietrack om mee te vergelijken">Referentie<input type="file" id="fRef" accept="audio/*,video/*"></label>
+    <span class="small num" id="refInfo"></span>
+    <button class="b" id="mono" aria-pressed="false" title="Mono-check (toets M)">Mono</button>
+    <button class="b" id="vidBtn">Video maken</button>
+    <select class="b" id="preset" aria-label="Layout"></select>
+    <button class="b" id="setBtn" aria-label="Instellingen" title="Instellingen">⚙</button>
+  </div>
+</header>
+
+<main class="row" id="row"></main>
+
+<section class="outs" id="outsS" hidden><h2>Opnames en video's</h2><div class="og" id="outs"></div></section>
+
+<div id="toast" role="status"></div>
+<div class="menu" id="menu" hidden></div>
+
+<dialog id="dSet">
+  <div class="dh"><h2>Instellingen</h2><button class="ib" data-close aria-label="Sluiten">✕</button></div>
+  <div class="db sgrid">
+    <label class="f">Thema<select id="sTh"><option value="nacht">Nacht</option><option value="grafiet">Grafiet</option><option value="oceaan">Oceaan</option><option value="bos">Bos</option><option value="studio">Studio (licht)</option></select></label>
+    <label class="f">Eigen accentkleur<input type="color" id="sAcc"></label>
+    <div class="f">&nbsp;<button class="b" id="sAccR">Accent van thema gebruiken</button></div>
+    <label class="f">Weergavezoom <span class="num" id="zV"></span><input type="range" id="sZ" min="1" max="2" step="0.1"></label>
+    <label class="f">Hoogte modules <span class="num" id="hV"></span><input type="range" id="sH" min="200" max="560" step="10"></label>
+    <label class="f">Afvlakking analyzers <span class="num" id="mV"></span><input type="range" id="sSm" min="0" max="0.9" step="0.05"></label>
+    <label class="f">Indeling<select id="sView"><option value="rows">Meerdere rijen</option><option value="bar">Eén balk (scrollen)</option></select></label>
+    <label class="f">Framerate<select id="sFps"><option value="30">30 fps</option><option value="60">60 fps</option><option value="120">120 fps</option></select></label>
+    <label class="f">True-peak limiet<select id="sTp"><option value="-1">−1 dBTP (streaming)</option><option value="-2">−2 dBTP (lossy veilig)</option><option value="-0.1">−0,1 dBTP</option></select></label>
+    <label class="f">A/B-volume<select id="sAbm"><option value="1">Gelijk volume (op LUFS)</option><option value="0">Origineel volume</option></select></label>
+  </div>
+</dialog>
+
+<dialog id="dVid">
+  <div class="dh"><h2>Video maken</h2><button class="ib" data-close aria-label="Sluiten">✕</button></div>
+  <div class="vgrid">
+    <div class="vprev"><canvas id="vcv" width="1920" height="1080"></canvas></div>
+    <div style="display:grid;gap:.75rem;align-content:start">
+      <label class="f">Titel in beeld<input type="text" id="vTitle" placeholder="Naam van de track"></label>
+      <div class="f">Modules in beeld<div class="chk" id="vMods"></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem">
+        <label class="f">Formaat<select id="vFmt"><option value="16:9">16:9 · YouTube</option><option value="1:1">1:1 · vierkant</option><option value="9:16">9:16 · Reels</option></select></label>
+        <label class="f">Kwaliteit<select id="vRes"><option value="1">1080p</option><option value="0.6667">720p</option></select></label>
+      </div>
+      <label class="small" style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" id="vMon" checked> Meeluisteren tijdens het maken</label>
+      <button class="b on" id="vTrack">▶ Hele track opnemen</button>
+      <button class="b rec" id="vLive">● Live opnemen</button>
+      <div class="num small" id="vStat" aria-live="polite"></div>
+      <p class="small" id="vNote" style="margin:0"></p>
+    </div>
+  </div>
+</dialog>
