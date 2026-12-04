@@ -143,18 +143,91 @@ dialog{background:linear-gradient(180deg,var(--face1),var(--face2))}
 .srcsw button[aria-pressed=true]{color:#fff}
 .srcsw .knob{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,0)),var(--acc);box-shadow:0 0 12px color-mix(in srgb,var(--acc) 50%,transparent),inset 0 1px 0 rgba(255,255,255,.3);transition:left .22s cubic-bezier(.3,.7,.3,1)}
 .srcsw[data-side=ext] .knob{left:50%}
-#liveInfo{max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#liveInfo{max-width:11rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .menu .dev{display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-radius:.45rem;cursor:pointer;color:var(--ink);font-size:.95rem}
 .menu .dev:hover{background:var(--line)}
 .menu .dev input{accent-color:var(--acc);width:1rem;height:1rem}
 #vOut{background:var(--well);border-radius:.6rem;padding:.6rem;display:grid;gap:.5rem;border:1px solid rgba(0,0,0,.6)}
 #vOut video{width:100%;border-radius:.4rem;background:#000;max-height:220px}
 #vOut .t{font-size:.85rem;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== balk-indeling ===== */
+:root{--warn:#ff3b3b;--b1:#ff5a5a;--b2:#5ae07a;--b3:#5aa8ff;--b4:#d08cff;--tgt:#c79bff;--src:#e8ecf4}
+html[data-th=aubergine]{--bg:#17111d;--pan:#21182a;--ink:#efe6f5;--mut:#a493b3;--line:#3a2c47;--acc:#ff7ad9;--acc2:#7ee0ff;--face1:#2a2033;--face2:#1d1625;color-scheme:dark}
+html[data-th=zand]{--bg:#ece5d8;--pan:#f6f1e7;--ink:#2a2219;--mut:#6f6455;--line:#d6cbb6;--acc:#d9622b;--acc2:#2f7f9e;--face1:#efe7d8;--face2:#e0d5c1;color-scheme:light}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.barwrap{position:sticky;top:0;z-index:20;background:#000;padding:2px 2px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.app.onder .barwrap{order:3;top:auto;bottom:0;position:sticky;padding:0 2px 2px}
+.app.onder .edge{order:-1}
+.app.onder .barwrap{display:flex;flex-direction:column}
+.app.onder .ws{order:2;flex:1}
+.row.bar{display:flex;flex-wrap:nowrap;gap:1px;padding:0;height:var(--barH);overflow-x:auto;overflow-y:hidden;background:#000;align-items:stretch;scrollbar-width:thin;border-radius:6px 6px 0 0}
+.app.onder .row.bar{border-radius:0 0 6px 6px}
+.barwrap.folded .row.bar{height:0}
+.edge{height:7px;cursor:ns-resize;background:linear-gradient(#000,#121316);border-radius:0 0 6px 6px;position:relative}
+.edge::after{content:"";position:absolute;left:50%;top:2px;width:42px;height:3px;margin-left:-21px;border-radius:2px;background:rgba(255,255,255,.14)}
+.edge:hover::after{background:var(--acc)}
+.strip{position:relative;top:auto;z-index:10}
+.fold{min-width:2.5rem}
+.strip{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:.5rem .7rem}
+.strip::-webkit-scrollbar{display:none}
+.strip>*{flex:none}
+.strip .right{margin-left:auto}
+.strip #pTrack{flex:1 1 auto;flex-wrap:nowrap;min-width:0}
+.strip #pTrack>*{flex:none}
+.strip .ovw{flex:1 1 160px!important;width:auto;min-width:120px;max-width:420px}
+@media(max-width:760px){.strip{flex-wrap:wrap}.strip .right{margin-left:0}}
+.ws{padding:0 1rem 2rem}
+.empty{color:var(--mut);max-width:70ch;margin:1.2rem 0}
+.row.bar .mod{flex:0 0 var(--w);min-width:140px;height:100%;border:0;border-radius:0;background:var(--well);box-shadow:none;overflow:hidden}
+.row.bar .mod .disp{position:absolute;inset:0;margin:0;border-radius:0;box-shadow:none}
+.row.bar .mod .mh{position:absolute;left:0;right:0;top:0;height:1.85rem;z-index:4;background:linear-gradient(180deg,var(--face1),var(--face2));border-bottom:1px solid rgba(0,0,0,.6);transform:translateY(-100%);transition:transform .14s ease;padding:0 .2rem 0 .6rem;text-transform:none;letter-spacing:0;font-size:.82rem}
+.row.bar .mod.th .mh,.row.bar .mod.sel .mh,.row.bar .mod .mh:focus-within{transform:none}
+.row.bar .mod .mh b{font-weight:600}
+.row.bar .mod .mh b[contenteditable=true]{outline:1px solid var(--acc);padding:0 .3rem;border-radius:3px;background:var(--well)}
+.row.bar .mod .mf{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:.25rem;gap:2px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82) 40%);opacity:0;transition:opacity .14s ease;pointer-events:none}
+.row.bar .mod:hover .mf,.row.bar .mod.sel .mf,.row.bar .mod .mf:focus-within{opacity:1;pointer-events:auto}
+@media (hover:none){.row.bar .mod .mf{opacity:1;pointer-events:auto}.row.bar .mod .mh{transform:none}}
+.row.bar .mod .k{min-height:1.7rem;font-size:.74rem;padding:0 .45rem;background:rgba(30,32,37,.92);color:#e6e9ee}
+.row.bar .mod .k.on{color:#fff}
+.row.bar .mod.sel{outline:2px solid var(--acc);outline-offset:-2px}
+.row.bar .mod.hw::before,.row.bar .mod.hw::after{display:none}
+.row.bar .mod .rz{z-index:5;width:7px}
+.row.bar .add{flex:0 0 3rem;min-height:0;height:100%;border:0;border-radius:0;background:#0b0c0f;color:#6b7079}
+.mf .src{margin-left:auto;align-self:center;font:500 .72rem "Geist Mono",monospace;color:#c9ced6;white-space:nowrap;padding:0 .3rem}
+.tabs{display:flex;gap:.25rem;padding:.6rem 1rem 0}
+.tabs button{border:1px solid rgba(0,0,0,.5);background:transparent;color:var(--mut);padding:.4rem .9rem;border-radius:.5rem .5rem 0 0;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--pan);color:var(--ink);box-shadow:inset 0 -2px var(--acc)}
+.row2b{display:flex;flex-wrap:wrap;gap:.5rem}
+.ctg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem}
+.ctg label{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--ink)}
+.ctg input[type=color]{width:2.4rem;flex:none;height:1.8rem;border:1px solid var(--line);border-radius:.3rem;background:none;padding:0}
+.menu{min-width:17rem}
+.menu .sec{padding:.45rem .6rem .15rem;font-size:.72rem;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.menu .it{display:flex;justify-content:space-between;gap:1rem;align-items:center;width:100%}
+.menu .it span{color:var(--mut);font-size:.85rem}
+.menu .it kbd{font:500 .72rem "Geist Mono",monospace;color:var(--mut)}
+.menu .opts{display:grid;padding:0 0 .2rem .8rem}
+.menu .opts button{padding:.35rem .6rem;font-size:.9rem}
+.menu .opts button.cur{color:var(--acc)}
+.menu .opts button.cur::before{content:"● ";font-size:.6rem;vertical-align:middle}
+.menu .foot{border-top:1px solid var(--line);margin-top:.3rem;padding:.5rem .6rem .3rem;font-size:.8rem;color:var(--mut);min-height:2.8rem;max-width:22rem}
+.menu .pr{display:flex;align-items:center}
+.menu .pr>button:first-child{flex:1}
+.menu .pr .ib{min-width:1.8rem;min-height:1.8rem}
+.menu input[type=text]{min-height:2rem;border:1px solid var(--line);border-radius:.4rem;background:var(--bg);color:var(--ink);padding:0 .5rem;margin:.2rem .5rem;width:calc(100% - 1rem)}
+.menu button:disabled{opacity:.4}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top">
+<div class="app" id="app">
+<div class="barwrap" id="barwrap">
+  <main class="row bar" id="row" aria-label="Modules"></main>
+  <div class="edge" id="edge" title="Sleep om de hoogte te wijzigen · dubbelklik om in te klappen"></div>
+</div>
+<header class="top strip" id="strip">
+  <button class="b fold" id="foldBtn" title="Balk in- of uitklappen (dubbelklik ook op de rand onder de balk)" aria-label="Balk inklappen">▴</button>
   <div class="brand"><i></i>Peilbalk</div>
   <div class="live" role="group" aria-label="Live geluid">
     <div class="srcsw" id="srcSw" data-side="int">
@@ -166,44 +239,52 @@ dialog{background:linear-gradient(180deg,var(--face1),var(--face2))}
     <span class="small" id="liveInfo">Geluid van deze computer</span>
   </div>
   <div class="sp" id="pTrack">
-    <label class="b" title="Open een audiobestand, of sleep het op de pagina">Track openen<input type="file" id="fTrack" accept="audio/*,video/*"></label>
+    <label class="b" title="Open een audiobestand, of sleep het op de pagina">Track…<input type="file" id="fTrack" accept="audio/*,video/*"></label>
     <button class="b" id="play" disabled aria-label="Afspelen" title="Afspelen / pauze (spatie)">▶</button>
     <canvas class="ovw" id="ovw" title="Klik om te spoelen"></canvas>
     <span class="num small" id="tTime">0:00 / 0:00</span>
-    <button class="b" id="loop" aria-pressed="false">Herhalen</button>
-    <label class="b" title="Laad een professionele track om je eigen track mee te vergelijken: klankbeeld, luidheid, stereobreedte en A/B-luisteren">+ Referentie<input type="file" id="fRef" accept="audio/*,video/*"></label>
+    <button class="b" id="loop" aria-pressed="false" title="Herhalen" aria-label="Herhalen">⟲</button>
+    <label class="b" title="Laad een professionele track om je eigen track mee te vergelijken: klankbeeld, luidheid, stereobreedte en A/B-luisteren">+ Ref<input type="file" id="fRef" accept="audio/*,video/*"></label>
     <button class="b" id="ab" disabled title="Wissel tussen je track (A) en de referentie (B) — toets B">A/B</button>
     <span class="small num" id="refInfo"></span>
   </div>
-  <div class="grow"></div>
-  <div class="sp">
+  <div class="sp right">
     <button class="b" id="mono" aria-pressed="false" title="Mono-check (toets M)">Mono</button>
     <button class="b" id="vidBtn">Video maken</button>
-    <select class="b" id="preset" aria-label="Layout"></select>
+    <button class="b" id="presetBtn" aria-haspopup="menu">Presets ▾</button>
+    <button class="b" id="fsBtn" title="Volledig scherm (Ctrl+Shift+F)" aria-label="Volledig scherm">⛶</button>
     <button class="b" id="setBtn" aria-label="Instellingen" title="Instellingen">⚙</button>
   </div>
 </header>
-
-<main class="row" id="row"></main>
-
+<div class="ws">
 <section class="outs" id="outsS" hidden><h2>Opnames en video's</h2><div class="og" id="outs"></div></section>
 
+<p class="empty" id="wsHint">Kies <b>Intern</b> om te analyseren wat er op deze computer speelt, <b>Extern</b> voor een microfoon of gekoppeld apparaat, of open een track. Ga met de muis naar de bovenrand van een module voor de titelbalk, en eroverheen voor de toetsen.</p>
+</div>
+</div>
 <div id="toast" role="status"></div>
 <div class="menu" id="menu" hidden></div>
 
 <dialog id="dSet">
   <div class="dh"><h2>Instellingen</h2><button class="ib" data-close aria-label="Sluiten">✕</button></div>
-  <div class="db sgrid">
-    <label class="f">Thema<select id="sTh"><option value="nacht">Nacht</option><option value="grafiet">Grafiet</option><option value="oceaan">Oceaan</option><option value="bos">Bos</option><option value="studio">Studio (licht)</option></select></label>
-    <label class="f">Eigen accentkleur<input type="color" id="sAcc"></label>
-    <div class="f">&nbsp;<button class="b" id="sAccR">Accent van thema gebruiken</button></div>
-    <label class="f">Weergavezoom <span class="num" id="zV"></span><input type="range" id="sZ" min="1" max="2" step="0.1"></label>
-    <label class="f">Hoogte modules <span class="num" id="hV"></span><input type="range" id="sH" min="200" max="560" step="10"></label>
-    <label class="f">Afvlakking analyzers <span class="num" id="mV"></span><input type="range" id="sSm" min="0" max="0.9" step="0.05"></label>
-    <label class="f">Indeling<select id="sView"><option value="rows">Meerdere rijen</option><option value="bar">Eén balk (scrollen)</option></select></label>
+  <div class="tabs" role="tablist"><button role="tab" data-tab="alg" aria-selected="true">Algemeen</button><button role="tab" data-tab="wrg" aria-selected="false">Weergave</button><button role="tab" data-tab="ond" aria-selected="false">Onderhoud</button></div>
+  <div class="db sgrid" data-pane="alg">
+    <label class="f">Positie van de balk<select id="sPos"><option value="boven">Boven</option><option value="onder">Onder</option></select></label>
     <label class="f">Framerate<select id="sFps"><option value="30">30 fps</option><option value="60">60 fps</option><option value="120">120 fps</option></select></label>
     <label class="f">True-peak limiet<select id="sTp"><option value="-1">−1 dBTP (streaming)</option><option value="-2">−2 dBTP (lossy veilig)</option><option value="-0.1">−0,1 dBTP</option></select></label>
     <label class="f">A/B-volume<select id="sAbm"><option value="1">Gelijk volume (op LUFS)</option><option value="0">Origineel volume</option></select></label>
+    <label class="f">Afvlakking analyzers <span class="num" id="mV"></span><input type="range" id="sSm" min="0" max="0.9" step="0.05"></label>
+  </div>
+  <div class="db sgrid" data-pane="wrg" hidden>
+    <label class="f">Kleurthema<select id="sTh"><option value="systeem">Systeem volgen (licht/donker)</option><option value="nacht">Nacht</option><option value="grafiet">Grafiet</option><option value="oceaan">Oceaan</option><option value="bos">Bos</option><option value="aubergine">Aubergine</option><option value="studio">Studio (licht)</option><option value="zand">Zand (licht)</option><option value="eigen">Eigen thema…</option></select></label>
+    <label class="f">Weergavezoom <span class="num" id="zV"></span><input type="range" id="sZ" min="1" max="2" step="0.1"></label>
+    <label class="f">Hoogte balk <span class="num" id="hV"></span><input type="range" id="sH" min="120" max="900" step="10"></label>
+    <label class="f">Hints bij toetsen<select id="sHints"><option value="0">Uit</option><option value="1">Aan</option></select></label>
+    <div class="f" id="ctBox" style="grid-column:1/-1" hidden><span>Eigen thema</span><div class="ctg" id="ctg"></div></div>
+  </div>
+  <div class="db" data-pane="ond" hidden>
+    <div class="row2b"><button class="b" id="mRst">Standaardlayout herstellen</button><button class="b" id="mPre">Eigen presets wissen</button><button class="b" id="mAll">Alle instellingen wissen</button></div>
+    <p class="small" style="margin:0">Instellingen, layouts en presets worden alleen in deze browser bewaard. Sneltoetsen: spatie afspelen · ← → spoelen · B A/B · M mono · Delete module verwijderen · Ctrl+D dupliceren · Ctrl+R hernoemen · Ctrl+, instellingen · Ctrl+Shift+F volledig scherm.</p>
   </div>
 </dialog>
 

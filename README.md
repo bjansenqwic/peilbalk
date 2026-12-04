@@ -1,6 +1,6 @@
 # Peilbalk
 
-Meters en analyzers voor muziek, in de browser. Een rij modules die je kunt slepen, vergroten en toevoegen, met een track of live geluid als bron. Met de schuif **Intern ↔ Extern** kies je tussen het geluid van je computer (tab, venster of hele systeem) en een microfoon of gekoppeld apparaat (audio-interface, USB, Bluetooth).
+Meters en analyzers voor muziek, in de browser. Eén gedokte balk met modules naast elkaar: titelbalk verschijnt aan de bovenrand, toetsen bij hover, slepen om te verplaatsen, rechterrand om te verbreden, rand onder de balk om de hoogte te wijzigen of in te klappen. Selecteer een module en gebruik Delete, Ctrl+D (dupliceren) of Ctrl+R (hernoemen). Elke module heeft een menu (Preset, Weergave, Schaal, Overlays, Bewerken) en de balk heeft eigen presets (ook via rechtsklik). met een track of live geluid als bron. Met de schuif **Intern ↔ Extern** kies je tussen het geluid van je computer (tab, venster of hele systeem) en een microfoon of gekoppeld apparaat (audio-interface, USB, Bluetooth).
 
 ## Modules
 - **Luidheid**: LUFS geïntegreerd, kort en moment (ITU-R BS.1770 / EBU R128), true peak (4× oversampling), LRA, PSR
@@ -13,7 +13,7 @@ Meters en analyzers voor muziek, in de browser. Een rij modules die je kunt slep
 - **Stemapparaat**
 - **Recorder**: bandrecorder met draaiende spoelen tijdens opnemen en afspelen; WAV (16/24-bit), intern geluid met één klik, laatste minuut achteraf bewaren, speler met tape-karakter (wow, flutter, saturatie, ruis, slijtage), achteruit, herhalen, ½× en 2×
 
-Verder: referentietrack (curves, verschil, EQ-voorstel, A/B op gelijk volume), video maken (16:9, 1:1, 9:16): van een hele track sneller dan realtime als MP4 (WebCodecs, zonder af te spelen, verdeeld over meerdere processorkernen), of live, thema's, zoom en eigen layouts.
+Verder: kleurthema's (systeem volgen, zeven thema's of een eigen thema), instellingen met tabbladen (Ctrl+,), volledig scherm (Ctrl+Shift+F), referentietrack (curves, verschil, EQ-voorstel, A/B op gelijk volume), video maken (16:9, 1:1, 9:16): van een hele track sneller dan realtime als MP4 (WebCodecs, zonder af te spelen, verdeeld over meerdere processorkernen), of live, thema's, zoom en eigen layouts.
 
 ## Gebruiken
 - **Online:** zet GitHub Pages aan (Settings → Pages → Deploy from a branch → `main` / root). De app staat dan op `https://<gebruikersnaam>.github.io/peilbalk/` en is op je telefoon te installeren via "Zet op beginscherm".

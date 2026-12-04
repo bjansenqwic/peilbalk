@@ -62,51 +62,102 @@ function addTake(L,R,sr,name){$('outsS').hidden=false;const def=(LAY.find(m=>m.t
   await dl(blob,name+(sfx?' ('+sfx+')':'')+'.wav');b.disabled=false;b.textContent='Download met effecten'};
  $('outs').prepend(d);requestAnimationFrame(()=>takeDraw(t));toast('Opname klaar: '+name+' (onderaan de pagina, met tape-speler)')}
 
-/* ===== layout en modules ===== */
+/* ===== layout en modules (één gedokte balk) ===== */
 const defS=t=>{const o={};for(const x of MT[t].sch)o[x.k]=x.o[0][0];return o};
-const newMod=(t,s,w)=>({id:++uid,t,w:w||MT[t].w,s:Object.assign(defS(t),s||{}),T:{},frz:false});
+const newMod=(t,s,w,name)=>({id:++uid,t,w:w||MT[t].w,s:Object.assign(defS(t),s||{}),T:{},frz:false,name:name||''});
 const getV=(m,x)=>x.g?S[x.k]:m.s[x.k],setV=(m,x,v)=>{if(x.g)S[x.k]=v;else m.s[x.k]=v};
 const optLab=(m,x)=>{const v=getV(m,x),o=x.o.find(o=>o[0]==v);return o?o[1]:String(v)};
-let dragM=null;
-function renderRow(){const row=$('row');row.innerHTML='';row.className='row'+(S.view==='bar'?' bar':'');for(const m of LAY)row.append(modEl(m));
- const add=document.createElement('button');add.className='add';add.textContent='+';add.title='Module toevoegen';add.setAttribute('aria-label','Module toevoegen');add.onclick=e=>addMenu(e.currentTarget);row.append(add);setStream();save();if($('dVid').open)vMods()}
-function modEl(m){const d=MT[m.t],el=document.createElement('section');el.className='mod'+(d.hw?' hw':'');el.style.setProperty('--w',m.w+'px');el.setAttribute('aria-label',d.n);m.el=el;
- el.innerHTML=`<div class="mh" draggable="true" title="Sleep om te verplaatsen"><span aria-hidden="true">⋮⋮</span><b></b><span class="grow"></span><button class="ib" data-g title="Instellingen">⚙</button><button class="ib" data-x title="Verwijderen">✕</button></div><div class="disp"><canvas></canvas><div class="help"></div></div><div class="mf"></div><div class="rz" title="Sleep om breedte te wijzigen"></div>`;
- el.querySelector('b').textContent=d.n;el.querySelector('.help').innerHTML=d.help+'<p style="color:#8d929a;margin-bottom:0">Klik op ? om dit te sluiten. Sleep de titel om te verplaatsen, de rechterrand om de breedte te wijzigen.</p>';
- m.cv=el.querySelector('canvas');m.T={};const mf=el.querySelector('.mf');
- const fz=document.createElement('button');fz.className='k';fz.textContent='❚❚';fz.title='Beeld vastzetten';fz.onclick=()=>{m.frz=!m.frz;fz.classList.toggle('on',m.frz)};mf.append(fz);
- for(const x of d.sch.filter(x=>x.f)){const b=document.createElement('button');b.className='k';b.title=x.l;b.textContent=optLab(m,x);b.onclick=()=>{const i=x.o.findIndex(o=>o[0]==getV(m,x));setV(m,x,x.o[(i+1)%x.o.length][0]);refreshKeys();save()};b.dataset.k=x.k;mf.append(b)}
+const mName=m=>m.name||MT[m.t].n;
+const SEC={Weergave:['ch','ax','sty','heat','or','mot','cm','st','kl','view','meas','bits','tape'],Schaal:['max','tilt','rng','secs','win','zoom','ref','tgt'],Overlays:['pk','avg','bron','amt']};
+const secOf=(t,k)=>t==='spec'&&k==='ref'?'Overlays':Object.keys(SEC).find(s=>SEC[s].includes(k))||'Weergave';
+const DESC={ch:'Welke kanalen je ziet: mono (som), links/rechts of mid/side.',ax:'Frequentie-as in hertz of als pianotoetsen met C-noten.',sty:'Lijn tekent een vloeiende curve, Strepen losse balkjes per frequentie.',heat:'Heat kleurt naar niveau: van paars via rood en oranje naar geel.',pk:'Houdt de hoogste waarden even vast als dunne lijn.',avg:'Gestippelde lijn met het gemiddelde van de laatste seconden.',tilt:'Kantelt de weergave; met 4,5 dB per octaaf oogt een gebalanceerde mix vlak.',
+ 'spec.ref':'Vergelijk met een referentietrack: op gelijk volume, werkelijk volume, of alleen het verschil met EQ-voorstel.',max:'Hoogste frequentie die je ziet.',bron:'Welke curve je eigen track voorstelt: de hele track of het live gemiddelde.',amt:'Hoe sterk het EQ-voorstel de verschillen wil rechttrekken.',or:'Liggend: tijd loopt naar links. Staand: nieuwe regels bovenaan.',mot:'Scrollen schuift het beeld, Sweep schrijft over het oude beeld heen.',secs:'Hoeveel seconden het spectrogram toont.',cm:'Kleurkaart, elk met een eigen achtergrond (Abrikoos is licht).',rng:'Dynamisch bereik: hoe zachte details nog zichtbaar zijn.',
+ win:'Tijdvenster van de golfvorm.',kl:'Kleur naar laag, midden en hoog, of één kleur.',zoom:'Vergroot de golfvorm verticaal.',st:'Naald (VU) of K-System-balk.','vu.ref':'Welk digitaal niveau overeenkomt met 0 VU.',tgt:'Je luidheidsdoel; boven het doel kleurt alles rood.',view:'Vectorscoop, breedte per band, of beide.',meas:'Kort (3 s) of moment (0,4 s) luidheid in het verloop.',bits:'Bitdiepte van de WAV-opnames.',tape:'Tape-karakter waarmee nieuwe takes starten.',
+ 'hist.win':'Hoeveel minuten het live verloop toont.'};
+const descOf=(t,k)=>DESC[t+'.'+k]||DESC[k]||'';
+let dragM=null,SELM=null;
+function renderRow(){const row=$('row');row.innerHTML='';row.className='row bar';for(const m of LAY)row.append(modEl(m));
+ const add=document.createElement('button');add.className='add';add.textContent='+';add.title='Module of preset toevoegen';add.setAttribute('aria-label','Module toevoegen');add.onclick=e=>addMenu(e.currentTarget);row.append(add);if(SELM&&!LAY.includes(SELM))SELM=null;markSel();setStream();save();if($('dVid').open)vMods()}
+function markSel(){for(const m of LAY)if(m.el)m.el.classList.toggle('sel',m===SELM)}
+function selMod(m){SELM=m;markSel()}
+function delMod(m){const i=LAY.indexOf(m);if(i<0)return;LAY.splice(i,1);SELM=LAY[Math.min(i,LAY.length-1)]||null;renderRow()}
+function dupMod(m){const i=LAY.indexOf(m),c=newMod(m.t,JSON.parse(JSON.stringify(m.s)),m.w,m.name?m.name+' kopie':'');LAY.splice(i+1,0,c);SELM=c;renderRow()}
+function renameMod(m){const b=m.el&&m.el.querySelector('.mh b');if(!b)return;selMod(m);b.contentEditable='true';b.focus();const r=document.createRange();r.selectNodeContents(b);const s=getSelection();s.removeAllRanges();s.addRange(r);
+ const done=ok=>{b.contentEditable='false';if(ok){const v=b.textContent.trim();m.name=v&&v!==MT[m.t].n?v:''}b.textContent=mName(m);save();if($('dVid').open)vMods()};
+ b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done(true);b.blur()}if(e.key==='Escape'){done(false);b.blur()}e.stopPropagation()};b.onblur=()=>{if(b.contentEditable==='true')done(true)}}
+function modEl(m){const d=MT[m.t],el=document.createElement('section');el.className='mod'+(d.hw?' hw':'');el.style.setProperty('--w',m.w+'px');el.setAttribute('aria-label',mName(m));m.el=el;
+ const pp=['scope','sgram','hist'].includes(m.t)?'<button class="ib" data-pp title="Pauze / doorgaan">❚❚</button>':'';
+ el.innerHTML=`<div class="disp"><canvas></canvas><div class="help"></div></div><div class="mh" draggable="true"><b></b><span class="grow"></span>${pp}<button class="ib" data-g aria-label="Menu">⚙</button></div><div class="mf"></div><div class="rz" title="Sleep om breedte te wijzigen"></div>`;
+ el.querySelector('.mh b').textContent=mName(m);el.querySelector('.help').innerHTML=d.help+'<p style="color:#8d929a;margin-bottom:0">Klik op ? om dit te sluiten.</p>';
+ m.cv=el.querySelector('canvas');m.T={};const mf=el.querySelector('.mf'),hint=(b,t)=>{if(S.hints)b.title=t};
+ const fz=document.createElement('button');fz.className='k';fz.textContent='❚❚';hint(fz,'Beeld vastzetten');fz.dataset.f='1';fz.onclick=()=>{m.frz=!m.frz;refreshKeys()};mf.append(fz);
+ for(const x of d.sch.filter(x=>x.f)){const b=document.createElement('button');b.className='k';hint(b,x.l+': '+descOf(m.t,x.k));b.textContent=optLab(m,x);b.onclick=()=>{const i=x.o.findIndex(o=>o[0]==getV(m,x));setV(m,x,x.o[(i+1)%x.o.length][0]);refreshKeys();save()};b.dataset.k=x.k;mf.append(b)}
  for(const[a,l] of d.acts){const b=document.createElement('button');b.className='k';b.textContent=l;b.dataset.a=a;b.onclick=()=>act(m,a);mf.append(b)}
- const h=document.createElement('button');h.className='k';h.textContent='?';h.title='Uitleg';h.onclick=()=>el.querySelector('.help').classList.toggle('show');mf.append(h);
- el.querySelector('[data-x]').onclick=()=>{LAY=LAY.filter(x=>x!==m);renderRow()};
- el.querySelector('[data-g]').onclick=e=>gearMenu(m,e.currentTarget);
- const mh=el.querySelector('.mh');mh.ondragstart=e=>{dragM=m;el.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/x-pb','1')};
- mh.ondragend=()=>{el.classList.remove('drag');dragM=null;const ids=$$('.mod',$('row')).map(x=>x);LAY=ids.map(x=>LAY.find(m=>m.el===x)).filter(Boolean);save()};
- const rz=el.querySelector('.rz');rz.onpointerdown=e=>{e.preventDefault();rz.setPointerCapture(e.pointerId);const x0=e.clientX,w0=el.getBoundingClientRect().width/S.z;rz.onpointermove=ev=>{m.w=Math.round(Math.max(200,w0+(ev.clientX-x0)/S.z));el.style.setProperty('--w',m.w+'px')};rz.onpointerup=()=>{rz.onpointermove=null;save()}};
+ const h=document.createElement('button');h.className='k';h.textContent='?';hint(h,'Uitleg bij deze module en zijn toetsen');h.onclick=()=>el.querySelector('.help').classList.toggle('show');mf.append(h);
+ if(m.t==='rec'){const s=document.createElement('span');s.className='src';s.dataset.src='1';mf.append(s)}
+ const mh=el.querySelector('.mh');mh.onclick=e=>{if(e.target.closest('button'))return;selMod(m)};mh.ondblclick=e=>{if(!e.target.closest('button'))renameMod(m)};
+ el.querySelector('[data-g]').onclick=e=>{selMod(m);gearMenu(m,e.currentTarget)};
+ const ppb=el.querySelector('[data-pp]');if(ppb)ppb.onclick=()=>{m.frz=!m.frz;refreshKeys()};
+ mh.ondragstart=e=>{if(mh.querySelector('[contenteditable=true]')){e.preventDefault();return}dragM=m;el.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/x-pb','1')};
+ mh.ondragend=()=>{el.classList.remove('drag');dragM=null;LAY=$$('.mod',$('row')).map(x=>LAY.find(m=>m.el===x)).filter(Boolean);save()};
+ const rz=el.querySelector('.rz');rz.onpointerdown=e=>{e.preventDefault();rz.setPointerCapture(e.pointerId);const x0=e.clientX,w0=el.getBoundingClientRect().width/S.z;rz.onpointermove=ev=>{m.w=Math.round(Math.max(140,w0+(ev.clientX-x0)/S.z));el.style.setProperty('--w',m.w+'px')};rz.onpointerup=()=>{rz.onpointermove=null;save()}};
+ rz.ondblclick=()=>{m.w=d.w;el.style.setProperty('--w',m.w+'px');save()};
  if(m.t==='hist')m.cv.onclick=e=>{if(E.kind==='track'&&E.track){const r=m.cv.getBoundingClientRect();seek((e.clientX-r.left)/r.width*E.track.buf.duration)}};
+ if(m.t==='scope'){m.cv.onpointermove=e=>{const r=m.cv.getBoundingClientRect();m.T.py=(e.clientY-r.top)/r.height};m.cv.onpointerleave=()=>{m.T.py=null};m.cv.onclick=e=>{if(e.metaKey||e.ctrlKey){const r=m.cv.getBoundingClientRect(),y=(e.clientY-r.top)/r.height,a=Math.abs(.5-y)/(.44*+m.s.zoom);m.s.thr=m.s.thr!=null&&Math.abs(m.s.thr-20*Math.log10(Math.max(a,1e-4)))<1?null:Math.round(20*Math.log10(Math.max(a,1e-4))*10)/10;save()}}}
  return el}
-function refreshKeys(){for(const m of LAY){if(!m.el)continue;for(const b of $$('[data-k]',m.el)){const x=MT[m.t].sch.find(x=>x.k===b.dataset.k);b.textContent=optLab(m,x)}const r=m.el.querySelector('[data-a=rec]');if(r){r.textContent=RC.on?'■ Stop':'● Opnemen';r.classList.toggle('red',RC.on)}const mo=m.el.querySelector('[data-a=mono]');if(mo)mo.classList.toggle('on',E.mono)}}
+/* titelbalk tonen als de muis bij de bovenrand van een module komt */
+$('row').addEventListener('pointermove',e=>{const el=e.target.closest('.mod');for(const m of LAY)if(m.el&&m.el!==el)m.el.classList.remove('th');if(!el)return;const r=el.getBoundingClientRect();el.classList.toggle('th',e.clientY-r.top<34||!!e.target.closest('.mh'))});
+$('row').addEventListener('pointerleave',()=>{for(const m of LAY)if(m.el)m.el.classList.remove('th')});
+$('row').addEventListener('pointerdown',e=>{if(!e.target.closest('.mh'))selMod(null)});
+$('row').addEventListener('contextmenu',e=>{if(e.target.closest('.mod')&&!e.target.closest('.add'))return;e.preventDefault();presetMenu({getBoundingClientRect:()=>({left:e.clientX,right:e.clientX,top:e.clientY,bottom:e.clientY})})});
+function refreshKeys(){for(const m of LAY){if(!m.el)continue;for(const b of $$('[data-k]',m.el)){const x=MT[m.t].sch.find(x=>x.k===b.dataset.k);b.textContent=optLab(m,x)}
+ for(const b of $$('[data-f],[data-pp]',m.el)){b.classList.toggle('on',m.frz);if(b.dataset.pp)b.textContent=m.frz?'▶':'❚❚'}
+ const r=m.el.querySelector('[data-a=rec]');if(r){r.textContent=RC.on?'■ Stop':'● Opnemen';r.classList.toggle('red',RC.on)}const mo=m.el.querySelector('[data-a=mono]');if(mo)mo.classList.toggle('on',E.mono);
+ for(const k of ['lo','mid','hi','air']){const b=m.el.querySelector('[data-a=solo-'+k+']');if(b)b.classList.toggle('on',E.solo===k)}
+ const s=m.el.querySelector('[data-src]');if(s){const nm=E.kind==='tab'&&E.tabNode?'Intern':E.kind==='in'&&E.inNode?'Extern':E.kind==='track'&&E.playing?'Track':E.kind==='take'?'Take':'—';s.textContent='Bron: '+nm+' · '+(E.active?f1(LM.spk)+' dB':'stil')}}}
 function act(m,a){if(a==='wis'){resetMeters();for(const x of LAY)if(x.t==='hist'||x.t==='spec')x.T={};toast('Metingen gewist')}
  else if(a==='mono'){setMono(!E.mono);refreshKeys()}
+ else if(a.startsWith('solo-')){setSolo(E.solo===a.slice(5)?null:a.slice(5));refreshKeys()}
  else if(a==='rec'){recToggle().then(refreshKeys)}
  else if(a==='retro')recRetro();
  else if(a==='int'){(async()=>{selectTab('tab');await startTab();if(E.tabNode&&!RC.on){await recToggle();refreshKeys();toast('Neemt intern geluid op. Druk op Stop in de recorder om op te slaan.',6000)}})()}
  else if(a==='eq'){const eq=eqSug(m);if(!eq){toast('Laad eerst een referentietrack');return}const txt='EQ-voorstel (je track richting referentie, '+Math.round(+m.s.amt*100)+'%):\n'+eq.map(b=>`${b.f>=1000?b.f/1000+' kHz':b.f+' Hz'}  ${b.g>=0?'+':'−'}${Math.abs(b.g).toFixed(1)} dB  (Q 1,0)`).join('\n');
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('EQ-voorstel gekopieerd: '+eq.map(b=>(b.f>=1000?b.f/1000+'k':b.f)+' '+(b.g>=0?'+':'−')+Math.abs(b.g).toFixed(1)).join(' · '),8000),()=>toast(txt.replace(/\n/g,' · '),10000))}}
-function openMenu(anchor,html,bind){const mn=$('menu');mn.innerHTML=html;mn.hidden=false;const r=anchor.getBoundingClientRect();mn.style.left=Math.max(8,Math.min(innerWidth-mn.offsetWidth-8,r.left))+'px';const below=r.bottom+6;mn.style.top=(below+mn.offsetHeight>innerHeight-8?Math.max(8,r.top-mn.offsetHeight-6):below)+'px';bind(mn);setTimeout(()=>document.addEventListener('pointerdown',closeMenu),0)}
+function openMenu(anchor,html,bind){const mn=$('menu');mn.innerHTML=html;mn.hidden=false;const place=()=>{const r=anchor.getBoundingClientRect();mn.style.left=Math.max(8,Math.min(innerWidth-mn.offsetWidth-8,r.left))+'px';const below=r.bottom+6;mn.style.top=(below+mn.offsetHeight>innerHeight-8?Math.max(8,r.top-mn.offsetHeight-6):below)+'px'};place();mn._place=place;bind(mn);setTimeout(()=>document.addEventListener('pointerdown',closeMenu),0)}
 function closeMenu(e){const mn=$('menu');if(e&&mn.contains(e.target))return;mn.hidden=true;document.removeEventListener('pointerdown',closeMenu)}
-function addMenu(btn){openMenu(btn,Object.entries(MT).map(([k,d])=>`<button data-t="${k}">${d.n}<small>${d.help.replace(/<[^>]+>/g,'').split('. ')[0]}.</small></button>`).join(''),mn=>$$('button',mn).forEach(b=>b.onclick=()=>{LAY.push(newMod(b.dataset.t));closeMenu();renderRow();LAY[LAY.length-1].el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'})}))}
-function gearMenu(m,btn){const d=MT[m.t];openMenu(btn,`<div style="padding:.3rem .5rem;font-weight:600">${d.n}</div>`+d.sch.map(x=>`<label>${x.l}<select data-k="${x.k}">${x.o.map(o=>`<option value="${o[0]}"${o[0]==getV(m,x)?' selected':''}>${o[1]}</option>`).join('')}</select></label>`).join('')+`<hr><button data-dup>Dupliceren</button><button data-wide>Breedte terugzetten</button><button data-del style="color:#ff6b6b">Verwijderen</button>`,
- mn=>{$$('select',mn).forEach(s=>s.onchange=()=>{const x=d.sch.find(x=>x.k===s.dataset.k),o=x.o.find(o=>String(o[0])===s.value);setV(m,x,o[0]);refreshKeys();save()});
-  mn.querySelector('[data-dup]').onclick=()=>{const i=LAY.indexOf(m);LAY.splice(i+1,0,newMod(m.t,JSON.parse(JSON.stringify(m.s)),m.w));closeMenu();renderRow()};
-  mn.querySelector('[data-wide]').onclick=()=>{m.w=d.w;m.el.style.setProperty('--w',m.w+'px');closeMenu();save()};
-  mn.querySelector('[data-del]').onclick=()=>{LAY=LAY.filter(x=>x!==m);closeMenu();renderRow()}})}
-function presetSel(){const s=$('preset');s.innerHTML='<option value="" disabled selected>Layout…</option>'+Object.keys(PRE).map(k=>`<option value="b:${k}">${k}</option>`).join('')+(Object.keys(UP).length?'<option disabled>──────</option>'+Object.keys(UP).map(k=>`<option value="u:${k.replace(/"/g,'')}">${k.replace(/</g,'')}</option>`).join(''):'')+'<option disabled>──────</option><option value="save">Huidige layout opslaan…</option>'+(Object.keys(UP).length?'<option value="clear">Eigen layouts wissen</option>':'')}
-$('preset').onchange=e=>{const v=e.target.value;e.target.value='';if(v.startsWith('b:')){LAY=PRE[v.slice(2)].map(t=>newMod(t));renderRow()}
- else if(v.startsWith('u:')){const p=UP[v.slice(2)];if(p){LAY=p.map(x=>newMod(x.t,x.s,x.w));renderRow()}}
- else if(v==='save'){const n=(prompt('Naam voor deze layout:','Mijn layout')||'').trim();if(n){UP[n]=LAY.map(m=>({t:m.t,w:m.w,s:m.s}));save();presetSel();toast('Layout "'+n+'" opgeslagen')}}
- else if(v==='clear'){UP={};save();presetSel()}presetSel()};
-
+const escH=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function addMenu(btn){openMenu(btn,'<div class="sec">Module toevoegen</div>'+Object.entries(MT).map(([k,d])=>`<button data-t="${k}">${d.n}<small>${d.help.replace(/<[^>]+>/g,'').split('. ')[0]}.</small></button>`).join('')+'<div class="sec">Presets</div><button data-pre>Presets…</button>',
+ mn=>{$$('[data-t]',mn).forEach(b=>b.onclick=()=>{const m=newMod(b.dataset.t);LAY.push(m);SELM=m;closeMenu();renderRow();m.el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'})});mn.querySelector('[data-pre]').onclick=()=>{closeMenu();presetMenu(btn)}})}
+/* modulemenu: Preset, Weergave, Schaal, Overlays, Bewerken; uitleg onderaan */
+function gearMenu(m,btn){const d=MT[m.t],mp=(S.mp=S.mp||{})[m.t]=(S.mp[m.t]||{}),groups={};for(const x of d.sch)(groups[secOf(m.t,x.k)]=groups[secOf(m.t,x.k)]||[]).push(x);
+ const mk=()=>`<div style="padding:.35rem .6rem;font-weight:600">${escH(mName(m))}</div>
+ <div class="sec">Preset</div>${Object.keys(mp).map(n=>`<div class="pr"><button data-ap="${escH(n)}">${escH(n)}</button><button class="ib" data-rn="${escH(n)}" title="Hernoemen">✎</button><button class="ib" data-rm="${escH(n)}" title="Verwijderen">✕</button></div>`).join('')}<button data-sp>Huidige instellingen bewaren…</button>
+ ${['Weergave','Schaal','Overlays'].map(s=>groups[s]?`<div class="sec">${s}</div>`+groups[s].map(x=>`<button class="it" data-k="${x.k}" data-d="${escH(descOf(m.t,x.k))}"><b style="font-weight:400">${x.l}</b><span>${escH(optLab(m,x))} ›</span></button><div class="opts" data-o="${x.k}" hidden>${x.o.map(o=>`<button data-v="${escH(o[0])}" class="${o[0]==getV(m,x)?'cur':''}">${escH(o[1])}</button>`).join('')}</div>`).join(''):`<div class="sec">${s}</div><button disabled>Geen instellingen</button>`).join('')}
+ <div class="sec">Bewerken</div><button class="it" data-e="rn" data-d="Geef deze module een eigen naam, bijvoorbeeld als je er twee van hebt."><b style="font-weight:400">Hernoemen</b><kbd>Ctrl+R</kbd></button><button class="it" data-e="dup" data-d="Voeg een kopie toe met dezelfde instellingen."><b style="font-weight:400">Dupliceren</b><kbd>Ctrl+D</kbd></button><button class="it" data-e="w" data-d="Zet de breedte terug naar de standaard."><b style="font-weight:400">Breedte terugzetten</b><kbd>dubbelklik rand</kbd></button><button class="it" data-e="del" data-d="Haal de module uit de balk." style="color:var(--warn)"><b style="font-weight:400">Verwijderen</b><kbd>Delete</kbd></button>
+ <div class="foot" data-foot>${escH(d.help.replace(/<[^>]+>/g,'').split('. ')[0])}.</div>`;
+ const bind=mn=>{const foot=mn.querySelector('[data-foot]'),def=foot.textContent;$$('[data-d]',mn).forEach(b=>{b.onmouseenter=()=>foot.textContent=b.dataset.d||def;b.onfocus=b.onmouseenter});
+  $$('[data-k]',mn).forEach(b=>b.onclick=()=>{const o=mn.querySelector(`[data-o="${b.dataset.k}"]`);const open=o.hidden;$$('.opts',mn).forEach(x=>x.hidden=true);o.hidden=!open;mn._place()});
+  $$('.opts [data-v]',mn).forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.o,x=d.sch.find(x=>x.k===k),o=x.o.find(o=>String(o[0])===b.dataset.v);setV(m,x,o[0]);refreshKeys();save();mn.innerHTML=mk();bind(mn)});
+  $$('[data-ap]',mn).forEach(b=>b.onclick=()=>{Object.assign(m.s,JSON.parse(JSON.stringify(mp[b.dataset.ap])));m.T={};refreshKeys();save();closeMenu();toast('Preset "'+b.dataset.ap+'" toegepast')});
+  $$('[data-rm]',mn).forEach(b=>b.onclick=()=>{delete mp[b.dataset.rm];save();mn.innerHTML=mk();bind(mn)});
+  const ask=(label,val,cb)=>{const box=document.createElement('div');box.innerHTML=`<input type="text" aria-label="${label}" placeholder="${label}" value="${escH(val)}">`;const i=box.firstChild;i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&i.value.trim())cb(i.value.trim());if(e.key==='Escape'){mn.innerHTML=mk();bind(mn)}};return box};
+  $$('[data-rn]',mn).forEach(b=>b.onclick=()=>{const old=b.dataset.rn;b.parentElement.replaceWith(ask('Nieuwe naam',old,n=>{mp[n]=mp[old];if(n!==old)delete mp[old];save();mn.innerHTML=mk();bind(mn)}));mn.querySelector('input').focus()});
+  mn.querySelector('[data-sp]').onclick=e=>{e.currentTarget.replaceWith(ask('Naam van de preset','',n=>{mp[n]=JSON.parse(JSON.stringify(m.s));save();mn.innerHTML=mk();bind(mn);toast('Preset "'+n+'" bewaard')}));mn.querySelector('input').focus()};
+  mn.querySelector('[data-e=rn]').onclick=()=>{closeMenu();renameMod(m)};mn.querySelector('[data-e=dup]').onclick=()=>{closeMenu();dupMod(m)};
+  mn.querySelector('[data-e=w]').onclick=()=>{m.w=d.w;m.el.style.setProperty('--w',m.w+'px');closeMenu();save()};mn.querySelector('[data-e=del]').onclick=()=>{closeMenu();delMod(m)}};
+ openMenu(btn,mk(),bind)}
+/* balk-presets: ingebouwd, eigen, huidige bewaren */
+function presetMenu(anchor){const mk=()=>'<div class="sec">Ingebouwde presets</div>'+Object.keys(PRE).map(k=>`<button data-b="${escH(k)}">${escH(k)}</button>`).join('')+(Object.keys(UP).length?'<div class="sec">Eigen presets</div>'+Object.keys(UP).map(k=>`<div class="pr"><button data-u="${escH(k)}">${escH(k)}</button><button class="ib" data-rm="${escH(k)}" title="Verwijderen">✕</button></div>`).join(''):'')+'<div class="sec">Bewaren</div><button data-sv>Huidige balk bewaren als preset…</button>';
+ const bind=mn=>{$$('[data-b]',mn).forEach(b=>b.onclick=()=>{LAY=PRE[b.dataset.b].map(t=>newMod(t));SELM=null;closeMenu();renderRow()});
+  $$('[data-u]',mn).forEach(b=>b.onclick=()=>{const p=UP[b.dataset.u];if(p){LAY=p.map(x=>newMod(x.t,x.s,x.w,x.n));SELM=null;closeMenu();renderRow()}});
+  $$('[data-rm]',mn).forEach(b=>b.onclick=()=>{delete UP[b.dataset.rm];save();mn.innerHTML=mk();bind(mn)});
+  mn.querySelector('[data-sv]').onclick=e=>{const box=document.createElement('div');box.innerHTML='<input type="text" aria-label="Naam" placeholder="Naam van de preset">';e.currentTarget.replaceWith(box);const i=box.firstChild;i.focus();i.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'&&i.value.trim()){UP[i.value.trim()]=LAY.map(m=>({t:m.t,w:m.w,s:m.s,n:m.name}));save();mn.innerHTML=mk();bind(mn);toast('Preset bewaard')}}}};
+ openMenu(anchor,mk(),bind)}
+$('presetBtn').onclick=e=>presetMenu(e.currentTarget);
+/* inklappen en hoogte slepen */
+function setFold(f){S.fold=!!f;$('barwrap').classList.toggle('folded',S.fold);$('foldBtn').textContent=S.fold?'▾':'▴';$('foldBtn').setAttribute('aria-label',S.fold?'Balk uitklappen':'Balk inklappen');save()}
+$('foldBtn').onclick=()=>setFold(!S.fold);$('edge').ondblclick=()=>setFold(!S.fold);
+$('edge').onpointerdown=e=>{e.preventDefault();const ed=$('edge');ed.setPointerCapture(e.pointerId);const y0=e.clientY,h0=S.fold?0:S.barH,dir=S.pos==='onder'?-1:1;ed.onpointermove=ev=>{const h=h0+(ev.clientY-y0)*dir/S.z;if(h<70){if(!S.fold)setFold(true)}else{if(S.fold)setFold(false);S.barH=Math.round(clamp(h,120,900));document.documentElement.style.setProperty('--barH',S.barH+'px')}};ed.onpointerup=()=>{ed.onpointermove=null;save()}};
 /* ===== bovenbalk ===== */
 const CAN_INT=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
 function setSide(side){S.side=side;const sw=$('srcSw');sw.dataset.side=side;$$('button',sw).forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===side));save();uiLive()}
@@ -137,16 +188,36 @@ let ovCache=null;function drawOv(){const c=$('ovw');const rs=fit(c);const g=c.ge
 addEventListener('dragover',e=>{if(!dragM)e.preventDefault()});
 addEventListener('drop',e=>{if(dragM)return;e.preventDefault();const f=e.dataTransfer.files[0];if(f)loadFile(f,!!e.target.closest('#fRef,label[title^=Laad]'))});
 $('row').addEventListener('dragover',e=>{if(!dragM)return;e.preventDefault();const t=e.target.closest('.mod');if(!t||t===dragM.el)return;const r=t.getBoundingClientRect(),after=e.clientX>r.left+r.width/2;$('row').insertBefore(dragM.el,after?t.nextSibling:t)});
-document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||e.metaKey||e.ctrlKey)return;
- if(e.code==='Space'){e.preventDefault();togglePlay()}else if(e.key==='ArrowRight')seek(tpos()+5);else if(e.key==='ArrowLeft')seek(tpos()-5);else if(e.key==='b'||e.key==='B')toggleAB();else if(e.key==='m'||e.key==='M'){setMono(!E.mono);refreshKeys()}});
+document.addEventListener('keydown',e=>{const mod=e.metaKey||e.ctrlKey;if(e.target.matches('input,select,textarea')||e.target.isContentEditable)return;
+ if(mod&&e.key===','){e.preventDefault();openSettings();return}
+ if(mod&&e.shiftKey&&(e.key==='F'||e.key==='f')||e.ctrlKey&&e.metaKey&&(e.key==='f'||e.key==='F')){e.preventDefault();$('fsBtn').click();return}
+ if(SELM&&mod&&(e.key==='d'||e.key==='D')){e.preventDefault();dupMod(SELM);return}
+ if(SELM&&mod&&(e.key==='r'||e.key==='R')){e.preventDefault();renameMod(SELM);return}
+ if(SELM&&!mod&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delMod(SELM);return}
+ if(mod)return;
+ if(e.code==='Space'){e.preventDefault();togglePlay()}else if(e.key==='ArrowRight')seek(tpos()+5);else if(e.key==='ArrowLeft')seek(tpos()-5);else if(e.key==='b'||e.key==='B')toggleAB();else if(e.key==='m'||e.key==='M'){setMono(!E.mono);refreshKeys()}else if(e.key==='Escape')selMod(null)});
 
 /* ===== instellingen ===== */
-function applyS(){const r=document.documentElement;r.dataset.th=S.th;if(S.acc)r.style.setProperty('--acc',S.acc);else r.style.removeProperty('--acc');r.style.setProperty('--z',S.z);r.style.setProperty('--barH',S.barH+'px');readTheme();applySm();
- $('zV').textContent=Math.round(S.z*100)+'%';$('hV').textContent=S.barH+' px';$('mV').textContent=S.sm.toFixed(2);$('row').classList.toggle('bar',S.view==='bar');ovCache=null}
-$('setBtn').onclick=()=>{$('sTh').value=S.th;$('sAcc').value=S.acc||C.acc;$('sZ').value=S.z;$('sH').value=S.barH;$('sSm').value=S.sm;$('sView').value=S.view;$('sFps').value=S.fps;$('sTp').value=S.tp;$('sAbm').value=S.abm;$('dSet').showModal()};
+const THEMES=['nacht','grafiet','oceaan','bos','aubergine','studio','zand'];
+const CT_DEF={acc:'#ff5a1f',acc2:'#4cc3ff',warn:'#ff3b3b',b1:'#ff5a5a',b2:'#5ae07a',b3:'#5aa8ff',b4:'#d08cff',ink:'#e9eaec',tgt:'#c79bff',src:'#e8ecf4'};
+const CT_LAB={acc:'Hoofdkleur',acc2:'Tweede kleur',warn:'Waarschuwing',b1:'Band laag',b2:'Band midden',b3:'Band hoog',b4:'Band lucht',ink:'Inkt (tekst)',tgt:'Doel (referentie)',src:'Bron (je track)'};
+const darkMQ=matchMedia('(prefers-color-scheme: dark)');darkMQ.addEventListener&&darkMQ.addEventListener('change',()=>{if(S.th==='systeem')applyS()});
+function applyS(){const r=document.documentElement,th=S.th==='systeem'?(darkMQ.matches?'nacht':'studio'):S.th==='eigen'?'nacht':S.th;r.dataset.th=THEMES.includes(th)?th:'nacht';
+ for(const k of Object.keys(CT_DEF)){const v=S.th==='eigen'&&S.ct&&S.ct[k];if(v)r.style.setProperty('--'+k,v);else r.style.removeProperty('--'+k)}
+ r.style.setProperty('--z',S.z);r.style.setProperty('--barH',S.barH+'px');readTheme();applySm();$('app').classList.toggle('onder',S.pos==='onder');
+ $('zV').textContent=Math.round(S.z*100)+'%';$('hV').textContent=S.barH+' px';$('mV').textContent=S.sm.toFixed(2);$('ctBox').hidden=S.th!=='eigen';ovCache=null;for(const m of LAY)m.T={}}
+function ctUI(){const g=$('ctg');S.ct=Object.assign({},CT_DEF,S.ct||{});g.innerHTML=Object.keys(CT_DEF).map(k=>`<label><input type="color" data-c="${k}" value="${S.ct[k]}"> ${CT_LAB[k]}</label>`).join('')+'<button class="b" id="ctRst" type="button">Terug naar standaard</button>';
+ $$('[data-c]',g).forEach(i=>i.oninput=()=>{S.ct[i.dataset.c]=i.value;applyS();save()});$('ctRst').onclick=()=>{S.ct=Object.assign({},CT_DEF);ctUI();applyS();save()}}
+function openSettings(){$('sTh').value=S.th;$('sZ').value=S.z;$('sH').value=S.barH;$('sSm').value=S.sm;$('sFps').value=S.fps;$('sTp').value=S.tp;$('sAbm').value=S.abm;$('sPos').value=S.pos||'boven';$('sHints').value=S.hints?'1':'0';ctUI();applyS();if(!$('dSet').open)$('dSet').showModal()}
+$('setBtn').onclick=openSettings;
+$$('#dSet [data-tab]').forEach(b=>b.onclick=()=>{$$('#dSet [data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('#dSet [data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
 const bindS=(id,k,num,ev='change')=>$(id).addEventListener(ev,e=>{S[k]=num?+e.target.value:e.target.value;applyS();save()});
-bindS('sTh','th');bindS('sAcc','acc',0,'input');bindS('sZ','z',1,'input');bindS('sH','barH',1,'input');bindS('sSm','sm',1,'input');bindS('sView','view');bindS('sFps','fps',1);bindS('sTp','tp',1);bindS('sAbm','abm',1);
-$('sAccR').onclick=()=>{S.acc='';applyS();$('sAcc').value=C.acc;save()};
+bindS('sTh','th');bindS('sZ','z',1,'input');bindS('sH','barH',1,'input');bindS('sSm','sm',1,'input');bindS('sFps','fps',1);bindS('sTp','tp',1);bindS('sAbm','abm',1);bindS('sPos','pos');
+$('sHints').onchange=e=>{S.hints=e.target.value==='1';save();renderRow()};
+$('mRst').onclick=()=>{LAY=PRE.Masteren.map(t=>newMod(t));SELM=null;renderRow();toast('Standaardlayout hersteld')};
+$('mPre').onclick=()=>{UP={};S.mp={};save();toast('Eigen presets gewist')};
+$('mAll').onclick=()=>{try{localStorage.removeItem('pb.s');localStorage.removeItem('pb.p')}catch(e){}location.reload()};
+$('fsBtn').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>toast('Volledig scherm is hier niet beschikbaar'))};
 $$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
 /* ===== video ===== */
@@ -248,7 +319,7 @@ function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1,w=Math.m
 let last=0;
 function frame(ts){requestAnimationFrame(frame);const raw=last?(ts-last)/1000:0;if(!V.on&&last&&raw<1/S.fps-.003)return;last=ts;const dt=Math.min(.1,raw);
  if(!E.off)grab(dt);const u=(devicePixelRatio||1)*S.z;
- for(const m of LAY){if(!m.cv||m.frz)continue;fit(m.cv);const g=m.cv.getContext('2d');MT[m.t].p(g,m.cv.width,m.cv.height,m,dt,m.T,u)}
+ for(const m of LAY){if(!m.cv||m.frz||m.cv.clientHeight<24||m.cv.clientWidth<24)continue;fit(m.cv);const g=m.cv.getContext('2d');MT[m.t].p(g,m.cv.width,m.cv.height,m,dt,m.T,u)}
  takeTick();if(E.track){$('tTime').textContent=fmtT(tpos())+' / '+fmtT(tdur())}drawOv();
  if($('dVid').open){if(!E.off&&!(V.on&&V.kind==='fast'))vDraw(dt);if(V.on){$('vStat').textContent='● '+(V.kind==='fast'?'Video maken '+Math.round(V.prog*100)+'%'+(V.workers>1?' · '+V.workers+' kernen tegelijk':''):V.kind==='track'?'Video maken '+fmtT(tpos())+' / '+fmtT(tdur()):'Opnemen '+fmtT((performance.now()-V.t0)/1000))}else $('vStat').textContent=''}
  if(frame.n=(frame.n||0)+1,frame.n%15===0)refreshKeys()}
@@ -256,8 +327,8 @@ document.addEventListener('visibilitychange',()=>{document.title=document.hidden
 
 /* ===== start ===== */
 applyS();
-if(Array.isArray(S.lay)&&S.lay.length)LAY=S.lay.filter(x=>MT[x.t]).map(x=>newMod(x.t,x.s,x.w));else LAY=PRE.Masteren.map(t=>newMod(t));
-resetMeters();presetSel();renderRow();uiTrack();setMono(false);if(!CAN_INT&&S.side==='int')S.side='ext';setSide(S.side);
+if(Array.isArray(S.lay)&&S.lay.length)LAY=S.lay.filter(x=>MT[x.t]).map(x=>newMod(x.t,x.s,x.w,x.n));else LAY=PRE.Masteren.map(t=>newMod(t));
+resetMeters();renderRow();setFold(!!S.fold);uiTrack();setMono(false);if(!CAN_INT&&S.side==='int')S.side='ext';setSide(S.side);
 (async()=>{try{if(S.side==='ext'&&navigator.permissions){const p=await navigator.permissions.query({name:'microphone'});if(p.state==='granted'){selectTab('in');await startIn();uiLive();if(E.ctx&&E.ctx.state!=='running')toast('Peilbalk luistert naar extern geluid. Klik ergens op de pagina als de meters nog stilstaan.',6000)}}}catch(e){}})();
 document.fonts&&document.fonts.ready.then(()=>{ovCache=null});
 requestAnimationFrame(frame);

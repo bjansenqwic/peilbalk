@@ -10,11 +10,11 @@ const stamp=()=>{const d=new Date();return d.getHours()+'.'+String(d.getMinutes(
 let toastT;const toast=(t,ms=3800)=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),ms)};
 const sleep0=()=>new Promise(r=>setTimeout(r));
 
-const DEF={th:'nacht',acc:'',z:1,fps:60,view:'rows',barH:300,sm:.6,tgt:-14,tp:-1,abm:1,lay:null,side:'int',dev:'',monIn:false};
+const DEF={th:'systeem',acc:'',z:1,fps:60,view:'rows',barH:340,sm:.6,tgt:-14,tp:-1,abm:1,lay:null,side:'int',dev:'',monIn:false,pos:'boven',hints:false,fold:false,ct:null,mp:{}};
 let S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('pb.s')||'{}'))}catch(e){}
 let UP={};try{UP=JSON.parse(localStorage.getItem('pb.p')||'{}')}catch(e){}
 let LAY=[],uid=0,saveT;
-const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{S.lay=LAY.map(m=>({t:m.t,w:m.w,s:m.s}));localStorage.setItem('pb.s',JSON.stringify(S));localStorage.setItem('pb.p',JSON.stringify(UP))}catch(e){}},300)};
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{S.lay=LAY.map(m=>({t:m.t,w:m.w,s:m.s,n:m.name}));localStorage.setItem('pb.s',JSON.stringify(S));localStorage.setItem('pb.p',JSON.stringify(UP))}catch(e){}},300)};
 
 const TAPE_SRC=`
 class TapeCore{constructor(sr){this.sr=sr;this.N=1<<Math.ceil(Math.log2(sr*.12));this.b=[new Float32Array(this.N),new Float32Array(this.N)];this.w=0;this.t=0;this.walk=0;this.lp=[0,0];this.hn=[0,0];this.p={wow:0,flutter:0,sat:0,hiss:0,age:0};this.seed=987654321}
@@ -70,7 +70,7 @@ process(ins,outs){const o=outs[0];if(!o||!o.length)return true;const oL=o[0],oR=
 registerProcessor('pbtape',TP);`;
 
 /* ===== engine ===== */
-const actv=()=>!!(E.playing||E.inNode||E.tabNode||E.takeSrc||E.off);
+const actv0=0;const actv=()=>!!(E.playing||E.inNode||E.tabNode||E.takeSrc||E.off);
 const E={ctx:null,takeSrc:null,sr:48000,kind:'track',active:false,track:null,ref:null,src:null,playing:false,startT:0,offset:0,loop:false,ab:'A',inStream:null,inNode:null,tabStream:null,tabNode:null,mono:false};
 const mk=()=>({M:new Float32Array(4096).fill(-140),S:new Float32Array(4096).fill(-140),L:new Float32Array(4096).fill(-140),R:new Float32Array(4096).fill(-140)});
 const FD=mk(),PK=mk(),AVD=mk(),AV={M:new Float64Array(4096),S:new Float64Array(4096),L:new Float64Array(4096),R:new Float64Array(4096)};
@@ -78,10 +78,10 @@ const TD={L:new Float32Array(8192),R:new Float32Array(8192),M:new Float32Array(8
 const VU={pl:1e-10,pr:1e-10,kl:-100,kr:-100};
 
 /* ===== metingen ===== */
-const LM={},HI={tr:null,trm:null,live:[],livem:[]},IM={w:[0,0,0,0,0],c:[1,1,1,1,1]};
+const LM={},HI={tr:null,trm:null,trp:null,live:[],livem:[],livep:[]},IM={w:[0,0,0,0,0],c:[1,1,1,1,1]};
 const P70=Math.pow(10,(-70+0.691)/10);
 function resetMeters(){Object.assign(LM,{bl:[],mom:[],st:[],tps:[],cnt:0,m:-Infinity,s:-Infinity,i:-Infinity,lra:NaN,tpMax:-Infinity,tpS:-Infinity,spk:-Infinity,sMax:-Infinity,clip:0});
- HI.live=[];HI.livem=[];if(E.track){const n=Math.ceil(E.track.buf.duration*10)+1;HI.tr=new Float32Array(n).fill(NaN);HI.trm=new Float32Array(n).fill(NaN)}
+ HI.live=[];HI.livem=[];HI.livep=[];if(E.track){const n=Math.ceil(E.track.buf.duration*10)+1;HI.tr=new Float32Array(n).fill(NaN);HI.trm=new Float32Array(n).fill(NaN);HI.trp=new Float32Array(n).fill(NaN)}
  for(const c of 'MSLR'){PK[c].fill(-140);AV[c].fill(0);AVD[c].fill(-140)}IM.w.fill(0);IM.c.fill(1)}
 function gate(arr){const a=arr.filter(p=>p>P70);if(!a.length)return -Infinity;let s=0;for(const p of a)s+=p;const rel=s/a.length*.1;let t=0,c=0;for(const p of a)if(p>rel){t+=p;c++}return c?lufs(t/c):-Infinity}
 function integr(){LM.i=gate(LM.mom);const st=LM.st.filter(p=>p>P70);if(st.length>2){let s=0;for(const p of st)s+=p;const rel=s/st.length*.01,v=st.filter(p=>p>rel).map(lufs).sort((x,y)=>x-y);if(v.length>1){const q=f=>v[Math.min(v.length-1,Math.round(f*(v.length-1)))];LM.lra=q(.95)-q(.1)}}}
@@ -93,8 +93,8 @@ function onBlock(d){if(d.rec&&typeof recChunk==='function')recChunk(d.rec[0],d.r
  LM.spk=adb(Math.max(d.pk[0],d.pk[1]));if(LM.spk>-0.3)LM.clip=nowT();
  if(LM.cnt%5===0)integr();
  const b=d.b;for(let i=0;i<5;i++){const ll=b[i*3],rr=b[i*3+1],lr=b[i*3+2];if(ll+rr<1e-9)continue;const mm=(ll+rr+2*lr)/4,ss=(ll+rr-2*lr)/4,w=2*ss/(mm+ss+1e-20),c=lr/Math.sqrt(ll*rr+1e-30);IM.w[i]+=(w-IM.w[i])*.3;IM.c[i]+=(c-IM.c[i])*.3}
- if(E.kind==='track'&&(E.playing||E.off)&&E.ab==='A'&&HI.tr){const sl=Math.floor(tpos()*10);if(sl<HI.tr.length){HI.tr[sl]=LM.s;HI.trm[sl]=LM.m}}
- else if(E.kind!=='track'){HI.live.push(LM.s);HI.livem.push(LM.m);if(HI.live.length>36000){HI.live.shift();HI.livem.shift()}}}
+ if(E.kind==='track'&&(E.playing||E.off)&&E.ab==='A'&&HI.tr){const sl=Math.floor(tpos()*10);if(sl<HI.tr.length){HI.tr[sl]=LM.s;HI.trm[sl]=LM.m;HI.trp[sl]=adb(tp)}}
+ else if(E.kind!=='track'){HI.live.push(LM.s);HI.livem.push(LM.m);HI.livep.push(adb(tp));if(HI.live.length>36000){HI.live.shift();HI.livem.shift();HI.livep.shift()}}}
 function grab(dt){const on=E.active=actv();if(!E.ctx||!on)return;
  E.aM.getFloatFrequencyData(FD.M);E.aS.getFloatFrequencyData(FD.S);E.aL.getFloatFrequencyData(FD.L);E.aR.getFloatFrequencyData(FD.R);
  E.aL.getFloatTimeDomainData(TD.L);E.aR.getFloatTimeDomainData(TD.R);E.aM.getFloatTimeDomainData(TD.M);

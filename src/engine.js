@@ -25,7 +25,7 @@ async function initCtx(){const ctx=E.ctx=new (window.AudioContext||window.webkit
  Object.assign(E,anaGraph(ctx,inp,sp,mkNode,false));E.wk.port.onmessage=e=>onBlock(e.data);
  E.mx=[G(1),G(0),G(0),G(1)];const mg=ctx.createChannelMerger(2);sp.connect(E.mx[0],0);sp.connect(E.mx[1],1);sp.connect(E.mx[2],0);sp.connect(E.mx[3],1);
  E.mx[0].connect(mg,0,0);E.mx[1].connect(mg,0,0);E.mx[2].connect(mg,0,1);E.mx[3].connect(mg,0,1);
- E.mon=G(1);mg.connect(E.mon);E.mon.connect(ctx.destination);
+ E.mon=G(1);E.sHP=ctx.createBiquadFilter();E.sHP.type='highpass';E.sLP=ctx.createBiquadFilter();E.sLP.type='lowpass';mg.connect(E.sHP);E.sHP.connect(E.sLP);E.sLP.connect(E.mon);E.mon.connect(ctx.destination);setSolo(E.solo);
  E.recDest=ctx.createMediaStreamDestination();inp.connect(E.recDest);
  E.abG=G(1);E.abG.connect(inp);
  E.tape=mkNode('pbtape',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});E.tape.connect(inp);
@@ -83,3 +83,5 @@ async function loadFile(f,isRef){if(!f)return;await ensureCtx();toast((isRef?'Re
  else{stopTrack();E.track=o;E.offset=0;E.ab='A';o.ov=overview(buf);selectTab('track');resetMeters();if(!$('vTitle').value||$('vTitle').dataset.auto){$('vTitle').value=o.name;$('vTitle').dataset.auto='1'}}
  uiTrack();o.an=await analyze(buf,isRef);uiTrack();
  toast((isRef?'Referentie':'Track')+' geanalyseerd: '+f1(o.an.lufs)+' LUFS geïntegreerd, piek '+f1(o.an.pk)+' dBFS')}
+
+function setSolo(b){E.solo=b||null;if(!E.sHP)return;const ny=E.ctx.sampleRate/2-100,R={lo:[10,200],mid:[200,2000],hi:[2000,8000],air:[8000,ny]}[E.solo]||[10,ny];E.sHP.frequency.value=R[0];E.sLP.frequency.value=Math.min(R[1],ny)}

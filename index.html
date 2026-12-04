@@ -143,18 +143,91 @@ dialog{background:linear-gradient(180deg,var(--face1),var(--face2))}
 .srcsw button[aria-pressed=true]{color:#fff}
 .srcsw .knob{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,0)),var(--acc);box-shadow:0 0 12px color-mix(in srgb,var(--acc) 50%,transparent),inset 0 1px 0 rgba(255,255,255,.3);transition:left .22s cubic-bezier(.3,.7,.3,1)}
 .srcsw[data-side=ext] .knob{left:50%}
-#liveInfo{max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#liveInfo{max-width:11rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .menu .dev{display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-radius:.45rem;cursor:pointer;color:var(--ink);font-size:.95rem}
 .menu .dev:hover{background:var(--line)}
 .menu .dev input{accent-color:var(--acc);width:1rem;height:1rem}
 #vOut{background:var(--well);border-radius:.6rem;padding:.6rem;display:grid;gap:.5rem;border:1px solid rgba(0,0,0,.6)}
 #vOut video{width:100%;border-radius:.4rem;background:#000;max-height:220px}
 #vOut .t{font-size:.85rem;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== balk-indeling ===== */
+:root{--warn:#ff3b3b;--b1:#ff5a5a;--b2:#5ae07a;--b3:#5aa8ff;--b4:#d08cff;--tgt:#c79bff;--src:#e8ecf4}
+html[data-th=aubergine]{--bg:#17111d;--pan:#21182a;--ink:#efe6f5;--mut:#a493b3;--line:#3a2c47;--acc:#ff7ad9;--acc2:#7ee0ff;--face1:#2a2033;--face2:#1d1625;color-scheme:dark}
+html[data-th=zand]{--bg:#ece5d8;--pan:#f6f1e7;--ink:#2a2219;--mut:#6f6455;--line:#d6cbb6;--acc:#d9622b;--acc2:#2f7f9e;--face1:#efe7d8;--face2:#e0d5c1;color-scheme:light}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.barwrap{position:sticky;top:0;z-index:20;background:#000;padding:2px 2px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.app.onder .barwrap{order:3;top:auto;bottom:0;position:sticky;padding:0 2px 2px}
+.app.onder .edge{order:-1}
+.app.onder .barwrap{display:flex;flex-direction:column}
+.app.onder .ws{order:2;flex:1}
+.row.bar{display:flex;flex-wrap:nowrap;gap:1px;padding:0;height:var(--barH);overflow-x:auto;overflow-y:hidden;background:#000;align-items:stretch;scrollbar-width:thin;border-radius:6px 6px 0 0}
+.app.onder .row.bar{border-radius:0 0 6px 6px}
+.barwrap.folded .row.bar{height:0}
+.edge{height:7px;cursor:ns-resize;background:linear-gradient(#000,#121316);border-radius:0 0 6px 6px;position:relative}
+.edge::after{content:"";position:absolute;left:50%;top:2px;width:42px;height:3px;margin-left:-21px;border-radius:2px;background:rgba(255,255,255,.14)}
+.edge:hover::after{background:var(--acc)}
+.strip{position:relative;top:auto;z-index:10}
+.fold{min-width:2.5rem}
+.strip{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:.5rem .7rem}
+.strip::-webkit-scrollbar{display:none}
+.strip>*{flex:none}
+.strip .right{margin-left:auto}
+.strip #pTrack{flex:1 1 auto;flex-wrap:nowrap;min-width:0}
+.strip #pTrack>*{flex:none}
+.strip .ovw{flex:1 1 160px!important;width:auto;min-width:120px;max-width:420px}
+@media(max-width:760px){.strip{flex-wrap:wrap}.strip .right{margin-left:0}}
+.ws{padding:0 1rem 2rem}
+.empty{color:var(--mut);max-width:70ch;margin:1.2rem 0}
+.row.bar .mod{flex:0 0 var(--w);min-width:140px;height:100%;border:0;border-radius:0;background:var(--well);box-shadow:none;overflow:hidden}
+.row.bar .mod .disp{position:absolute;inset:0;margin:0;border-radius:0;box-shadow:none}
+.row.bar .mod .mh{position:absolute;left:0;right:0;top:0;height:1.85rem;z-index:4;background:linear-gradient(180deg,var(--face1),var(--face2));border-bottom:1px solid rgba(0,0,0,.6);transform:translateY(-100%);transition:transform .14s ease;padding:0 .2rem 0 .6rem;text-transform:none;letter-spacing:0;font-size:.82rem}
+.row.bar .mod.th .mh,.row.bar .mod.sel .mh,.row.bar .mod .mh:focus-within{transform:none}
+.row.bar .mod .mh b{font-weight:600}
+.row.bar .mod .mh b[contenteditable=true]{outline:1px solid var(--acc);padding:0 .3rem;border-radius:3px;background:var(--well)}
+.row.bar .mod .mf{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:.25rem;gap:2px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82) 40%);opacity:0;transition:opacity .14s ease;pointer-events:none}
+.row.bar .mod:hover .mf,.row.bar .mod.sel .mf,.row.bar .mod .mf:focus-within{opacity:1;pointer-events:auto}
+@media (hover:none){.row.bar .mod .mf{opacity:1;pointer-events:auto}.row.bar .mod .mh{transform:none}}
+.row.bar .mod .k{min-height:1.7rem;font-size:.74rem;padding:0 .45rem;background:rgba(30,32,37,.92);color:#e6e9ee}
+.row.bar .mod .k.on{color:#fff}
+.row.bar .mod.sel{outline:2px solid var(--acc);outline-offset:-2px}
+.row.bar .mod.hw::before,.row.bar .mod.hw::after{display:none}
+.row.bar .mod .rz{z-index:5;width:7px}
+.row.bar .add{flex:0 0 3rem;min-height:0;height:100%;border:0;border-radius:0;background:#0b0c0f;color:#6b7079}
+.mf .src{margin-left:auto;align-self:center;font:500 .72rem "Geist Mono",monospace;color:#c9ced6;white-space:nowrap;padding:0 .3rem}
+.tabs{display:flex;gap:.25rem;padding:.6rem 1rem 0}
+.tabs button{border:1px solid rgba(0,0,0,.5);background:transparent;color:var(--mut);padding:.4rem .9rem;border-radius:.5rem .5rem 0 0;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--pan);color:var(--ink);box-shadow:inset 0 -2px var(--acc)}
+.row2b{display:flex;flex-wrap:wrap;gap:.5rem}
+.ctg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem}
+.ctg label{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--ink)}
+.ctg input[type=color]{width:2.4rem;flex:none;height:1.8rem;border:1px solid var(--line);border-radius:.3rem;background:none;padding:0}
+.menu{min-width:17rem}
+.menu .sec{padding:.45rem .6rem .15rem;font-size:.72rem;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.menu .it{display:flex;justify-content:space-between;gap:1rem;align-items:center;width:100%}
+.menu .it span{color:var(--mut);font-size:.85rem}
+.menu .it kbd{font:500 .72rem "Geist Mono",monospace;color:var(--mut)}
+.menu .opts{display:grid;padding:0 0 .2rem .8rem}
+.menu .opts button{padding:.35rem .6rem;font-size:.9rem}
+.menu .opts button.cur{color:var(--acc)}
+.menu .opts button.cur::before{content:"● ";font-size:.6rem;vertical-align:middle}
+.menu .foot{border-top:1px solid var(--line);margin-top:.3rem;padding:.5rem .6rem .3rem;font-size:.8rem;color:var(--mut);min-height:2.8rem;max-width:22rem}
+.menu .pr{display:flex;align-items:center}
+.menu .pr>button:first-child{flex:1}
+.menu .pr .ib{min-width:1.8rem;min-height:1.8rem}
+.menu input[type=text]{min-height:2rem;border:1px solid var(--line);border-radius:.4rem;background:var(--bg);color:var(--ink);padding:0 .5rem;margin:.2rem .5rem;width:calc(100% - 1rem)}
+.menu button:disabled{opacity:.4}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top">
+<div class="app" id="app">
+<div class="barwrap" id="barwrap">
+  <main class="row bar" id="row" aria-label="Modules"></main>
+  <div class="edge" id="edge" title="Sleep om de hoogte te wijzigen · dubbelklik om in te klappen"></div>
+</div>
+<header class="top strip" id="strip">
+  <button class="b fold" id="foldBtn" title="Balk in- of uitklappen (dubbelklik ook op de rand onder de balk)" aria-label="Balk inklappen">▴</button>
   <div class="brand"><i></i>Peilbalk</div>
   <div class="live" role="group" aria-label="Live geluid">
     <div class="srcsw" id="srcSw" data-side="int">
@@ -166,44 +239,52 @@ dialog{background:linear-gradient(180deg,var(--face1),var(--face2))}
     <span class="small" id="liveInfo">Geluid van deze computer</span>
   </div>
   <div class="sp" id="pTrack">
-    <label class="b" title="Open een audiobestand, of sleep het op de pagina">Track openen<input type="file" id="fTrack" accept="audio/*,video/*"></label>
+    <label class="b" title="Open een audiobestand, of sleep het op de pagina">Track…<input type="file" id="fTrack" accept="audio/*,video/*"></label>
     <button class="b" id="play" disabled aria-label="Afspelen" title="Afspelen / pauze (spatie)">▶</button>
     <canvas class="ovw" id="ovw" title="Klik om te spoelen"></canvas>
     <span class="num small" id="tTime">0:00 / 0:00</span>
-    <button class="b" id="loop" aria-pressed="false">Herhalen</button>
-    <label class="b" title="Laad een professionele track om je eigen track mee te vergelijken: klankbeeld, luidheid, stereobreedte en A/B-luisteren">+ Referentie<input type="file" id="fRef" accept="audio/*,video/*"></label>
+    <button class="b" id="loop" aria-pressed="false" title="Herhalen" aria-label="Herhalen">⟲</button>
+    <label class="b" title="Laad een professionele track om je eigen track mee te vergelijken: klankbeeld, luidheid, stereobreedte en A/B-luisteren">+ Ref<input type="file" id="fRef" accept="audio/*,video/*"></label>
     <button class="b" id="ab" disabled title="Wissel tussen je track (A) en de referentie (B) — toets B">A/B</button>
     <span class="small num" id="refInfo"></span>
   </div>
-  <div class="grow"></div>
-  <div class="sp">
+  <div class="sp right">
     <button class="b" id="mono" aria-pressed="false" title="Mono-check (toets M)">Mono</button>
     <button class="b" id="vidBtn">Video maken</button>
-    <select class="b" id="preset" aria-label="Layout"></select>
+    <button class="b" id="presetBtn" aria-haspopup="menu">Presets ▾</button>
+    <button class="b" id="fsBtn" title="Volledig scherm (Ctrl+Shift+F)" aria-label="Volledig scherm">⛶</button>
     <button class="b" id="setBtn" aria-label="Instellingen" title="Instellingen">⚙</button>
   </div>
 </header>
-
-<main class="row" id="row"></main>
-
+<div class="ws">
 <section class="outs" id="outsS" hidden><h2>Opnames en video's</h2><div class="og" id="outs"></div></section>
 
+<p class="empty" id="wsHint">Kies <b>Intern</b> om te analyseren wat er op deze computer speelt, <b>Extern</b> voor een microfoon of gekoppeld apparaat, of open een track. Ga met de muis naar de bovenrand van een module voor de titelbalk, en eroverheen voor de toetsen.</p>
+</div>
+</div>
 <div id="toast" role="status"></div>
 <div class="menu" id="menu" hidden></div>
 
 <dialog id="dSet">
   <div class="dh"><h2>Instellingen</h2><button class="ib" data-close aria-label="Sluiten">✕</button></div>
-  <div class="db sgrid">
-    <label class="f">Thema<select id="sTh"><option value="nacht">Nacht</option><option value="grafiet">Grafiet</option><option value="oceaan">Oceaan</option><option value="bos">Bos</option><option value="studio">Studio (licht)</option></select></label>
-    <label class="f">Eigen accentkleur<input type="color" id="sAcc"></label>
-    <div class="f">&nbsp;<button class="b" id="sAccR">Accent van thema gebruiken</button></div>
-    <label class="f">Weergavezoom <span class="num" id="zV"></span><input type="range" id="sZ" min="1" max="2" step="0.1"></label>
-    <label class="f">Hoogte modules <span class="num" id="hV"></span><input type="range" id="sH" min="200" max="560" step="10"></label>
-    <label class="f">Afvlakking analyzers <span class="num" id="mV"></span><input type="range" id="sSm" min="0" max="0.9" step="0.05"></label>
-    <label class="f">Indeling<select id="sView"><option value="rows">Meerdere rijen</option><option value="bar">Eén balk (scrollen)</option></select></label>
+  <div class="tabs" role="tablist"><button role="tab" data-tab="alg" aria-selected="true">Algemeen</button><button role="tab" data-tab="wrg" aria-selected="false">Weergave</button><button role="tab" data-tab="ond" aria-selected="false">Onderhoud</button></div>
+  <div class="db sgrid" data-pane="alg">
+    <label class="f">Positie van de balk<select id="sPos"><option value="boven">Boven</option><option value="onder">Onder</option></select></label>
     <label class="f">Framerate<select id="sFps"><option value="30">30 fps</option><option value="60">60 fps</option><option value="120">120 fps</option></select></label>
     <label class="f">True-peak limiet<select id="sTp"><option value="-1">−1 dBTP (streaming)</option><option value="-2">−2 dBTP (lossy veilig)</option><option value="-0.1">−0,1 dBTP</option></select></label>
     <label class="f">A/B-volume<select id="sAbm"><option value="1">Gelijk volume (op LUFS)</option><option value="0">Origineel volume</option></select></label>
+    <label class="f">Afvlakking analyzers <span class="num" id="mV"></span><input type="range" id="sSm" min="0" max="0.9" step="0.05"></label>
+  </div>
+  <div class="db sgrid" data-pane="wrg" hidden>
+    <label class="f">Kleurthema<select id="sTh"><option value="systeem">Systeem volgen (licht/donker)</option><option value="nacht">Nacht</option><option value="grafiet">Grafiet</option><option value="oceaan">Oceaan</option><option value="bos">Bos</option><option value="aubergine">Aubergine</option><option value="studio">Studio (licht)</option><option value="zand">Zand (licht)</option><option value="eigen">Eigen thema…</option></select></label>
+    <label class="f">Weergavezoom <span class="num" id="zV"></span><input type="range" id="sZ" min="1" max="2" step="0.1"></label>
+    <label class="f">Hoogte balk <span class="num" id="hV"></span><input type="range" id="sH" min="120" max="900" step="10"></label>
+    <label class="f">Hints bij toetsen<select id="sHints"><option value="0">Uit</option><option value="1">Aan</option></select></label>
+    <div class="f" id="ctBox" style="grid-column:1/-1" hidden><span>Eigen thema</span><div class="ctg" id="ctg"></div></div>
+  </div>
+  <div class="db" data-pane="ond" hidden>
+    <div class="row2b"><button class="b" id="mRst">Standaardlayout herstellen</button><button class="b" id="mPre">Eigen presets wissen</button><button class="b" id="mAll">Alle instellingen wissen</button></div>
+    <p class="small" style="margin:0">Instellingen, layouts en presets worden alleen in deze browser bewaard. Sneltoetsen: spatie afspelen · ← → spoelen · B A/B · M mono · Delete module verwijderen · Ctrl+D dupliceren · Ctrl+R hernoemen · Ctrl+, instellingen · Ctrl+Shift+F volledig scherm.</p>
   </div>
 </dialog>
 
@@ -240,11 +321,11 @@ const stamp=()=>{const d=new Date();return d.getHours()+'.'+String(d.getMinutes(
 let toastT;const toast=(t,ms=3800)=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),ms)};
 const sleep0=()=>new Promise(r=>setTimeout(r));
 
-const DEF={th:'nacht',acc:'',z:1,fps:60,view:'rows',barH:300,sm:.6,tgt:-14,tp:-1,abm:1,lay:null,side:'int',dev:'',monIn:false};
+const DEF={th:'systeem',acc:'',z:1,fps:60,view:'rows',barH:340,sm:.6,tgt:-14,tp:-1,abm:1,lay:null,side:'int',dev:'',monIn:false,pos:'boven',hints:false,fold:false,ct:null,mp:{}};
 let S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('pb.s')||'{}'))}catch(e){}
 let UP={};try{UP=JSON.parse(localStorage.getItem('pb.p')||'{}')}catch(e){}
 let LAY=[],uid=0,saveT;
-const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{S.lay=LAY.map(m=>({t:m.t,w:m.w,s:m.s}));localStorage.setItem('pb.s',JSON.stringify(S));localStorage.setItem('pb.p',JSON.stringify(UP))}catch(e){}},300)};
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{S.lay=LAY.map(m=>({t:m.t,w:m.w,s:m.s,n:m.name}));localStorage.setItem('pb.s',JSON.stringify(S));localStorage.setItem('pb.p',JSON.stringify(UP))}catch(e){}},300)};
 
 const TAPE_SRC=`
 class TapeCore{constructor(sr){this.sr=sr;this.N=1<<Math.ceil(Math.log2(sr*.12));this.b=[new Float32Array(this.N),new Float32Array(this.N)];this.w=0;this.t=0;this.walk=0;this.lp=[0,0];this.hn=[0,0];this.p={wow:0,flutter:0,sat:0,hiss:0,age:0};this.seed=987654321}
@@ -300,7 +381,7 @@ process(ins,outs){const o=outs[0];if(!o||!o.length)return true;const oL=o[0],oR=
 registerProcessor('pbtape',TP);`;
 
 /* ===== engine ===== */
-const actv=()=>!!(E.playing||E.inNode||E.tabNode||E.takeSrc||E.off);
+const actv0=0;const actv=()=>!!(E.playing||E.inNode||E.tabNode||E.takeSrc||E.off);
 const E={ctx:null,takeSrc:null,sr:48000,kind:'track',active:false,track:null,ref:null,src:null,playing:false,startT:0,offset:0,loop:false,ab:'A',inStream:null,inNode:null,tabStream:null,tabNode:null,mono:false};
 const mk=()=>({M:new Float32Array(4096).fill(-140),S:new Float32Array(4096).fill(-140),L:new Float32Array(4096).fill(-140),R:new Float32Array(4096).fill(-140)});
 const FD=mk(),PK=mk(),AVD=mk(),AV={M:new Float64Array(4096),S:new Float64Array(4096),L:new Float64Array(4096),R:new Float64Array(4096)};
@@ -308,10 +389,10 @@ const TD={L:new Float32Array(8192),R:new Float32Array(8192),M:new Float32Array(8
 const VU={pl:1e-10,pr:1e-10,kl:-100,kr:-100};
 
 /* ===== metingen ===== */
-const LM={},HI={tr:null,trm:null,live:[],livem:[]},IM={w:[0,0,0,0,0],c:[1,1,1,1,1]};
+const LM={},HI={tr:null,trm:null,trp:null,live:[],livem:[],livep:[]},IM={w:[0,0,0,0,0],c:[1,1,1,1,1]};
 const P70=Math.pow(10,(-70+0.691)/10);
 function resetMeters(){Object.assign(LM,{bl:[],mom:[],st:[],tps:[],cnt:0,m:-Infinity,s:-Infinity,i:-Infinity,lra:NaN,tpMax:-Infinity,tpS:-Infinity,spk:-Infinity,sMax:-Infinity,clip:0});
- HI.live=[];HI.livem=[];if(E.track){const n=Math.ceil(E.track.buf.duration*10)+1;HI.tr=new Float32Array(n).fill(NaN);HI.trm=new Float32Array(n).fill(NaN)}
+ HI.live=[];HI.livem=[];HI.livep=[];if(E.track){const n=Math.ceil(E.track.buf.duration*10)+1;HI.tr=new Float32Array(n).fill(NaN);HI.trm=new Float32Array(n).fill(NaN);HI.trp=new Float32Array(n).fill(NaN)}
  for(const c of 'MSLR'){PK[c].fill(-140);AV[c].fill(0);AVD[c].fill(-140)}IM.w.fill(0);IM.c.fill(1)}
 function gate(arr){const a=arr.filter(p=>p>P70);if(!a.length)return -Infinity;let s=0;for(const p of a)s+=p;const rel=s/a.length*.1;let t=0,c=0;for(const p of a)if(p>rel){t+=p;c++}return c?lufs(t/c):-Infinity}
 function integr(){LM.i=gate(LM.mom);const st=LM.st.filter(p=>p>P70);if(st.length>2){let s=0;for(const p of st)s+=p;const rel=s/st.length*.01,v=st.filter(p=>p>rel).map(lufs).sort((x,y)=>x-y);if(v.length>1){const q=f=>v[Math.min(v.length-1,Math.round(f*(v.length-1)))];LM.lra=q(.95)-q(.1)}}}
@@ -323,8 +404,8 @@ function onBlock(d){if(d.rec&&typeof recChunk==='function')recChunk(d.rec[0],d.r
  LM.spk=adb(Math.max(d.pk[0],d.pk[1]));if(LM.spk>-0.3)LM.clip=nowT();
  if(LM.cnt%5===0)integr();
  const b=d.b;for(let i=0;i<5;i++){const ll=b[i*3],rr=b[i*3+1],lr=b[i*3+2];if(ll+rr<1e-9)continue;const mm=(ll+rr+2*lr)/4,ss=(ll+rr-2*lr)/4,w=2*ss/(mm+ss+1e-20),c=lr/Math.sqrt(ll*rr+1e-30);IM.w[i]+=(w-IM.w[i])*.3;IM.c[i]+=(c-IM.c[i])*.3}
- if(E.kind==='track'&&(E.playing||E.off)&&E.ab==='A'&&HI.tr){const sl=Math.floor(tpos()*10);if(sl<HI.tr.length){HI.tr[sl]=LM.s;HI.trm[sl]=LM.m}}
- else if(E.kind!=='track'){HI.live.push(LM.s);HI.livem.push(LM.m);if(HI.live.length>36000){HI.live.shift();HI.livem.shift()}}}
+ if(E.kind==='track'&&(E.playing||E.off)&&E.ab==='A'&&HI.tr){const sl=Math.floor(tpos()*10);if(sl<HI.tr.length){HI.tr[sl]=LM.s;HI.trm[sl]=LM.m;HI.trp[sl]=adb(tp)}}
+ else if(E.kind!=='track'){HI.live.push(LM.s);HI.livem.push(LM.m);HI.livep.push(adb(tp));if(HI.live.length>36000){HI.live.shift();HI.livem.shift();HI.livep.shift()}}}
 function grab(dt){const on=E.active=actv();if(!E.ctx||!on)return;
  E.aM.getFloatFrequencyData(FD.M);E.aS.getFloatFrequencyData(FD.S);E.aL.getFloatFrequencyData(FD.L);E.aR.getFloatFrequencyData(FD.R);
  E.aL.getFloatTimeDomainData(TD.L);E.aR.getFloatTimeDomainData(TD.R);E.aM.getFloatTimeDomainData(TD.M);
@@ -381,15 +462,16 @@ const RC={on:false,play:false,L:[],R:[],len:0,ring:null,rp:0,rf:0,sec:60,pp:0};
 const isWorker=typeof document==='undefined';
 const mkCanvas=(w,h)=>{if(isWorker)return new OffscreenCanvas(Math.max(1,w),Math.max(1,h));const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);return c};
 /* ===== tekenhulp ===== */
-const C={acc:'#ff5a1f',acc2:'#4cc3ff'};
-function readTheme(){if(isWorker)return;const cs=getComputedStyle(document.documentElement);C.acc=cs.getPropertyValue('--acc').trim()||'#ff5a1f';C.acc2=cs.getPropertyValue('--acc2').trim()||'#4cc3ff'}
+const C={acc:'#ff5a1f',acc2:'#4cc3ff',warn:'#ff3b3b',b1:'#ff5a5a',b2:'#5ae07a',b3:'#5aa8ff',b4:'#d08cff',tgt:'#c79bff',src:'#e8ecf4'};
+function readTheme(){if(!isWorker){const cs=getComputedStyle(document.documentElement);for(const k of ['acc','acc2','warn','b1','b2','b3','b4','tgt','src']){const v=cs.getPropertyValue('--'+k).trim();if(v)C[k]=v}}LED.ov=C.warn}
 const hex=h=>{h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]};
 const rgba=(h,a)=>{const[r,g,b]=hex(h);return`rgba(${r},${g},${b},${a})`};
 const mix=(h1,h2,t)=>{const a=hex(h1),b=hex(h2);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`};
 const CM={gloed:[[8,9,11],[45,14,40],[150,25,30],[255,79,0],[255,190,90],[255,250,235]],magma:[[0,0,4],[40,11,84],[101,21,110],[159,42,99],[212,72,66],[245,125,21],[250,193,39],[252,255,164]],
  ijs:[[6,8,14],[10,25,70],[20,80,160],[57,198,255],[170,235,255],[250,254,255]],groen:[[5,8,5],[10,40,20],[20,110,50],[90,200,90],[200,250,170],[250,255,240]],
  regenboog:[[0,0,20],[0,0,150],[0,150,255],[0,240,140],[250,240,0],[255,60,0],[255,255,255]],grijs:[[6,6,6],[255,255,255]],
- abrikoos:[[252,246,238],[250,215,170],[240,150,90],[190,80,40],[90,30,20],[20,8,6]],heat:[[40,70,160],[40,170,200],[90,210,120],[250,220,60],[255,110,40],[255,40,60]]};
+ abrikoos:[[252,246,238],[250,215,170],[240,150,90],[190,80,40],[90,30,20],[20,8,6]],heat:[[55,20,110],[140,25,120],[215,40,70],[255,110,35],[255,200,50],[255,250,170]],
+ nacht:[[3,5,14],[10,20,60],[20,70,150],[60,170,230],[190,240,255]],roos:[[12,4,10],[70,10,60],[170,30,120],[255,100,170],[255,220,235]],zon:[[14,8,2],[80,35,5],[180,90,10],[250,170,30],[255,240,180]]};
 const mkLut=st=>{const o=new Uint8ClampedArray(768);for(let i=0;i<256;i++){const v=i/255*(st.length-1),k=Math.min(st.length-2,Math.floor(v)),f=v-k,a=st[k],b=st[k+1];for(let c=0;c<3;c++)o[i*3+c]=a[c]+(b[c]-a[c])*f}return o};
 const LUT={};for(const k in CM)LUT[k]=mkLut(CM[k]);
 const lutC=(l,v)=>{const i=clamp(Math.round(v*255),0,255)*3;return`rgb(${l[i]},${l[i+1]},${l[i+2]})`};
@@ -441,8 +523,8 @@ function paintSpec(g,W,H,m,dt,T,u){bg(g,W,H);const s=m.s,fm=Math.min(+s.max,E.sr
   if(+s.pk){const p=curve(PK[c],bh,W,step,fm,tilt).map(yOf);g.beginPath();smoothPath(g,xs,p);g.strokeStyle=rgba(heat?'#ffffff':col,.45);g.lineWidth=u;g.stroke()}});
  const leg=[];if(s.ch!=='m')leg.push([s.ch==='lr'?'L':'M',C.acc],[s.ch==='lr'?'R':'S',C.acc2]);
  const showRef=s.ref!=='uit'&&E.ref&&E.ref.an,src=srcAvg(s);
- if(+s.avg||showRef){const a=curve(src.a,src.bh,W,step,fm,tilt).map(yOf);g.setLineDash([5*u,4*u]);g.beginPath();smoothPath(g,xs,a);g.strokeStyle='rgba(235,240,250,.7)';g.lineWidth=1.2*u;g.stroke();g.setLineDash([]);leg.push([showRef?'Bron':src.n,'#e8ecf4'])}
- if(showRef){const r=curve(E.ref.an.avg,E.ref.an.bh,W,step,fm,tilt,s.ref==='gelijk'?refOff(src):0).map(yOf);g.beginPath();smoothPath(g,xs,r);glowStroke(g,'#c79bff',1.5,u);leg.push(['Referentie'+(s.ref==='gelijk'?' (gelijk vol.)':''),'#c79bff'])}
+ if(+s.avg||showRef){const a=curve(src.a,src.bh,W,step,fm,tilt).map(yOf);g.setLineDash([5*u,4*u]);g.beginPath();smoothPath(g,xs,a);g.strokeStyle=rgba(C.src,.75);g.lineWidth=1.2*u;g.stroke();g.setLineDash([]);leg.push([showRef?'Bron':src.n,C.src])}
+ if(showRef){const r=curve(E.ref.an.avg,E.ref.an.bh,W,step,fm,tilt,s.ref==='gelijk'?refOff(src):0).map(yOf);g.beginPath();smoothPath(g,xs,r);glowStroke(g,C.tgt,1.5,u);leg.push(['Referentie'+(s.ref==='gelijk'?' (gelijk vol.)':''),C.tgt])}
  legend(g,W,u,leg);if(s.ref!=='uit'&&!(E.ref&&E.ref.an))msg(g,W,H*.5,u,'Laad een referentietrack met de knop Referentie');
  if(!E.active&&!T.seen)msg(g,W,H,u,'Wacht op geluid: open een track of kies Intern of Extern');else T.seen=1;glass(g,W,H)}
 function paintDiff(g,W,H,m,u,fm,top,bot){if(!(E.ref&&E.ref.an)){msg(g,W,H,u,'Laad een referentietrack (knop Referentie) om het verschil met je track te zien');return}
@@ -451,8 +533,8 @@ function paintDiff(g,W,H,m,u,fm,top,bot){if(!(E.ref&&E.ref.an)){msg(g,W,H,u,'Laa
  g.strokeStyle='rgba(220,230,245,.3)';g.beginPath();g.moveTo(0,mid);g.lineTo(W,mid);g.stroke();
  const ys=[];for(let x=0;x<=W+step;x+=step){const f=fOfX(x,W,fm);ys.push(smDb(src.a,src.bh,f,1/3)-(smDb(ra.avg,ra.bh,f,1/3)+off))}
  const yy=ys.map(yOf),xs=k=>k*step;for(const [sgn,col] of [[1,C.acc],[-1,C.acc2]]){const gr=g.createLinearGradient(0,sgn>0?top:bot,0,mid);gr.addColorStop(0,rgba(col,.55));gr.addColorStop(1,rgba(col,.05));g.save();g.beginPath();g.rect(0,sgn>0?top:mid,W,(bot-top)/2);g.clip();g.beginPath();g.moveTo(0,mid);smoothPath(g,xs,yy,true);g.lineTo(W,mid);g.closePath();g.fillStyle=gr;g.fill();g.restore()}
- g.beginPath();smoothPath(g,xs,yy);glowStroke(g,'#e8ecf4',1.3,u);
- const eq=eqSug(m);g.font=mfnt(9.5*u);g.textAlign='center';for(const b of eq){if(b.f>fm)continue;const x=xOfF(b.f,W,fm),y=yOf(b.g);g.fillStyle='#c79bff';g.beginPath();g.arc(x,y,4*u,0,7);g.fill();g.fillText(Math.abs(b.g)<.05?'0.0':(b.g>=0?'+':'−')+Math.abs(b.g).toFixed(1),x,y+(b.g>=0?-8:16)*u)}g.textAlign='left';
+ g.beginPath();smoothPath(g,xs,yy);glowStroke(g,C.src,1.3,u);
+ const eq=eqSug(m);g.font=mfnt(9.5*u);g.textAlign='center';for(const b of eq){if(b.f>fm)continue;const x=xOfF(b.f,W,fm),y=yOf(b.g);g.fillStyle=C.tgt;g.beginPath();g.arc(x,y,4*u,0,7);g.fill();g.fillText(Math.abs(b.g)<.05?'0.0':(b.g>=0?'+':'−')+Math.abs(b.g).toFixed(1),x,y+(b.g>=0?-8:16)*u)}g.textAlign='left';
  g.font=fnt(10.5*u);g.fillStyle=TX;g.fillText(W>620*u?'Bron − referentie · boven = meer dan de referentie · paarse punten = EQ-voorstel ('+Math.round(+s.amt*100)+'%)':'Bron − referentie · paars = EQ-voorstel',8*u,16*u)}
 
 function paintSgram(g,W,H,m,dt,T,u){const s=m.s,key=s.cm+s.or+s.mot+W+'x'+H;
@@ -471,18 +553,20 @@ function paintSgram(g,W,H,m,dt,T,u){const s=m.s,key=s.cm+s.or+s.mot+W+'x'+H;
  if(!E.active&&!T.seen)msg(g,W,H,u,'Spectrogram start zodra er geluid is');else T.seen=1;glass(g,W,H)}
 
 function paintScope(g,W,H,m,dt,T,u){bg(g,W,H);const s=m.s,sr=E.sr,d=SC.m,N=d.length,win=Math.min(Math.round(+s.win/1000*sr),N-1),z=+s.zoom,mid=H/2,amp=H*.44*z;
- for(let i=1;i<10;i++){g.fillStyle=i===5?GL2:GL;g.fillRect(W*i/10,0,1,H)}for(let i=1;i<8;i++){g.fillStyle=i===4?GL2:GL;g.fillRect(0,H*i/8,W,1)}
+ for(let i=1;i<10;i++){g.fillStyle=GL;g.fillRect(W*i/10,0,1,H)}g.fillStyle=GL2;g.fillRect(0,mid,W,1);g.font=mfnt(9*u);for(const db of [0,-6,-12,-18,-24]){const a=Math.pow(10,db/20)*amp;if(a>H*.5)continue;g.fillStyle=db===0?rgba(C.warn,.5):GL;g.fillRect(0,mid-a,W,1);g.fillRect(0,mid+a,W,1);g.fillStyle=TM;g.textAlign='right';g.fillText(db===0?'0 dB':db,W-4*u,mid-a-2*u);g.textAlign='left'}
  g.fillStyle=TM;g.font=mfnt(9.5*u);g.fillText((+s.win)+' ms'+(z>1?' · '+z+'×':''),6*u,14*u);
  if(!E.active&&!T.seen){msg(g,W,H,u,'Wacht op geluid');glass(g,W,H);return}T.seen=1;
  let st=N-win;if(+s.win<=50){const lim=Math.max(1,N-win-Math.min(Math.round(sr/25),N-win-1));for(let i=N-win;i>lim;i--)if(d[i-1]<0&&d[i]>=0){st=i;break}}
- const bands=s.kl==='banden',stp=Math.max(1,Math.round(u)),spp=win/W;let py=null;g.globalCompositeOperation='lighter';
+ const bands=s.kl==='banden',stp=Math.max(1,Math.round(u)),spp=win/W,B1=hex(C.b1),B2=hex(C.b2),B3=hex(C.b3),thrA=s.thr!=null?Math.pow(10,s.thr/20):0;let py=null;g.globalCompositeOperation='lighter';
  for(let x=0;x<W;x+=stp){const i0=st+Math.floor(x*spp),i1=Math.max(i0+1,st+Math.floor((x+stp)*spp));let mn=1e9,mx=-1e9,el=0,em=0,eh=0;
   for(let i=i0;i<i1&&i<N;i++){const v=d[i];if(v<mn)mn=v;if(v>mx)mx=v;if(bands){el+=SC.lo[i]*SC.lo[i];em+=SC.mi[i]*SC.mi[i];eh+=SC.hi[i]*SC.hi[i]}}
   let y0=mid-mx*amp,y1=mid-mn*amp;if(py!==null){y0=Math.min(y0,py);y1=Math.max(y1,py)}py=mid-((mn+mx)/2)*amp;y0=clamp(y0,0,H);y1=clamp(y1,0,H);
-  let col;if(bands){const a=el,b=em*3,c=eh*10,t=a+b+c+1e-12;col=`rgb(${(a*255+b*90+c*80)/t|0},${(a*77+b*224+c*163)/t|0},${(a*77+b*122+c*255)/t|0})`}else col=C.acc;
+  let col;const over=mx>=1||mn<=-1||thrA&&(mx>=thrA||mn<=-thrA);if(over)col=C.warn;else if(bands){const a=el,b=em*3,c=eh*10,t=a+b+c+1e-12;col=`rgb(${(a*B1[0]+b*B2[0]+c*B3[0])/t|0},${(a*B1[1]+b*B2[1]+c*B3[1])/t|0},${(a*B1[2]+b*B2[2]+c*B3[2])/t|0})`}else col=C.acc;
   g.fillStyle=col;g.globalAlpha=.22;g.fillRect(x-u,y0-1.5*u,stp+2*u,Math.max(1.5*u,y1-y0)+3*u);g.globalAlpha=1;g.fillRect(x,y0,stp,Math.max(1.5*u,y1-y0))}
  g.globalCompositeOperation='source-over';
- if(bands){g.font=fnt(9.5*u);[['laag','#ff5a5a'],['midden','#5ae07a'],['hoog','#5aa8ff']].forEach(([t,c],i)=>{g.fillStyle=c;g.fillText(t,W-(140-i*46)*u,14*u)})}glass(g,W,H)}
+ if(bands){g.font=fnt(9.5*u);[['laag',C.b1],['midden',C.b2],['hoog',C.b3]].forEach(([t,c],i)=>{g.fillStyle=c;g.fillText(t,W-(190-i*46)*u,14*u)})}
+ if(s.thr!=null){const a=thrA*amp;g.setLineDash([4*u,3*u]);g.strokeStyle=C.warn;g.lineWidth=u;g.beginPath();g.moveTo(0,mid-a);g.lineTo(W,mid-a);g.moveTo(0,mid+a);g.lineTo(W,mid+a);g.stroke();g.setLineDash([]);g.fillStyle=C.warn;g.font=mfnt(9.5*u);g.fillText('drempel '+f1(s.thr)+' dB',6*u,mid-a-3*u)}
+ if(T.py!=null){const y=T.py*H,v=Math.abs(mid-y)/amp,db=20*Math.log10(Math.max(v,1e-5));g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.fillStyle=TX;g.font=mfnt(10*u);g.fillText(f1(db)+' dB · Ctrl-klik vastzetten',6*u,y-4*u)}glass(g,W,H)}
 
 /* --- hardware VU-meter: verlichte wijzerplaat, zwarte naald met veer --- */
 function vuFace(w,h,lab,u){const c=mkCanvas(w,h),x=c.getContext('2d');
@@ -522,6 +606,7 @@ function paintLoud(g,W,H,m,dt,T,u){bg(g,W,H);const t=S.tgt,tp=S.tp,lo=-42,hi=0,t
  g.fillStyle='#05070a';rrect(g,X-6*u,top-2*u,AW+8*u,big+30*u,6*u);g.fill();g.strokeStyle='rgba(140,165,200,.12)';g.lineWidth=1;g.stroke();
  g.fillStyle=TM;g.font=fnt(10*u);g.fillText('GEÏNTEGREERD',X,top+11*u);g.textAlign='right';g.fillText('LUFS',X+AW-4*u,top+11*u);g.textAlign='left';
  const ic=!isFinite(I)?'rgba(226,232,242,.35)':ok?LED.ok:ov?'#ff6b4d':'#e9eef6';g.font=mfnt(big,'500');g.fillStyle=rgba(ic.startsWith('#')?ic:'#e9eef6',.12);g.fillText(f1(I).replace(/[0-9]/g,'8'),X,top+14*u+big);g.fillStyle=ic;g.fillText(f1(I),X,top+14*u+big);
+ {const sy=top+big+22*u,sw=AW-4*u,lo2=t-18,hi2=t+6,p=v=>clamp((v-lo2)/(hi2-lo2),0,1),gr=g.createLinearGradient(X,0,X+sw,0);gr.addColorStop(0,LED.ok);gr.addColorStop(p(t-1),LED.ok);gr.addColorStop(p(t+1),LED.hi);gr.addColorStop(p(t+2.5),C.warn);gr.addColorStop(1,C.warn);g.globalAlpha=.85;g.fillStyle=gr;g.fillRect(X,sy,sw,3*u);g.globalAlpha=1;if(isFinite(LM.s)){g.fillStyle='#fff';g.fillRect(X+sw*p(LM.s)-u,sy-3*u,2*u,9*u)}}
  const rows=[['Kort',f1(LM.s),'LUFS'],['Moment',f1(LM.m),'LUFS'],['True peak',f1(LM.tpMax),'dBTP',LM.tpMax>tp],['LRA',f1(LM.lra),'LU'],['PSR',f1(LM.tpS-LM.s),'dB'],['Max kort',f1(LM.sMax),'LUFS']];
  const y0=top+big+46*u,two=AW>280*u,rh=clamp((bot+14*u-y0)/(two?3:6),13*u,26*u),fs=Math.min(12.5*u,rh*.7);
  rows.forEach((r,i)=>{const c=two?i%2:0,rw=two?Math.floor(i/2):i,cw=two?AW/2:AW,cx=X+c*cw,cy=y0+rw*rh;if(cy>H-4*u)return;g.font=fnt(fs*.86);g.fillStyle=TM;g.fillText(r[0],cx,cy);g.textAlign='right';g.font=mfnt(fs,'500');g.fillStyle=r[3]?'#ff4d4d':TX;g.fillText(r[1],cx+cw-36*u,cy);g.font=fnt(fs*.72);g.fillStyle=TM;g.textAlign='left';g.fillText(r[2],cx+cw-32*u,cy)});
@@ -535,6 +620,7 @@ function paintHist(g,W,H,m,dt,T,u){bg(g,W,H);const s=m.s,t=S.tgt,tr=E.kind==='tr
  const gr=g.createLinearGradient(0,top,0,bot);gr.addColorStop(0,rgba(C.acc,.55));gr.addColorStop(1,rgba(C.acc,.04));
  pts.forEach((v,i)=>{if(v===null)return;const yv=y(v),x=i*step;g.fillStyle=v>t+1?'rgba(255,59,59,.75)':gr;g.fillRect(x,yv,step,bot-yv)});
  g.beginPath();let pen=false;pts.forEach((v,i)=>{if(v===null){pen=false;return}const yy=y(v);if(!pen){g.moveTo(i*step,yy);pen=true}else g.lineTo(i*step,yy)});glowStroke(g,mix(C.acc,'#ffffff',.3),1.2,u);
+ {const tpa=tr?HI.trp:HI.livep;if(tpa){for(let x=0;x<W;x+=step){const a=Math.floor(x/W*n)+off,b=Math.max(a+1,Math.floor((x+step)/W*n)+off);let v=-Infinity;for(let i=Math.max(0,a);i<b&&i<tpa.length;i++){const q=tpa[i];if(q>v)v=q}if(!isFinite(v))continue;g.fillStyle=v>S.tp?C.warn:v>S.tp-3?LED.hi:rgba(LED.ok,.6);g.fillRect(x,bot-3*u,step,3*u);if(v>S.tp){g.fillRect(x,top,step,4*u)}}}}
  g.setLineDash([4*u,4*u]);g.strokeStyle=LED.ok;g.lineWidth=1.2*u;g.beginPath();g.moveTo(0,y(t));g.lineTo(W,y(t));g.stroke();
  if(isFinite(LM.i)){g.strokeStyle='rgba(235,240,250,.8)';g.beginPath();g.moveTo(0,y(LM.i));g.lineTo(W,y(LM.i));g.stroke()}g.setLineDash([]);
  g.font=fnt(10.5*u);g.fillStyle=LED.ok;g.fillText('doel '+f1(t,0),6*u,y(t)-4*u);if(isFinite(LM.i)){g.fillStyle=TX;g.fillText('I '+f1(LM.i),6*u,y(LM.i)+13*u)}
@@ -550,17 +636,20 @@ function paintImg(g,W,H,m,dt,T,u){bg(g,W,H);const v=m.s.view;let gw=0;
   let pk=0;const N=TD.L.length;for(let i=N-2048;i<N;i++){const a=Math.abs(TD.L[i]),b=Math.abs(TD.R[i]);if(a>pk)pk=a;if(b>pk)pk=b}T.ag=Math.max(pk,(T.ag||.1)*.97,.02);const sc=r*.95/T.ag/1.42;
   if(E.active){px.globalCompositeOperation='lighter';px.fillStyle=rgba(C.acc,.28);const ps=1.5*u;for(let i=N-2048;i<N;i+=2){const l=TD.L[i],rr=TD.R[i];px.fillRect(cx+(rr-l)*sc-ps/2,cy-(l+rr)*sc-ps/2,ps,ps)}px.globalCompositeOperation='source-over'}
   g.drawImage(T.ph,0,0);g.strokeStyle=GL2;g.lineWidth=1;g.beginPath();g.moveTo(cx,cy-r);g.lineTo(cx,cy+r);g.moveTo(cx-r*.707,cy-r*.707);g.lineTo(cx+r*.707,cy+r*.707);g.moveTo(cx+r*.707,cy-r*.707);g.lineTo(cx-r*.707,cy+r*.707);g.stroke();g.strokeStyle=GL;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();g.beginPath();g.arc(cx,cy,r*.5,0,7);g.stroke();
+  {const bal=pdb(VU.pl)-pdb(VU.pr),bw=Math.min(gw*.7,sz),bx=cx-bw/2,by=H-8*u,p=clamp(bal/6,-1,1);g.fillStyle=GL2;g.fillRect(bx,by,bw,1);g.fillRect(cx,by-3*u,1,7*u);const red=Math.abs(bal)>=1.5&&E.active;g.fillStyle=red?C.warn:C.acc;g.fillRect(cx+p*bw/2-1.5*u,by-4*u,3*u,9*u);g.font=mfnt(8.5*u);g.fillStyle=red?C.warn:TM;g.textAlign='center';g.fillText(E.active?'balans '+(bal>=0?'L +':'R +')+Math.abs(bal).toFixed(1)+' dB':'balans',cx,by-6*u);g.textAlign='left'}
   g.fillStyle=TM;g.font=fnt(9.5*u);g.fillText('M',cx+3*u,cy-r+10*u);g.fillText('L',cx-r*.707-10*u,cy-r*.707+4*u);g.fillText('R',cx+r*.707+3*u,cy-r*.707+4*u);g.fillText('S',cx+r-8*u,cy-3*u)}
  if(v!=='vector'){const X=gw+10*u,AW=W-X-8*u,names=[['Laag','<200'],['Midden','200–2k'],['Hoog','2k–8k'],['Lucht','>8k']],top=8*u,cmh=30*u,rh=(H-top-cmh-6*u)/4,lw=Math.min(66*u,AW*.28),cw=Math.min(46*u,AW*.2),bx=X+lw,bwid=AW-lw-cw,cxm=bx+bwid/2,ref=E.ref&&E.ref.an&&E.ref.an.w;
   names.forEach(([n,hz],i)=>{const yy=top+i*rh,bh=Math.min(rh*.42,13*u),by=yy+(rh-bh)/2,w=clamp(IM.w[i]/2,0,1),c=IM.c[i],half=bwid/2*w;
    g.fillStyle=TX;g.font=fnt(Math.min(11.5*u,rh*.36));g.fillText(n,X,by+bh*.45);g.fillStyle=TM;g.font=mfnt(Math.min(8.5*u,rh*.26));g.fillText(hz,X,by+bh*.45+10*u);
    g.fillStyle='#05070a';g.fillRect(bx,by,bwid,bh);const col=c<0?LED.ov:c<.3?LED.hi:C.acc,gr=g.createLinearGradient(cxm-half,0,cxm+half,0);gr.addColorStop(0,rgba(col,.35));gr.addColorStop(.5,col);gr.addColorStop(1,rgba(col,.35));g.fillStyle=gr;g.fillRect(cxm-half,by,half*2,bh);
-   g.fillStyle='rgba(255,255,255,.35)';g.fillRect(cxm,by-2*u,1,bh+4*u);if(ref){const rw=bwid/2*clamp(ref[i]/2,0,1);g.strokeStyle='#c79bff';g.lineWidth=1.4*u;g.strokeRect(cxm-rw,by-2*u,rw*2,bh+4*u)}
+   g.fillStyle='rgba(255,255,255,.35)';g.fillRect(cxm,by-2*u,1,bh+4*u);if(ref){const rw=bwid/2*clamp(ref[i]/2,0,1);g.strokeStyle=C.tgt;g.lineWidth=1.4*u;g.strokeRect(cxm-rw,by-2*u,rw*2,bh+4*u)}
    g.fillStyle=c<0?'#ff6b6b':TX;g.font=mfnt(Math.min(10.5*u,rh*.34));g.textAlign='right';g.fillText((c>=0?'+':'−')+Math.abs(c).toFixed(2),X+AW,by+bh*.75);g.textAlign='left'});
   const cy=H-cmh+4*u,c=IM.c[4];g.fillStyle=TM;g.font=fnt(9.5*u);g.fillText('Correlatie',X,cy+8*u);const cx0=bx,cw2=bwid+cw;ledLadder(g,cx0,cy,cw2,9*u,0,()=>'#2a3240',u,0,false);
   const segs=Math.max(4,Math.floor(cw2/(Math.max(3,Math.round(3.2*u))+Math.max(1,Math.round(u)))));const pos=clamp((c+1)/2,0,1);g.fillStyle=c<0?LED.ov:c<.3?LED.hi:LED.ok;const sw=cw2/segs;g.fillRect(cx0+Math.min(segs-1,Math.floor(pos*segs))*sw,cy-2*u,Math.max(3*u,sw*1.6),13*u);
   g.fillStyle=TM;g.font=mfnt(8.5*u);g.fillText('−1',cx0,cy+21*u);g.textAlign='center';g.fillText('0',cx0+cw2/2,cy+21*u);g.textAlign='right';g.fillText('+1',cx0+cw2,cy+21*u);g.textAlign='left';
-  if(E.mono){g.fillStyle=C.acc;g.font=fnt(9.5*u,'600');g.fillText('MONO',X,top+6*u)}}glass(g,W,H)}
+  if(E.mono){g.fillStyle=C.acc;g.font=fnt(9.5*u,'600');g.fillText('MONO',X,top+6*u)}}
+ if(E.solo){g.fillStyle=C.acc;g.font=fnt(9.5*u,'600');g.textAlign='right';g.fillText('SOLO '+E.solo.toUpperCase(),W-6*u,12*u);g.textAlign='left'}
+ if(nowT()-LM.clip<400){g.strokeStyle=C.warn;g.lineWidth=3*u;g.strokeRect(1.5*u,1.5*u,W-3*u,H-3*u)}glass(g,W,H)}
 
 function paintTuner(g,W,H,m,dt,T,u){bg(g,W,H);if(E.active&&!m.frz&&(T.n=(T.n||0)+1)%3===0){const f=pitch(TD.M,E.sr);if(f)T.p={f,t:nowT()}}
  const has=T.p&&nowT()-T.p.t<400,cx=W/2,R=Math.min(W*.42,H*.62),cy=H*.18+R,big=Math.min(W/4.2,H/3.4);
@@ -630,11 +719,11 @@ const MT={
  spec:{n:'Spectrum',w:620,p:paintSpec,help:'Frequenties van 20 Hz tot de bovengrens, in Hz of als pianotoetsen. <b>Piek</b> houdt de hoogste waarden even vast, <b>Gem.</b> toont het gemiddelde van de laatste seconden (gestippeld). <b>Helling</b> kantelt de weergave zodat een gebalanceerde mix vlakker oogt (4,5 dB/oct is gebruikelijk). <b>Referentie</b>: laad bovenin een referentietrack en vergelijk curves op gelijk of werkelijk volume, of bekijk alleen het <b>Verschil</b> met een EQ-voorstel. De knop <b>EQ</b> kopieert dat voorstel.',
   sch:[{k:'ch',l:'Kanalen',f:1,o:[['m','Mono'],['lr','L/R'],['ms','M/S']]},{k:'ax',l:'As',f:1,o:[['hz','Hz'],['keys','Toetsen']]},{k:'sty',l:'Stijl',f:1,o:[['lijn','Lijn'],['strepen','Strepen']]},{k:'heat',l:'Kleur',f:1,o:[[0,'Effen'],[1,'Heat']]},{k:'pk',l:'Piek',f:1,o:[[1,'Piek'],[0,'Geen piek']]},{k:'avg',l:'Gemiddelde',f:1,o:[[1,'Gem.'],[0,'Geen gem.']]},{k:'tilt',l:'Helling',f:1,o:[[0,'0 dB/oct'],[3,'3 dB/oct'],[4.5,'4,5 dB/oct']]},{k:'ref',l:'Referentie',f:1,o:[['uit','Ref uit'],['gelijk','Ref gelijk'],['echt','Ref werkelijk'],['verschil','Verschil']]},{k:'max',l:'Bovengrens',o:MAXO},{k:'bron',l:'Bron-curve',o:[['file','Hele track (als geladen)'],['live','Live gemiddelde']]},{k:'amt',l:'EQ-sterkte',o:[[.5,'50%'],[.75,'75%'],[1,'100%'],[.25,'25%']]}],acts:[['eq','EQ'],['wis','Wis']]},
  sgram:{n:'Spectrogram',w:500,p:paintSgram,help:'Frequentie over tijd: helderder is luider. <b>Liggend</b>: tijd loopt van rechts naar links. <b>Staand</b>: nieuwe regels bovenaan. <b>Sweep</b> schrijft over het oude beeld heen in plaats van te scrollen. Het venster bepaalt hoeveel seconden je ziet.',
-  sch:[{k:'or',l:'Richting',f:1,o:[['lig','Liggend'],['staan','Staand']]},{k:'mot',l:'Beweging',f:1,o:[['scroll','Scrollen'],['sweep','Sweep']]},{k:'secs',l:'Venster',f:1,o:[[10,'10 s'],[20,'20 s'],[5,'5 s'],[2,'2 s'],[60,'60 s']]},{k:'cm',l:'Kleuren',f:1,o:[['gloed','Gloed'],['magma','Magma'],['ijs','IJs'],['groen','Groen'],['regenboog','Regenboog'],['grijs','Grijs'],['abrikoos','Abrikoos']]},{k:'rng',l:'Bereik',o:[[-100,'100 dB'],[-80,'80 dB'],[-120,'120 dB'],[-60,'60 dB']]},{k:'max',l:'Bovengrens',o:MAXO}],acts:[]},
- scope:{n:'Oscilloscoop',w:420,p:paintScope,help:'De golfvorm zelf. Korte vensters (≤ 50 ms) staan stil op een nuldoorgang zodat je tonen ziet; lange vensters tonen de omhullende. <b>Laag/mid/hoog</b> kleurt naar welk frequentiegebied overheerst: rood = laag, groen = midden, blauw = hoog.',
+  sch:[{k:'or',l:'Richting',f:1,o:[['lig','Liggend'],['staan','Staand']]},{k:'mot',l:'Beweging',f:1,o:[['scroll','Scrollen'],['sweep','Sweep']]},{k:'secs',l:'Venster',f:1,o:[[10,'10 s'],[20,'20 s'],[5,'5 s'],[2,'2 s'],[60,'60 s']]},{k:'cm',l:'Kleuren',f:1,o:[['gloed','Gloed'],['magma','Magma'],['ijs','IJs'],['groen','Groen'],['regenboog','Regenboog'],['grijs','Grijs'],['nacht','Nacht'],['roos','Roos'],['zon','Zon'],['abrikoos','Abrikoos']]},{k:'rng',l:'Bereik',o:[[-100,'100 dB'],[-80,'80 dB'],[-120,'120 dB'],[-60,'60 dB']]},{k:'max',l:'Bovengrens',o:MAXO}],acts:[]},
+ scope:{n:'Oscilloscoop',w:420,p:paintScope,help:'De golfvorm zelf. Korte vensters (≤ 50 ms) staan stil op een nuldoorgang zodat je tonen ziet; lange vensters tonen de omhullende. Een dB-lijn volgt je muis; <b>Ctrl-klik</b> (Mac: Cmd-klik) zet die vast als drempel: alles erboven kleurt rood, net als alles boven 0 dB. <b>Laag/mid/hoog</b> kleurt naar welk frequentiegebied overheerst: rood = laag, groen = midden, blauw = hoog.',
   sch:[{k:'win',l:'Venster',f:1,o:[[20,'20 ms'],[5,'5 ms'],[10,'10 ms'],[50,'50 ms'],[100,'100 ms'],[250,'250 ms'],[600,'600 ms']]},{k:'kl',l:'Kleur',f:1,o:[['banden','Laag/mid/hoog'],['effen','Effen']]},{k:'zoom',l:'Zoom',f:1,o:[[1,'1×'],[2,'2×'],[4,'4×'],[8,'8×']]}],acts:[]},
- img:{n:'Stereobeeld',w:400,p:paintImg,help:'Links de <b>vectorscoop</b>: een verticale streep is mono, een brede wolk is breed stereo, een horizontale lijn is uit fase. Rechts de <b>breedte per band</b> (bas hoort meestal smal) met de <b>correlatie</b>: +1 is mono, 0 is breed, onder 0 (rood) geeft problemen in mono. Paarse kaders tonen de referentie. <b>Mono-check</b> zet je monitoring in mono.',
-  sch:[{k:'view',l:'Weergave',f:1,o:[['beide','Beide'],['banden','Banden'],['vector','Vectorscoop']]}],acts:[['mono','Mono-check']]},
+ img:{n:'Stereobeeld',w:400,p:paintImg,help:'Links de <b>vectorscoop</b>: een verticale streep is mono, een brede wolk is breed stereo, een horizontale lijn is uit fase. Rechts de <b>breedte per band</b> (bas hoort meestal smal) met de <b>correlatie</b>: +1 is mono, 0 is breed, onder 0 (rood) geeft problemen in mono. Paarse kaders tonen de referentie. <b>Lo, Mid, Hi, Air</b> laten je alleen die band horen (nogmaals klikken zet het uit). Onder de vectorscoop staat de <b>balans</b> tussen links en rechts; rood vanaf 1,5 dB verschil. De rand kleurt rood als een sample 0 dBFS raakt. <b>Mono</b> zet je monitoring in mono.',
+  sch:[{k:'view',l:'Weergave',f:1,o:[['beide','Beide'],['banden','Banden'],['vector','Vectorscoop']]}],acts:[['solo-lo','Lo'],['solo-mid','Mid'],['solo-hi','Hi'],['solo-air','Air'],['mono','Mono']]},
  hist:{n:'Luidheidsverloop',w:560,p:paintHist,help:'Luidheid over tijd. Bij een track zie je het hele nummer (klik om te spoelen); bij live geluid (intern of extern) scrolt het venster mee. Kleur: rood = boven je doel, oranje = rond je doel. De gestippelde lijnen zijn je doel en de geïntegreerde luidheid.',
   sch:[{k:'meas',l:'Meting',f:1,o:[['kort','Kort (3 s)'],['moment','Moment']]},{k:'win',l:'Venster (live)',f:1,o:[[5,'5 min'],[1,'1 min'],[10,'10 min'],[30,'30 min'],[60,'60 min']]}],acts:[['wis','Wis']]},
  tuner:{n:'Stemapparaat',w:280,p:paintTuner,help:'Herkent de toonhoogte van een enkele noot (zang, gitaar, bas, synth) en toont hoeveel cent hij ernaast zit. Groen = binnen 5 cent. Bij akkoorden of drums is er geen duidelijke toon.',sch:[],acts:[]},
@@ -644,7 +733,7 @@ const PRE={Masteren:['loud','spec','hist','img','sgram','vu'],Mixen:['spec','sgr
 /* ===== render-worker: één segment van de video analyseren, tekenen en coderen ===== */
 const WSTATE={};
 self.onmessage=async ev=>{const d=ev.data;try{
- if(d.cmd==='init'){Object.assign(WSTATE,d);Object.assign(S,d.S);Object.assign(C,d.C);E.sr=d.sr;E.kind='track';E.ab='A';E.mono=false;E.trackDur=d.dur;E.track={buf:{duration:d.dur},an:d.tan,name:d.title};E.ref=d.ran?{an:d.ran}:null;
+ if(d.cmd==='init'){Object.assign(WSTATE,d);Object.assign(S,d.S);Object.assign(C,d.C);LED.ov=C.warn;E.sr=d.sr;E.kind='track';E.ab='A';E.mono=false;E.trackDur=d.dur;E.track={buf:{duration:d.dur},an:d.tan,name:d.title};E.ref=d.ran?{an:d.ran}:null;
   if(d.fonts&&self.fonts&&typeof FontFace!=='undefined')await Promise.all(d.fonts.map(f=>{try{const ff=new FontFace(f.family,'url('+f.url+')',{weight:f.weight});self.fonts.add(ff);return ff.load().catch(()=>{})}catch(e){return null}}));
   const Q=d.Q,reg={},got=[];class AWP{constructor(){this.port={onmessage:null,postMessage:m=>got.push(m)}}}new Function('AudioWorkletProcessor','registerProcessor','sampleRate',WK)(AWP,(k,c)=>reg[k]=c,d.sr);const P=new reg.pbm();
   const b0=d.b0,b1=d.b1,pre=Math.max(d.off,(b0-10)*Q),end=Math.min(d.off+d.L.length,b1*Q),L=d.L,R=d.R,out=[];
@@ -2588,11 +2677,11 @@ const stamp=()=>{const d=new Date();return d.getHours()+'.'+String(d.getMinutes(
 let toastT;const toast=(t,ms=3800)=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),ms)};
 const sleep0=()=>new Promise(r=>setTimeout(r));
 
-const DEF={th:'nacht',acc:'',z:1,fps:60,view:'rows',barH:300,sm:.6,tgt:-14,tp:-1,abm:1,lay:null,side:'int',dev:'',monIn:false};
+const DEF={th:'systeem',acc:'',z:1,fps:60,view:'rows',barH:340,sm:.6,tgt:-14,tp:-1,abm:1,lay:null,side:'int',dev:'',monIn:false,pos:'boven',hints:false,fold:false,ct:null,mp:{}};
 let S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('pb.s')||'{}'))}catch(e){}
 let UP={};try{UP=JSON.parse(localStorage.getItem('pb.p')||'{}')}catch(e){}
 let LAY=[],uid=0,saveT;
-const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{S.lay=LAY.map(m=>({t:m.t,w:m.w,s:m.s}));localStorage.setItem('pb.s',JSON.stringify(S));localStorage.setItem('pb.p',JSON.stringify(UP))}catch(e){}},300)};
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{S.lay=LAY.map(m=>({t:m.t,w:m.w,s:m.s,n:m.name}));localStorage.setItem('pb.s',JSON.stringify(S));localStorage.setItem('pb.p',JSON.stringify(UP))}catch(e){}},300)};
 
 const TAPE_SRC=`
 class TapeCore{constructor(sr){this.sr=sr;this.N=1<<Math.ceil(Math.log2(sr*.12));this.b=[new Float32Array(this.N),new Float32Array(this.N)];this.w=0;this.t=0;this.walk=0;this.lp=[0,0];this.hn=[0,0];this.p={wow:0,flutter:0,sat:0,hiss:0,age:0};this.seed=987654321}
@@ -2648,7 +2737,7 @@ process(ins,outs){const o=outs[0];if(!o||!o.length)return true;const oL=o[0],oR=
 registerProcessor('pbtape',TP);`;
 
 /* ===== engine ===== */
-const actv=()=>!!(E.playing||E.inNode||E.tabNode||E.takeSrc||E.off);
+const actv0=0;const actv=()=>!!(E.playing||E.inNode||E.tabNode||E.takeSrc||E.off);
 const E={ctx:null,takeSrc:null,sr:48000,kind:'track',active:false,track:null,ref:null,src:null,playing:false,startT:0,offset:0,loop:false,ab:'A',inStream:null,inNode:null,tabStream:null,tabNode:null,mono:false};
 const mk=()=>({M:new Float32Array(4096).fill(-140),S:new Float32Array(4096).fill(-140),L:new Float32Array(4096).fill(-140),R:new Float32Array(4096).fill(-140)});
 const FD=mk(),PK=mk(),AVD=mk(),AV={M:new Float64Array(4096),S:new Float64Array(4096),L:new Float64Array(4096),R:new Float64Array(4096)};
@@ -2656,10 +2745,10 @@ const TD={L:new Float32Array(8192),R:new Float32Array(8192),M:new Float32Array(8
 const VU={pl:1e-10,pr:1e-10,kl:-100,kr:-100};
 
 /* ===== metingen ===== */
-const LM={},HI={tr:null,trm:null,live:[],livem:[]},IM={w:[0,0,0,0,0],c:[1,1,1,1,1]};
+const LM={},HI={tr:null,trm:null,trp:null,live:[],livem:[],livep:[]},IM={w:[0,0,0,0,0],c:[1,1,1,1,1]};
 const P70=Math.pow(10,(-70+0.691)/10);
 function resetMeters(){Object.assign(LM,{bl:[],mom:[],st:[],tps:[],cnt:0,m:-Infinity,s:-Infinity,i:-Infinity,lra:NaN,tpMax:-Infinity,tpS:-Infinity,spk:-Infinity,sMax:-Infinity,clip:0});
- HI.live=[];HI.livem=[];if(E.track){const n=Math.ceil(E.track.buf.duration*10)+1;HI.tr=new Float32Array(n).fill(NaN);HI.trm=new Float32Array(n).fill(NaN)}
+ HI.live=[];HI.livem=[];HI.livep=[];if(E.track){const n=Math.ceil(E.track.buf.duration*10)+1;HI.tr=new Float32Array(n).fill(NaN);HI.trm=new Float32Array(n).fill(NaN);HI.trp=new Float32Array(n).fill(NaN)}
  for(const c of 'MSLR'){PK[c].fill(-140);AV[c].fill(0);AVD[c].fill(-140)}IM.w.fill(0);IM.c.fill(1)}
 function gate(arr){const a=arr.filter(p=>p>P70);if(!a.length)return -Infinity;let s=0;for(const p of a)s+=p;const rel=s/a.length*.1;let t=0,c=0;for(const p of a)if(p>rel){t+=p;c++}return c?lufs(t/c):-Infinity}
 function integr(){LM.i=gate(LM.mom);const st=LM.st.filter(p=>p>P70);if(st.length>2){let s=0;for(const p of st)s+=p;const rel=s/st.length*.01,v=st.filter(p=>p>rel).map(lufs).sort((x,y)=>x-y);if(v.length>1){const q=f=>v[Math.min(v.length-1,Math.round(f*(v.length-1)))];LM.lra=q(.95)-q(.1)}}}
@@ -2671,8 +2760,8 @@ function onBlock(d){if(d.rec&&typeof recChunk==='function')recChunk(d.rec[0],d.r
  LM.spk=adb(Math.max(d.pk[0],d.pk[1]));if(LM.spk>-0.3)LM.clip=nowT();
  if(LM.cnt%5===0)integr();
  const b=d.b;for(let i=0;i<5;i++){const ll=b[i*3],rr=b[i*3+1],lr=b[i*3+2];if(ll+rr<1e-9)continue;const mm=(ll+rr+2*lr)/4,ss=(ll+rr-2*lr)/4,w=2*ss/(mm+ss+1e-20),c=lr/Math.sqrt(ll*rr+1e-30);IM.w[i]+=(w-IM.w[i])*.3;IM.c[i]+=(c-IM.c[i])*.3}
- if(E.kind==='track'&&(E.playing||E.off)&&E.ab==='A'&&HI.tr){const sl=Math.floor(tpos()*10);if(sl<HI.tr.length){HI.tr[sl]=LM.s;HI.trm[sl]=LM.m}}
- else if(E.kind!=='track'){HI.live.push(LM.s);HI.livem.push(LM.m);if(HI.live.length>36000){HI.live.shift();HI.livem.shift()}}}
+ if(E.kind==='track'&&(E.playing||E.off)&&E.ab==='A'&&HI.tr){const sl=Math.floor(tpos()*10);if(sl<HI.tr.length){HI.tr[sl]=LM.s;HI.trm[sl]=LM.m;HI.trp[sl]=adb(tp)}}
+ else if(E.kind!=='track'){HI.live.push(LM.s);HI.livem.push(LM.m);HI.livep.push(adb(tp));if(HI.live.length>36000){HI.live.shift();HI.livem.shift();HI.livep.shift()}}}
 function grab(dt){const on=E.active=actv();if(!E.ctx||!on)return;
  E.aM.getFloatFrequencyData(FD.M);E.aS.getFloatFrequencyData(FD.S);E.aL.getFloatFrequencyData(FD.L);E.aR.getFloatFrequencyData(FD.R);
  E.aL.getFloatTimeDomainData(TD.L);E.aR.getFloatTimeDomainData(TD.R);E.aM.getFloatTimeDomainData(TD.M);
@@ -2729,15 +2818,16 @@ const RC={on:false,play:false,L:[],R:[],len:0,ring:null,rp:0,rf:0,sec:60,pp:0};
 const isWorker=typeof document==='undefined';
 const mkCanvas=(w,h)=>{if(isWorker)return new OffscreenCanvas(Math.max(1,w),Math.max(1,h));const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);return c};
 /* ===== tekenhulp ===== */
-const C={acc:'#ff5a1f',acc2:'#4cc3ff'};
-function readTheme(){if(isWorker)return;const cs=getComputedStyle(document.documentElement);C.acc=cs.getPropertyValue('--acc').trim()||'#ff5a1f';C.acc2=cs.getPropertyValue('--acc2').trim()||'#4cc3ff'}
+const C={acc:'#ff5a1f',acc2:'#4cc3ff',warn:'#ff3b3b',b1:'#ff5a5a',b2:'#5ae07a',b3:'#5aa8ff',b4:'#d08cff',tgt:'#c79bff',src:'#e8ecf4'};
+function readTheme(){if(!isWorker){const cs=getComputedStyle(document.documentElement);for(const k of ['acc','acc2','warn','b1','b2','b3','b4','tgt','src']){const v=cs.getPropertyValue('--'+k).trim();if(v)C[k]=v}}LED.ov=C.warn}
 const hex=h=>{h=(h||'#888').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]};
 const rgba=(h,a)=>{const[r,g,b]=hex(h);return`rgba(${r},${g},${b},${a})`};
 const mix=(h1,h2,t)=>{const a=hex(h1),b=hex(h2);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`};
 const CM={gloed:[[8,9,11],[45,14,40],[150,25,30],[255,79,0],[255,190,90],[255,250,235]],magma:[[0,0,4],[40,11,84],[101,21,110],[159,42,99],[212,72,66],[245,125,21],[250,193,39],[252,255,164]],
  ijs:[[6,8,14],[10,25,70],[20,80,160],[57,198,255],[170,235,255],[250,254,255]],groen:[[5,8,5],[10,40,20],[20,110,50],[90,200,90],[200,250,170],[250,255,240]],
  regenboog:[[0,0,20],[0,0,150],[0,150,255],[0,240,140],[250,240,0],[255,60,0],[255,255,255]],grijs:[[6,6,6],[255,255,255]],
- abrikoos:[[252,246,238],[250,215,170],[240,150,90],[190,80,40],[90,30,20],[20,8,6]],heat:[[40,70,160],[40,170,200],[90,210,120],[250,220,60],[255,110,40],[255,40,60]]};
+ abrikoos:[[252,246,238],[250,215,170],[240,150,90],[190,80,40],[90,30,20],[20,8,6]],heat:[[55,20,110],[140,25,120],[215,40,70],[255,110,35],[255,200,50],[255,250,170]],
+ nacht:[[3,5,14],[10,20,60],[20,70,150],[60,170,230],[190,240,255]],roos:[[12,4,10],[70,10,60],[170,30,120],[255,100,170],[255,220,235]],zon:[[14,8,2],[80,35,5],[180,90,10],[250,170,30],[255,240,180]]};
 const mkLut=st=>{const o=new Uint8ClampedArray(768);for(let i=0;i<256;i++){const v=i/255*(st.length-1),k=Math.min(st.length-2,Math.floor(v)),f=v-k,a=st[k],b=st[k+1];for(let c=0;c<3;c++)o[i*3+c]=a[c]+(b[c]-a[c])*f}return o};
 const LUT={};for(const k in CM)LUT[k]=mkLut(CM[k]);
 const lutC=(l,v)=>{const i=clamp(Math.round(v*255),0,255)*3;return`rgb(${l[i]},${l[i+1]},${l[i+2]})`};
@@ -2789,8 +2879,8 @@ function paintSpec(g,W,H,m,dt,T,u){bg(g,W,H);const s=m.s,fm=Math.min(+s.max,E.sr
   if(+s.pk){const p=curve(PK[c],bh,W,step,fm,tilt).map(yOf);g.beginPath();smoothPath(g,xs,p);g.strokeStyle=rgba(heat?'#ffffff':col,.45);g.lineWidth=u;g.stroke()}});
  const leg=[];if(s.ch!=='m')leg.push([s.ch==='lr'?'L':'M',C.acc],[s.ch==='lr'?'R':'S',C.acc2]);
  const showRef=s.ref!=='uit'&&E.ref&&E.ref.an,src=srcAvg(s);
- if(+s.avg||showRef){const a=curve(src.a,src.bh,W,step,fm,tilt).map(yOf);g.setLineDash([5*u,4*u]);g.beginPath();smoothPath(g,xs,a);g.strokeStyle='rgba(235,240,250,.7)';g.lineWidth=1.2*u;g.stroke();g.setLineDash([]);leg.push([showRef?'Bron':src.n,'#e8ecf4'])}
- if(showRef){const r=curve(E.ref.an.avg,E.ref.an.bh,W,step,fm,tilt,s.ref==='gelijk'?refOff(src):0).map(yOf);g.beginPath();smoothPath(g,xs,r);glowStroke(g,'#c79bff',1.5,u);leg.push(['Referentie'+(s.ref==='gelijk'?' (gelijk vol.)':''),'#c79bff'])}
+ if(+s.avg||showRef){const a=curve(src.a,src.bh,W,step,fm,tilt).map(yOf);g.setLineDash([5*u,4*u]);g.beginPath();smoothPath(g,xs,a);g.strokeStyle=rgba(C.src,.75);g.lineWidth=1.2*u;g.stroke();g.setLineDash([]);leg.push([showRef?'Bron':src.n,C.src])}
+ if(showRef){const r=curve(E.ref.an.avg,E.ref.an.bh,W,step,fm,tilt,s.ref==='gelijk'?refOff(src):0).map(yOf);g.beginPath();smoothPath(g,xs,r);glowStroke(g,C.tgt,1.5,u);leg.push(['Referentie'+(s.ref==='gelijk'?' (gelijk vol.)':''),C.tgt])}
  legend(g,W,u,leg);if(s.ref!=='uit'&&!(E.ref&&E.ref.an))msg(g,W,H*.5,u,'Laad een referentietrack met de knop Referentie');
  if(!E.active&&!T.seen)msg(g,W,H,u,'Wacht op geluid: open een track of kies Intern of Extern');else T.seen=1;glass(g,W,H)}
 function paintDiff(g,W,H,m,u,fm,top,bot){if(!(E.ref&&E.ref.an)){msg(g,W,H,u,'Laad een referentietrack (knop Referentie) om het verschil met je track te zien');return}
@@ -2799,8 +2889,8 @@ function paintDiff(g,W,H,m,u,fm,top,bot){if(!(E.ref&&E.ref.an)){msg(g,W,H,u,'Laa
  g.strokeStyle='rgba(220,230,245,.3)';g.beginPath();g.moveTo(0,mid);g.lineTo(W,mid);g.stroke();
  const ys=[];for(let x=0;x<=W+step;x+=step){const f=fOfX(x,W,fm);ys.push(smDb(src.a,src.bh,f,1/3)-(smDb(ra.avg,ra.bh,f,1/3)+off))}
  const yy=ys.map(yOf),xs=k=>k*step;for(const [sgn,col] of [[1,C.acc],[-1,C.acc2]]){const gr=g.createLinearGradient(0,sgn>0?top:bot,0,mid);gr.addColorStop(0,rgba(col,.55));gr.addColorStop(1,rgba(col,.05));g.save();g.beginPath();g.rect(0,sgn>0?top:mid,W,(bot-top)/2);g.clip();g.beginPath();g.moveTo(0,mid);smoothPath(g,xs,yy,true);g.lineTo(W,mid);g.closePath();g.fillStyle=gr;g.fill();g.restore()}
- g.beginPath();smoothPath(g,xs,yy);glowStroke(g,'#e8ecf4',1.3,u);
- const eq=eqSug(m);g.font=mfnt(9.5*u);g.textAlign='center';for(const b of eq){if(b.f>fm)continue;const x=xOfF(b.f,W,fm),y=yOf(b.g);g.fillStyle='#c79bff';g.beginPath();g.arc(x,y,4*u,0,7);g.fill();g.fillText(Math.abs(b.g)<.05?'0.0':(b.g>=0?'+':'−')+Math.abs(b.g).toFixed(1),x,y+(b.g>=0?-8:16)*u)}g.textAlign='left';
+ g.beginPath();smoothPath(g,xs,yy);glowStroke(g,C.src,1.3,u);
+ const eq=eqSug(m);g.font=mfnt(9.5*u);g.textAlign='center';for(const b of eq){if(b.f>fm)continue;const x=xOfF(b.f,W,fm),y=yOf(b.g);g.fillStyle=C.tgt;g.beginPath();g.arc(x,y,4*u,0,7);g.fill();g.fillText(Math.abs(b.g)<.05?'0.0':(b.g>=0?'+':'−')+Math.abs(b.g).toFixed(1),x,y+(b.g>=0?-8:16)*u)}g.textAlign='left';
  g.font=fnt(10.5*u);g.fillStyle=TX;g.fillText(W>620*u?'Bron − referentie · boven = meer dan de referentie · paarse punten = EQ-voorstel ('+Math.round(+s.amt*100)+'%)':'Bron − referentie · paars = EQ-voorstel',8*u,16*u)}
 
 function paintSgram(g,W,H,m,dt,T,u){const s=m.s,key=s.cm+s.or+s.mot+W+'x'+H;
@@ -2819,18 +2909,20 @@ function paintSgram(g,W,H,m,dt,T,u){const s=m.s,key=s.cm+s.or+s.mot+W+'x'+H;
  if(!E.active&&!T.seen)msg(g,W,H,u,'Spectrogram start zodra er geluid is');else T.seen=1;glass(g,W,H)}
 
 function paintScope(g,W,H,m,dt,T,u){bg(g,W,H);const s=m.s,sr=E.sr,d=SC.m,N=d.length,win=Math.min(Math.round(+s.win/1000*sr),N-1),z=+s.zoom,mid=H/2,amp=H*.44*z;
- for(let i=1;i<10;i++){g.fillStyle=i===5?GL2:GL;g.fillRect(W*i/10,0,1,H)}for(let i=1;i<8;i++){g.fillStyle=i===4?GL2:GL;g.fillRect(0,H*i/8,W,1)}
+ for(let i=1;i<10;i++){g.fillStyle=GL;g.fillRect(W*i/10,0,1,H)}g.fillStyle=GL2;g.fillRect(0,mid,W,1);g.font=mfnt(9*u);for(const db of [0,-6,-12,-18,-24]){const a=Math.pow(10,db/20)*amp;if(a>H*.5)continue;g.fillStyle=db===0?rgba(C.warn,.5):GL;g.fillRect(0,mid-a,W,1);g.fillRect(0,mid+a,W,1);g.fillStyle=TM;g.textAlign='right';g.fillText(db===0?'0 dB':db,W-4*u,mid-a-2*u);g.textAlign='left'}
  g.fillStyle=TM;g.font=mfnt(9.5*u);g.fillText((+s.win)+' ms'+(z>1?' · '+z+'×':''),6*u,14*u);
  if(!E.active&&!T.seen){msg(g,W,H,u,'Wacht op geluid');glass(g,W,H);return}T.seen=1;
  let st=N-win;if(+s.win<=50){const lim=Math.max(1,N-win-Math.min(Math.round(sr/25),N-win-1));for(let i=N-win;i>lim;i--)if(d[i-1]<0&&d[i]>=0){st=i;break}}
- const bands=s.kl==='banden',stp=Math.max(1,Math.round(u)),spp=win/W;let py=null;g.globalCompositeOperation='lighter';
+ const bands=s.kl==='banden',stp=Math.max(1,Math.round(u)),spp=win/W,B1=hex(C.b1),B2=hex(C.b2),B3=hex(C.b3),thrA=s.thr!=null?Math.pow(10,s.thr/20):0;let py=null;g.globalCompositeOperation='lighter';
  for(let x=0;x<W;x+=stp){const i0=st+Math.floor(x*spp),i1=Math.max(i0+1,st+Math.floor((x+stp)*spp));let mn=1e9,mx=-1e9,el=0,em=0,eh=0;
   for(let i=i0;i<i1&&i<N;i++){const v=d[i];if(v<mn)mn=v;if(v>mx)mx=v;if(bands){el+=SC.lo[i]*SC.lo[i];em+=SC.mi[i]*SC.mi[i];eh+=SC.hi[i]*SC.hi[i]}}
   let y0=mid-mx*amp,y1=mid-mn*amp;if(py!==null){y0=Math.min(y0,py);y1=Math.max(y1,py)}py=mid-((mn+mx)/2)*amp;y0=clamp(y0,0,H);y1=clamp(y1,0,H);
-  let col;if(bands){const a=el,b=em*3,c=eh*10,t=a+b+c+1e-12;col=`rgb(${(a*255+b*90+c*80)/t|0},${(a*77+b*224+c*163)/t|0},${(a*77+b*122+c*255)/t|0})`}else col=C.acc;
+  let col;const over=mx>=1||mn<=-1||thrA&&(mx>=thrA||mn<=-thrA);if(over)col=C.warn;else if(bands){const a=el,b=em*3,c=eh*10,t=a+b+c+1e-12;col=`rgb(${(a*B1[0]+b*B2[0]+c*B3[0])/t|0},${(a*B1[1]+b*B2[1]+c*B3[1])/t|0},${(a*B1[2]+b*B2[2]+c*B3[2])/t|0})`}else col=C.acc;
   g.fillStyle=col;g.globalAlpha=.22;g.fillRect(x-u,y0-1.5*u,stp+2*u,Math.max(1.5*u,y1-y0)+3*u);g.globalAlpha=1;g.fillRect(x,y0,stp,Math.max(1.5*u,y1-y0))}
  g.globalCompositeOperation='source-over';
- if(bands){g.font=fnt(9.5*u);[['laag','#ff5a5a'],['midden','#5ae07a'],['hoog','#5aa8ff']].forEach(([t,c],i)=>{g.fillStyle=c;g.fillText(t,W-(140-i*46)*u,14*u)})}glass(g,W,H)}
+ if(bands){g.font=fnt(9.5*u);[['laag',C.b1],['midden',C.b2],['hoog',C.b3]].forEach(([t,c],i)=>{g.fillStyle=c;g.fillText(t,W-(190-i*46)*u,14*u)})}
+ if(s.thr!=null){const a=thrA*amp;g.setLineDash([4*u,3*u]);g.strokeStyle=C.warn;g.lineWidth=u;g.beginPath();g.moveTo(0,mid-a);g.lineTo(W,mid-a);g.moveTo(0,mid+a);g.lineTo(W,mid+a);g.stroke();g.setLineDash([]);g.fillStyle=C.warn;g.font=mfnt(9.5*u);g.fillText('drempel '+f1(s.thr)+' dB',6*u,mid-a-3*u)}
+ if(T.py!=null){const y=T.py*H,v=Math.abs(mid-y)/amp,db=20*Math.log10(Math.max(v,1e-5));g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.fillStyle=TX;g.font=mfnt(10*u);g.fillText(f1(db)+' dB · Ctrl-klik vastzetten',6*u,y-4*u)}glass(g,W,H)}
 
 /* --- hardware VU-meter: verlichte wijzerplaat, zwarte naald met veer --- */
 function vuFace(w,h,lab,u){const c=mkCanvas(w,h),x=c.getContext('2d');
@@ -2870,6 +2962,7 @@ function paintLoud(g,W,H,m,dt,T,u){bg(g,W,H);const t=S.tgt,tp=S.tp,lo=-42,hi=0,t
  g.fillStyle='#05070a';rrect(g,X-6*u,top-2*u,AW+8*u,big+30*u,6*u);g.fill();g.strokeStyle='rgba(140,165,200,.12)';g.lineWidth=1;g.stroke();
  g.fillStyle=TM;g.font=fnt(10*u);g.fillText('GEÏNTEGREERD',X,top+11*u);g.textAlign='right';g.fillText('LUFS',X+AW-4*u,top+11*u);g.textAlign='left';
  const ic=!isFinite(I)?'rgba(226,232,242,.35)':ok?LED.ok:ov?'#ff6b4d':'#e9eef6';g.font=mfnt(big,'500');g.fillStyle=rgba(ic.startsWith('#')?ic:'#e9eef6',.12);g.fillText(f1(I).replace(/[0-9]/g,'8'),X,top+14*u+big);g.fillStyle=ic;g.fillText(f1(I),X,top+14*u+big);
+ {const sy=top+big+22*u,sw=AW-4*u,lo2=t-18,hi2=t+6,p=v=>clamp((v-lo2)/(hi2-lo2),0,1),gr=g.createLinearGradient(X,0,X+sw,0);gr.addColorStop(0,LED.ok);gr.addColorStop(p(t-1),LED.ok);gr.addColorStop(p(t+1),LED.hi);gr.addColorStop(p(t+2.5),C.warn);gr.addColorStop(1,C.warn);g.globalAlpha=.85;g.fillStyle=gr;g.fillRect(X,sy,sw,3*u);g.globalAlpha=1;if(isFinite(LM.s)){g.fillStyle='#fff';g.fillRect(X+sw*p(LM.s)-u,sy-3*u,2*u,9*u)}}
  const rows=[['Kort',f1(LM.s),'LUFS'],['Moment',f1(LM.m),'LUFS'],['True peak',f1(LM.tpMax),'dBTP',LM.tpMax>tp],['LRA',f1(LM.lra),'LU'],['PSR',f1(LM.tpS-LM.s),'dB'],['Max kort',f1(LM.sMax),'LUFS']];
  const y0=top+big+46*u,two=AW>280*u,rh=clamp((bot+14*u-y0)/(two?3:6),13*u,26*u),fs=Math.min(12.5*u,rh*.7);
  rows.forEach((r,i)=>{const c=two?i%2:0,rw=two?Math.floor(i/2):i,cw=two?AW/2:AW,cx=X+c*cw,cy=y0+rw*rh;if(cy>H-4*u)return;g.font=fnt(fs*.86);g.fillStyle=TM;g.fillText(r[0],cx,cy);g.textAlign='right';g.font=mfnt(fs,'500');g.fillStyle=r[3]?'#ff4d4d':TX;g.fillText(r[1],cx+cw-36*u,cy);g.font=fnt(fs*.72);g.fillStyle=TM;g.textAlign='left';g.fillText(r[2],cx+cw-32*u,cy)});
@@ -2883,6 +2976,7 @@ function paintHist(g,W,H,m,dt,T,u){bg(g,W,H);const s=m.s,t=S.tgt,tr=E.kind==='tr
  const gr=g.createLinearGradient(0,top,0,bot);gr.addColorStop(0,rgba(C.acc,.55));gr.addColorStop(1,rgba(C.acc,.04));
  pts.forEach((v,i)=>{if(v===null)return;const yv=y(v),x=i*step;g.fillStyle=v>t+1?'rgba(255,59,59,.75)':gr;g.fillRect(x,yv,step,bot-yv)});
  g.beginPath();let pen=false;pts.forEach((v,i)=>{if(v===null){pen=false;return}const yy=y(v);if(!pen){g.moveTo(i*step,yy);pen=true}else g.lineTo(i*step,yy)});glowStroke(g,mix(C.acc,'#ffffff',.3),1.2,u);
+ {const tpa=tr?HI.trp:HI.livep;if(tpa){for(let x=0;x<W;x+=step){const a=Math.floor(x/W*n)+off,b=Math.max(a+1,Math.floor((x+step)/W*n)+off);let v=-Infinity;for(let i=Math.max(0,a);i<b&&i<tpa.length;i++){const q=tpa[i];if(q>v)v=q}if(!isFinite(v))continue;g.fillStyle=v>S.tp?C.warn:v>S.tp-3?LED.hi:rgba(LED.ok,.6);g.fillRect(x,bot-3*u,step,3*u);if(v>S.tp){g.fillRect(x,top,step,4*u)}}}}
  g.setLineDash([4*u,4*u]);g.strokeStyle=LED.ok;g.lineWidth=1.2*u;g.beginPath();g.moveTo(0,y(t));g.lineTo(W,y(t));g.stroke();
  if(isFinite(LM.i)){g.strokeStyle='rgba(235,240,250,.8)';g.beginPath();g.moveTo(0,y(LM.i));g.lineTo(W,y(LM.i));g.stroke()}g.setLineDash([]);
  g.font=fnt(10.5*u);g.fillStyle=LED.ok;g.fillText('doel '+f1(t,0),6*u,y(t)-4*u);if(isFinite(LM.i)){g.fillStyle=TX;g.fillText('I '+f1(LM.i),6*u,y(LM.i)+13*u)}
@@ -2898,17 +2992,20 @@ function paintImg(g,W,H,m,dt,T,u){bg(g,W,H);const v=m.s.view;let gw=0;
   let pk=0;const N=TD.L.length;for(let i=N-2048;i<N;i++){const a=Math.abs(TD.L[i]),b=Math.abs(TD.R[i]);if(a>pk)pk=a;if(b>pk)pk=b}T.ag=Math.max(pk,(T.ag||.1)*.97,.02);const sc=r*.95/T.ag/1.42;
   if(E.active){px.globalCompositeOperation='lighter';px.fillStyle=rgba(C.acc,.28);const ps=1.5*u;for(let i=N-2048;i<N;i+=2){const l=TD.L[i],rr=TD.R[i];px.fillRect(cx+(rr-l)*sc-ps/2,cy-(l+rr)*sc-ps/2,ps,ps)}px.globalCompositeOperation='source-over'}
   g.drawImage(T.ph,0,0);g.strokeStyle=GL2;g.lineWidth=1;g.beginPath();g.moveTo(cx,cy-r);g.lineTo(cx,cy+r);g.moveTo(cx-r*.707,cy-r*.707);g.lineTo(cx+r*.707,cy+r*.707);g.moveTo(cx+r*.707,cy-r*.707);g.lineTo(cx-r*.707,cy+r*.707);g.stroke();g.strokeStyle=GL;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();g.beginPath();g.arc(cx,cy,r*.5,0,7);g.stroke();
+  {const bal=pdb(VU.pl)-pdb(VU.pr),bw=Math.min(gw*.7,sz),bx=cx-bw/2,by=H-8*u,p=clamp(bal/6,-1,1);g.fillStyle=GL2;g.fillRect(bx,by,bw,1);g.fillRect(cx,by-3*u,1,7*u);const red=Math.abs(bal)>=1.5&&E.active;g.fillStyle=red?C.warn:C.acc;g.fillRect(cx+p*bw/2-1.5*u,by-4*u,3*u,9*u);g.font=mfnt(8.5*u);g.fillStyle=red?C.warn:TM;g.textAlign='center';g.fillText(E.active?'balans '+(bal>=0?'L +':'R +')+Math.abs(bal).toFixed(1)+' dB':'balans',cx,by-6*u);g.textAlign='left'}
   g.fillStyle=TM;g.font=fnt(9.5*u);g.fillText('M',cx+3*u,cy-r+10*u);g.fillText('L',cx-r*.707-10*u,cy-r*.707+4*u);g.fillText('R',cx+r*.707+3*u,cy-r*.707+4*u);g.fillText('S',cx+r-8*u,cy-3*u)}
  if(v!=='vector'){const X=gw+10*u,AW=W-X-8*u,names=[['Laag','<200'],['Midden','200–2k'],['Hoog','2k–8k'],['Lucht','>8k']],top=8*u,cmh=30*u,rh=(H-top-cmh-6*u)/4,lw=Math.min(66*u,AW*.28),cw=Math.min(46*u,AW*.2),bx=X+lw,bwid=AW-lw-cw,cxm=bx+bwid/2,ref=E.ref&&E.ref.an&&E.ref.an.w;
   names.forEach(([n,hz],i)=>{const yy=top+i*rh,bh=Math.min(rh*.42,13*u),by=yy+(rh-bh)/2,w=clamp(IM.w[i]/2,0,1),c=IM.c[i],half=bwid/2*w;
    g.fillStyle=TX;g.font=fnt(Math.min(11.5*u,rh*.36));g.fillText(n,X,by+bh*.45);g.fillStyle=TM;g.font=mfnt(Math.min(8.5*u,rh*.26));g.fillText(hz,X,by+bh*.45+10*u);
    g.fillStyle='#05070a';g.fillRect(bx,by,bwid,bh);const col=c<0?LED.ov:c<.3?LED.hi:C.acc,gr=g.createLinearGradient(cxm-half,0,cxm+half,0);gr.addColorStop(0,rgba(col,.35));gr.addColorStop(.5,col);gr.addColorStop(1,rgba(col,.35));g.fillStyle=gr;g.fillRect(cxm-half,by,half*2,bh);
-   g.fillStyle='rgba(255,255,255,.35)';g.fillRect(cxm,by-2*u,1,bh+4*u);if(ref){const rw=bwid/2*clamp(ref[i]/2,0,1);g.strokeStyle='#c79bff';g.lineWidth=1.4*u;g.strokeRect(cxm-rw,by-2*u,rw*2,bh+4*u)}
+   g.fillStyle='rgba(255,255,255,.35)';g.fillRect(cxm,by-2*u,1,bh+4*u);if(ref){const rw=bwid/2*clamp(ref[i]/2,0,1);g.strokeStyle=C.tgt;g.lineWidth=1.4*u;g.strokeRect(cxm-rw,by-2*u,rw*2,bh+4*u)}
    g.fillStyle=c<0?'#ff6b6b':TX;g.font=mfnt(Math.min(10.5*u,rh*.34));g.textAlign='right';g.fillText((c>=0?'+':'−')+Math.abs(c).toFixed(2),X+AW,by+bh*.75);g.textAlign='left'});
   const cy=H-cmh+4*u,c=IM.c[4];g.fillStyle=TM;g.font=fnt(9.5*u);g.fillText('Correlatie',X,cy+8*u);const cx0=bx,cw2=bwid+cw;ledLadder(g,cx0,cy,cw2,9*u,0,()=>'#2a3240',u,0,false);
   const segs=Math.max(4,Math.floor(cw2/(Math.max(3,Math.round(3.2*u))+Math.max(1,Math.round(u)))));const pos=clamp((c+1)/2,0,1);g.fillStyle=c<0?LED.ov:c<.3?LED.hi:LED.ok;const sw=cw2/segs;g.fillRect(cx0+Math.min(segs-1,Math.floor(pos*segs))*sw,cy-2*u,Math.max(3*u,sw*1.6),13*u);
   g.fillStyle=TM;g.font=mfnt(8.5*u);g.fillText('−1',cx0,cy+21*u);g.textAlign='center';g.fillText('0',cx0+cw2/2,cy+21*u);g.textAlign='right';g.fillText('+1',cx0+cw2,cy+21*u);g.textAlign='left';
-  if(E.mono){g.fillStyle=C.acc;g.font=fnt(9.5*u,'600');g.fillText('MONO',X,top+6*u)}}glass(g,W,H)}
+  if(E.mono){g.fillStyle=C.acc;g.font=fnt(9.5*u,'600');g.fillText('MONO',X,top+6*u)}}
+ if(E.solo){g.fillStyle=C.acc;g.font=fnt(9.5*u,'600');g.textAlign='right';g.fillText('SOLO '+E.solo.toUpperCase(),W-6*u,12*u);g.textAlign='left'}
+ if(nowT()-LM.clip<400){g.strokeStyle=C.warn;g.lineWidth=3*u;g.strokeRect(1.5*u,1.5*u,W-3*u,H-3*u)}glass(g,W,H)}
 
 function paintTuner(g,W,H,m,dt,T,u){bg(g,W,H);if(E.active&&!m.frz&&(T.n=(T.n||0)+1)%3===0){const f=pitch(TD.M,E.sr);if(f)T.p={f,t:nowT()}}
  const has=T.p&&nowT()-T.p.t<400,cx=W/2,R=Math.min(W*.42,H*.62),cy=H*.18+R,big=Math.min(W/4.2,H/3.4);
@@ -2978,11 +3075,11 @@ const MT={
  spec:{n:'Spectrum',w:620,p:paintSpec,help:'Frequenties van 20 Hz tot de bovengrens, in Hz of als pianotoetsen. <b>Piek</b> houdt de hoogste waarden even vast, <b>Gem.</b> toont het gemiddelde van de laatste seconden (gestippeld). <b>Helling</b> kantelt de weergave zodat een gebalanceerde mix vlakker oogt (4,5 dB/oct is gebruikelijk). <b>Referentie</b>: laad bovenin een referentietrack en vergelijk curves op gelijk of werkelijk volume, of bekijk alleen het <b>Verschil</b> met een EQ-voorstel. De knop <b>EQ</b> kopieert dat voorstel.',
   sch:[{k:'ch',l:'Kanalen',f:1,o:[['m','Mono'],['lr','L/R'],['ms','M/S']]},{k:'ax',l:'As',f:1,o:[['hz','Hz'],['keys','Toetsen']]},{k:'sty',l:'Stijl',f:1,o:[['lijn','Lijn'],['strepen','Strepen']]},{k:'heat',l:'Kleur',f:1,o:[[0,'Effen'],[1,'Heat']]},{k:'pk',l:'Piek',f:1,o:[[1,'Piek'],[0,'Geen piek']]},{k:'avg',l:'Gemiddelde',f:1,o:[[1,'Gem.'],[0,'Geen gem.']]},{k:'tilt',l:'Helling',f:1,o:[[0,'0 dB/oct'],[3,'3 dB/oct'],[4.5,'4,5 dB/oct']]},{k:'ref',l:'Referentie',f:1,o:[['uit','Ref uit'],['gelijk','Ref gelijk'],['echt','Ref werkelijk'],['verschil','Verschil']]},{k:'max',l:'Bovengrens',o:MAXO},{k:'bron',l:'Bron-curve',o:[['file','Hele track (als geladen)'],['live','Live gemiddelde']]},{k:'amt',l:'EQ-sterkte',o:[[.5,'50%'],[.75,'75%'],[1,'100%'],[.25,'25%']]}],acts:[['eq','EQ'],['wis','Wis']]},
  sgram:{n:'Spectrogram',w:500,p:paintSgram,help:'Frequentie over tijd: helderder is luider. <b>Liggend</b>: tijd loopt van rechts naar links. <b>Staand</b>: nieuwe regels bovenaan. <b>Sweep</b> schrijft over het oude beeld heen in plaats van te scrollen. Het venster bepaalt hoeveel seconden je ziet.',
-  sch:[{k:'or',l:'Richting',f:1,o:[['lig','Liggend'],['staan','Staand']]},{k:'mot',l:'Beweging',f:1,o:[['scroll','Scrollen'],['sweep','Sweep']]},{k:'secs',l:'Venster',f:1,o:[[10,'10 s'],[20,'20 s'],[5,'5 s'],[2,'2 s'],[60,'60 s']]},{k:'cm',l:'Kleuren',f:1,o:[['gloed','Gloed'],['magma','Magma'],['ijs','IJs'],['groen','Groen'],['regenboog','Regenboog'],['grijs','Grijs'],['abrikoos','Abrikoos']]},{k:'rng',l:'Bereik',o:[[-100,'100 dB'],[-80,'80 dB'],[-120,'120 dB'],[-60,'60 dB']]},{k:'max',l:'Bovengrens',o:MAXO}],acts:[]},
- scope:{n:'Oscilloscoop',w:420,p:paintScope,help:'De golfvorm zelf. Korte vensters (≤ 50 ms) staan stil op een nuldoorgang zodat je tonen ziet; lange vensters tonen de omhullende. <b>Laag/mid/hoog</b> kleurt naar welk frequentiegebied overheerst: rood = laag, groen = midden, blauw = hoog.',
+  sch:[{k:'or',l:'Richting',f:1,o:[['lig','Liggend'],['staan','Staand']]},{k:'mot',l:'Beweging',f:1,o:[['scroll','Scrollen'],['sweep','Sweep']]},{k:'secs',l:'Venster',f:1,o:[[10,'10 s'],[20,'20 s'],[5,'5 s'],[2,'2 s'],[60,'60 s']]},{k:'cm',l:'Kleuren',f:1,o:[['gloed','Gloed'],['magma','Magma'],['ijs','IJs'],['groen','Groen'],['regenboog','Regenboog'],['grijs','Grijs'],['nacht','Nacht'],['roos','Roos'],['zon','Zon'],['abrikoos','Abrikoos']]},{k:'rng',l:'Bereik',o:[[-100,'100 dB'],[-80,'80 dB'],[-120,'120 dB'],[-60,'60 dB']]},{k:'max',l:'Bovengrens',o:MAXO}],acts:[]},
+ scope:{n:'Oscilloscoop',w:420,p:paintScope,help:'De golfvorm zelf. Korte vensters (≤ 50 ms) staan stil op een nuldoorgang zodat je tonen ziet; lange vensters tonen de omhullende. Een dB-lijn volgt je muis; <b>Ctrl-klik</b> (Mac: Cmd-klik) zet die vast als drempel: alles erboven kleurt rood, net als alles boven 0 dB. <b>Laag/mid/hoog</b> kleurt naar welk frequentiegebied overheerst: rood = laag, groen = midden, blauw = hoog.',
   sch:[{k:'win',l:'Venster',f:1,o:[[20,'20 ms'],[5,'5 ms'],[10,'10 ms'],[50,'50 ms'],[100,'100 ms'],[250,'250 ms'],[600,'600 ms']]},{k:'kl',l:'Kleur',f:1,o:[['banden','Laag/mid/hoog'],['effen','Effen']]},{k:'zoom',l:'Zoom',f:1,o:[[1,'1×'],[2,'2×'],[4,'4×'],[8,'8×']]}],acts:[]},
- img:{n:'Stereobeeld',w:400,p:paintImg,help:'Links de <b>vectorscoop</b>: een verticale streep is mono, een brede wolk is breed stereo, een horizontale lijn is uit fase. Rechts de <b>breedte per band</b> (bas hoort meestal smal) met de <b>correlatie</b>: +1 is mono, 0 is breed, onder 0 (rood) geeft problemen in mono. Paarse kaders tonen de referentie. <b>Mono-check</b> zet je monitoring in mono.',
-  sch:[{k:'view',l:'Weergave',f:1,o:[['beide','Beide'],['banden','Banden'],['vector','Vectorscoop']]}],acts:[['mono','Mono-check']]},
+ img:{n:'Stereobeeld',w:400,p:paintImg,help:'Links de <b>vectorscoop</b>: een verticale streep is mono, een brede wolk is breed stereo, een horizontale lijn is uit fase. Rechts de <b>breedte per band</b> (bas hoort meestal smal) met de <b>correlatie</b>: +1 is mono, 0 is breed, onder 0 (rood) geeft problemen in mono. Paarse kaders tonen de referentie. <b>Lo, Mid, Hi, Air</b> laten je alleen die band horen (nogmaals klikken zet het uit). Onder de vectorscoop staat de <b>balans</b> tussen links en rechts; rood vanaf 1,5 dB verschil. De rand kleurt rood als een sample 0 dBFS raakt. <b>Mono</b> zet je monitoring in mono.',
+  sch:[{k:'view',l:'Weergave',f:1,o:[['beide','Beide'],['banden','Banden'],['vector','Vectorscoop']]}],acts:[['solo-lo','Lo'],['solo-mid','Mid'],['solo-hi','Hi'],['solo-air','Air'],['mono','Mono']]},
  hist:{n:'Luidheidsverloop',w:560,p:paintHist,help:'Luidheid over tijd. Bij een track zie je het hele nummer (klik om te spoelen); bij live geluid (intern of extern) scrolt het venster mee. Kleur: rood = boven je doel, oranje = rond je doel. De gestippelde lijnen zijn je doel en de geïntegreerde luidheid.',
   sch:[{k:'meas',l:'Meting',f:1,o:[['kort','Kort (3 s)'],['moment','Moment']]},{k:'win',l:'Venster (live)',f:1,o:[[5,'5 min'],[1,'1 min'],[10,'10 min'],[30,'30 min'],[60,'60 min']]}],acts:[['wis','Wis']]},
  tuner:{n:'Stemapparaat',w:280,p:paintTuner,help:'Herkent de toonhoogte van een enkele noot (zang, gitaar, bas, synth) en toont hoeveel cent hij ernaast zit. Groen = binnen 5 cent. Bij akkoorden of drums is er geen duidelijke toon.',sch:[],acts:[]},
@@ -3016,7 +3113,7 @@ async function initCtx(){const ctx=E.ctx=new (window.AudioContext||window.webkit
  Object.assign(E,anaGraph(ctx,inp,sp,mkNode,false));E.wk.port.onmessage=e=>onBlock(e.data);
  E.mx=[G(1),G(0),G(0),G(1)];const mg=ctx.createChannelMerger(2);sp.connect(E.mx[0],0);sp.connect(E.mx[1],1);sp.connect(E.mx[2],0);sp.connect(E.mx[3],1);
  E.mx[0].connect(mg,0,0);E.mx[1].connect(mg,0,0);E.mx[2].connect(mg,0,1);E.mx[3].connect(mg,0,1);
- E.mon=G(1);mg.connect(E.mon);E.mon.connect(ctx.destination);
+ E.mon=G(1);E.sHP=ctx.createBiquadFilter();E.sHP.type='highpass';E.sLP=ctx.createBiquadFilter();E.sLP.type='lowpass';mg.connect(E.sHP);E.sHP.connect(E.sLP);E.sLP.connect(E.mon);E.mon.connect(ctx.destination);setSolo(E.solo);
  E.recDest=ctx.createMediaStreamDestination();inp.connect(E.recDest);
  E.abG=G(1);E.abG.connect(inp);
  E.tape=mkNode('pbtape',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});E.tape.connect(inp);
@@ -3074,6 +3171,8 @@ async function loadFile(f,isRef){if(!f)return;await ensureCtx();toast((isRef?'Re
  else{stopTrack();E.track=o;E.offset=0;E.ab='A';o.ov=overview(buf);selectTab('track');resetMeters();if(!$('vTitle').value||$('vTitle').dataset.auto){$('vTitle').value=o.name;$('vTitle').dataset.auto='1'}}
  uiTrack();o.an=await analyze(buf,isRef);uiTrack();
  toast((isRef?'Referentie':'Track')+' geanalyseerd: '+f1(o.an.lufs)+' LUFS geïntegreerd, piek '+f1(o.an.pk)+' dBFS')}
+
+function setSolo(b){E.solo=b||null;if(!E.sHP)return;const ny=E.ctx.sampleRate/2-100,R={lo:[10,200],mid:[200,2000],hi:[2000,8000],air:[8000,ny]}[E.solo]||[10,ny];E.sHP.frequency.value=R[0];E.sLP.frequency.value=Math.min(R[1],ny)}
 /* ===== bestanden opslaan (ook in de online versie) ===== */
 let DLN=null;setTimeout(async()=>{try{if(window.claude&&claude.use)DLN=await claude.use('downloads')}catch(e){}},0);
 async function dl(blob,name){if(DLN){try{await DLN.save({filename:name,data:blob});toast('Opgeslagen: '+name)}catch(e){const c=e&&e.code;if(c==='declined')return;
@@ -3138,51 +3237,102 @@ function addTake(L,R,sr,name){$('outsS').hidden=false;const def=(LAY.find(m=>m.t
   await dl(blob,name+(sfx?' ('+sfx+')':'')+'.wav');b.disabled=false;b.textContent='Download met effecten'};
  $('outs').prepend(d);requestAnimationFrame(()=>takeDraw(t));toast('Opname klaar: '+name+' (onderaan de pagina, met tape-speler)')}
 
-/* ===== layout en modules ===== */
+/* ===== layout en modules (één gedokte balk) ===== */
 const defS=t=>{const o={};for(const x of MT[t].sch)o[x.k]=x.o[0][0];return o};
-const newMod=(t,s,w)=>({id:++uid,t,w:w||MT[t].w,s:Object.assign(defS(t),s||{}),T:{},frz:false});
+const newMod=(t,s,w,name)=>({id:++uid,t,w:w||MT[t].w,s:Object.assign(defS(t),s||{}),T:{},frz:false,name:name||''});
 const getV=(m,x)=>x.g?S[x.k]:m.s[x.k],setV=(m,x,v)=>{if(x.g)S[x.k]=v;else m.s[x.k]=v};
 const optLab=(m,x)=>{const v=getV(m,x),o=x.o.find(o=>o[0]==v);return o?o[1]:String(v)};
-let dragM=null;
-function renderRow(){const row=$('row');row.innerHTML='';row.className='row'+(S.view==='bar'?' bar':'');for(const m of LAY)row.append(modEl(m));
- const add=document.createElement('button');add.className='add';add.textContent='+';add.title='Module toevoegen';add.setAttribute('aria-label','Module toevoegen');add.onclick=e=>addMenu(e.currentTarget);row.append(add);setStream();save();if($('dVid').open)vMods()}
-function modEl(m){const d=MT[m.t],el=document.createElement('section');el.className='mod'+(d.hw?' hw':'');el.style.setProperty('--w',m.w+'px');el.setAttribute('aria-label',d.n);m.el=el;
- el.innerHTML=`<div class="mh" draggable="true" title="Sleep om te verplaatsen"><span aria-hidden="true">⋮⋮</span><b></b><span class="grow"></span><button class="ib" data-g title="Instellingen">⚙</button><button class="ib" data-x title="Verwijderen">✕</button></div><div class="disp"><canvas></canvas><div class="help"></div></div><div class="mf"></div><div class="rz" title="Sleep om breedte te wijzigen"></div>`;
- el.querySelector('b').textContent=d.n;el.querySelector('.help').innerHTML=d.help+'<p style="color:#8d929a;margin-bottom:0">Klik op ? om dit te sluiten. Sleep de titel om te verplaatsen, de rechterrand om de breedte te wijzigen.</p>';
- m.cv=el.querySelector('canvas');m.T={};const mf=el.querySelector('.mf');
- const fz=document.createElement('button');fz.className='k';fz.textContent='❚❚';fz.title='Beeld vastzetten';fz.onclick=()=>{m.frz=!m.frz;fz.classList.toggle('on',m.frz)};mf.append(fz);
- for(const x of d.sch.filter(x=>x.f)){const b=document.createElement('button');b.className='k';b.title=x.l;b.textContent=optLab(m,x);b.onclick=()=>{const i=x.o.findIndex(o=>o[0]==getV(m,x));setV(m,x,x.o[(i+1)%x.o.length][0]);refreshKeys();save()};b.dataset.k=x.k;mf.append(b)}
+const mName=m=>m.name||MT[m.t].n;
+const SEC={Weergave:['ch','ax','sty','heat','or','mot','cm','st','kl','view','meas','bits','tape'],Schaal:['max','tilt','rng','secs','win','zoom','ref','tgt'],Overlays:['pk','avg','bron','amt']};
+const secOf=(t,k)=>t==='spec'&&k==='ref'?'Overlays':Object.keys(SEC).find(s=>SEC[s].includes(k))||'Weergave';
+const DESC={ch:'Welke kanalen je ziet: mono (som), links/rechts of mid/side.',ax:'Frequentie-as in hertz of als pianotoetsen met C-noten.',sty:'Lijn tekent een vloeiende curve, Strepen losse balkjes per frequentie.',heat:'Heat kleurt naar niveau: van paars via rood en oranje naar geel.',pk:'Houdt de hoogste waarden even vast als dunne lijn.',avg:'Gestippelde lijn met het gemiddelde van de laatste seconden.',tilt:'Kantelt de weergave; met 4,5 dB per octaaf oogt een gebalanceerde mix vlak.',
+ 'spec.ref':'Vergelijk met een referentietrack: op gelijk volume, werkelijk volume, of alleen het verschil met EQ-voorstel.',max:'Hoogste frequentie die je ziet.',bron:'Welke curve je eigen track voorstelt: de hele track of het live gemiddelde.',amt:'Hoe sterk het EQ-voorstel de verschillen wil rechttrekken.',or:'Liggend: tijd loopt naar links. Staand: nieuwe regels bovenaan.',mot:'Scrollen schuift het beeld, Sweep schrijft over het oude beeld heen.',secs:'Hoeveel seconden het spectrogram toont.',cm:'Kleurkaart, elk met een eigen achtergrond (Abrikoos is licht).',rng:'Dynamisch bereik: hoe zachte details nog zichtbaar zijn.',
+ win:'Tijdvenster van de golfvorm.',kl:'Kleur naar laag, midden en hoog, of één kleur.',zoom:'Vergroot de golfvorm verticaal.',st:'Naald (VU) of K-System-balk.','vu.ref':'Welk digitaal niveau overeenkomt met 0 VU.',tgt:'Je luidheidsdoel; boven het doel kleurt alles rood.',view:'Vectorscoop, breedte per band, of beide.',meas:'Kort (3 s) of moment (0,4 s) luidheid in het verloop.',bits:'Bitdiepte van de WAV-opnames.',tape:'Tape-karakter waarmee nieuwe takes starten.',
+ 'hist.win':'Hoeveel minuten het live verloop toont.'};
+const descOf=(t,k)=>DESC[t+'.'+k]||DESC[k]||'';
+let dragM=null,SELM=null;
+function renderRow(){const row=$('row');row.innerHTML='';row.className='row bar';for(const m of LAY)row.append(modEl(m));
+ const add=document.createElement('button');add.className='add';add.textContent='+';add.title='Module of preset toevoegen';add.setAttribute('aria-label','Module toevoegen');add.onclick=e=>addMenu(e.currentTarget);row.append(add);if(SELM&&!LAY.includes(SELM))SELM=null;markSel();setStream();save();if($('dVid').open)vMods()}
+function markSel(){for(const m of LAY)if(m.el)m.el.classList.toggle('sel',m===SELM)}
+function selMod(m){SELM=m;markSel()}
+function delMod(m){const i=LAY.indexOf(m);if(i<0)return;LAY.splice(i,1);SELM=LAY[Math.min(i,LAY.length-1)]||null;renderRow()}
+function dupMod(m){const i=LAY.indexOf(m),c=newMod(m.t,JSON.parse(JSON.stringify(m.s)),m.w,m.name?m.name+' kopie':'');LAY.splice(i+1,0,c);SELM=c;renderRow()}
+function renameMod(m){const b=m.el&&m.el.querySelector('.mh b');if(!b)return;selMod(m);b.contentEditable='true';b.focus();const r=document.createRange();r.selectNodeContents(b);const s=getSelection();s.removeAllRanges();s.addRange(r);
+ const done=ok=>{b.contentEditable='false';if(ok){const v=b.textContent.trim();m.name=v&&v!==MT[m.t].n?v:''}b.textContent=mName(m);save();if($('dVid').open)vMods()};
+ b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done(true);b.blur()}if(e.key==='Escape'){done(false);b.blur()}e.stopPropagation()};b.onblur=()=>{if(b.contentEditable==='true')done(true)}}
+function modEl(m){const d=MT[m.t],el=document.createElement('section');el.className='mod'+(d.hw?' hw':'');el.style.setProperty('--w',m.w+'px');el.setAttribute('aria-label',mName(m));m.el=el;
+ const pp=['scope','sgram','hist'].includes(m.t)?'<button class="ib" data-pp title="Pauze / doorgaan">❚❚</button>':'';
+ el.innerHTML=`<div class="disp"><canvas></canvas><div class="help"></div></div><div class="mh" draggable="true"><b></b><span class="grow"></span>${pp}<button class="ib" data-g aria-label="Menu">⚙</button></div><div class="mf"></div><div class="rz" title="Sleep om breedte te wijzigen"></div>`;
+ el.querySelector('.mh b').textContent=mName(m);el.querySelector('.help').innerHTML=d.help+'<p style="color:#8d929a;margin-bottom:0">Klik op ? om dit te sluiten.</p>';
+ m.cv=el.querySelector('canvas');m.T={};const mf=el.querySelector('.mf'),hint=(b,t)=>{if(S.hints)b.title=t};
+ const fz=document.createElement('button');fz.className='k';fz.textContent='❚❚';hint(fz,'Beeld vastzetten');fz.dataset.f='1';fz.onclick=()=>{m.frz=!m.frz;refreshKeys()};mf.append(fz);
+ for(const x of d.sch.filter(x=>x.f)){const b=document.createElement('button');b.className='k';hint(b,x.l+': '+descOf(m.t,x.k));b.textContent=optLab(m,x);b.onclick=()=>{const i=x.o.findIndex(o=>o[0]==getV(m,x));setV(m,x,x.o[(i+1)%x.o.length][0]);refreshKeys();save()};b.dataset.k=x.k;mf.append(b)}
  for(const[a,l] of d.acts){const b=document.createElement('button');b.className='k';b.textContent=l;b.dataset.a=a;b.onclick=()=>act(m,a);mf.append(b)}
- const h=document.createElement('button');h.className='k';h.textContent='?';h.title='Uitleg';h.onclick=()=>el.querySelector('.help').classList.toggle('show');mf.append(h);
- el.querySelector('[data-x]').onclick=()=>{LAY=LAY.filter(x=>x!==m);renderRow()};
- el.querySelector('[data-g]').onclick=e=>gearMenu(m,e.currentTarget);
- const mh=el.querySelector('.mh');mh.ondragstart=e=>{dragM=m;el.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/x-pb','1')};
- mh.ondragend=()=>{el.classList.remove('drag');dragM=null;const ids=$$('.mod',$('row')).map(x=>x);LAY=ids.map(x=>LAY.find(m=>m.el===x)).filter(Boolean);save()};
- const rz=el.querySelector('.rz');rz.onpointerdown=e=>{e.preventDefault();rz.setPointerCapture(e.pointerId);const x0=e.clientX,w0=el.getBoundingClientRect().width/S.z;rz.onpointermove=ev=>{m.w=Math.round(Math.max(200,w0+(ev.clientX-x0)/S.z));el.style.setProperty('--w',m.w+'px')};rz.onpointerup=()=>{rz.onpointermove=null;save()}};
+ const h=document.createElement('button');h.className='k';h.textContent='?';hint(h,'Uitleg bij deze module en zijn toetsen');h.onclick=()=>el.querySelector('.help').classList.toggle('show');mf.append(h);
+ if(m.t==='rec'){const s=document.createElement('span');s.className='src';s.dataset.src='1';mf.append(s)}
+ const mh=el.querySelector('.mh');mh.onclick=e=>{if(e.target.closest('button'))return;selMod(m)};mh.ondblclick=e=>{if(!e.target.closest('button'))renameMod(m)};
+ el.querySelector('[data-g]').onclick=e=>{selMod(m);gearMenu(m,e.currentTarget)};
+ const ppb=el.querySelector('[data-pp]');if(ppb)ppb.onclick=()=>{m.frz=!m.frz;refreshKeys()};
+ mh.ondragstart=e=>{if(mh.querySelector('[contenteditable=true]')){e.preventDefault();return}dragM=m;el.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/x-pb','1')};
+ mh.ondragend=()=>{el.classList.remove('drag');dragM=null;LAY=$$('.mod',$('row')).map(x=>LAY.find(m=>m.el===x)).filter(Boolean);save()};
+ const rz=el.querySelector('.rz');rz.onpointerdown=e=>{e.preventDefault();rz.setPointerCapture(e.pointerId);const x0=e.clientX,w0=el.getBoundingClientRect().width/S.z;rz.onpointermove=ev=>{m.w=Math.round(Math.max(140,w0+(ev.clientX-x0)/S.z));el.style.setProperty('--w',m.w+'px')};rz.onpointerup=()=>{rz.onpointermove=null;save()}};
+ rz.ondblclick=()=>{m.w=d.w;el.style.setProperty('--w',m.w+'px');save()};
  if(m.t==='hist')m.cv.onclick=e=>{if(E.kind==='track'&&E.track){const r=m.cv.getBoundingClientRect();seek((e.clientX-r.left)/r.width*E.track.buf.duration)}};
+ if(m.t==='scope'){m.cv.onpointermove=e=>{const r=m.cv.getBoundingClientRect();m.T.py=(e.clientY-r.top)/r.height};m.cv.onpointerleave=()=>{m.T.py=null};m.cv.onclick=e=>{if(e.metaKey||e.ctrlKey){const r=m.cv.getBoundingClientRect(),y=(e.clientY-r.top)/r.height,a=Math.abs(.5-y)/(.44*+m.s.zoom);m.s.thr=m.s.thr!=null&&Math.abs(m.s.thr-20*Math.log10(Math.max(a,1e-4)))<1?null:Math.round(20*Math.log10(Math.max(a,1e-4))*10)/10;save()}}}
  return el}
-function refreshKeys(){for(const m of LAY){if(!m.el)continue;for(const b of $$('[data-k]',m.el)){const x=MT[m.t].sch.find(x=>x.k===b.dataset.k);b.textContent=optLab(m,x)}const r=m.el.querySelector('[data-a=rec]');if(r){r.textContent=RC.on?'■ Stop':'● Opnemen';r.classList.toggle('red',RC.on)}const mo=m.el.querySelector('[data-a=mono]');if(mo)mo.classList.toggle('on',E.mono)}}
+/* titelbalk tonen als de muis bij de bovenrand van een module komt */
+$('row').addEventListener('pointermove',e=>{const el=e.target.closest('.mod');for(const m of LAY)if(m.el&&m.el!==el)m.el.classList.remove('th');if(!el)return;const r=el.getBoundingClientRect();el.classList.toggle('th',e.clientY-r.top<34||!!e.target.closest('.mh'))});
+$('row').addEventListener('pointerleave',()=>{for(const m of LAY)if(m.el)m.el.classList.remove('th')});
+$('row').addEventListener('pointerdown',e=>{if(!e.target.closest('.mh'))selMod(null)});
+$('row').addEventListener('contextmenu',e=>{if(e.target.closest('.mod')&&!e.target.closest('.add'))return;e.preventDefault();presetMenu({getBoundingClientRect:()=>({left:e.clientX,right:e.clientX,top:e.clientY,bottom:e.clientY})})});
+function refreshKeys(){for(const m of LAY){if(!m.el)continue;for(const b of $$('[data-k]',m.el)){const x=MT[m.t].sch.find(x=>x.k===b.dataset.k);b.textContent=optLab(m,x)}
+ for(const b of $$('[data-f],[data-pp]',m.el)){b.classList.toggle('on',m.frz);if(b.dataset.pp)b.textContent=m.frz?'▶':'❚❚'}
+ const r=m.el.querySelector('[data-a=rec]');if(r){r.textContent=RC.on?'■ Stop':'● Opnemen';r.classList.toggle('red',RC.on)}const mo=m.el.querySelector('[data-a=mono]');if(mo)mo.classList.toggle('on',E.mono);
+ for(const k of ['lo','mid','hi','air']){const b=m.el.querySelector('[data-a=solo-'+k+']');if(b)b.classList.toggle('on',E.solo===k)}
+ const s=m.el.querySelector('[data-src]');if(s){const nm=E.kind==='tab'&&E.tabNode?'Intern':E.kind==='in'&&E.inNode?'Extern':E.kind==='track'&&E.playing?'Track':E.kind==='take'?'Take':'—';s.textContent='Bron: '+nm+' · '+(E.active?f1(LM.spk)+' dB':'stil')}}}
 function act(m,a){if(a==='wis'){resetMeters();for(const x of LAY)if(x.t==='hist'||x.t==='spec')x.T={};toast('Metingen gewist')}
  else if(a==='mono'){setMono(!E.mono);refreshKeys()}
+ else if(a.startsWith('solo-')){setSolo(E.solo===a.slice(5)?null:a.slice(5));refreshKeys()}
  else if(a==='rec'){recToggle().then(refreshKeys)}
  else if(a==='retro')recRetro();
  else if(a==='int'){(async()=>{selectTab('tab');await startTab();if(E.tabNode&&!RC.on){await recToggle();refreshKeys();toast('Neemt intern geluid op. Druk op Stop in de recorder om op te slaan.',6000)}})()}
  else if(a==='eq'){const eq=eqSug(m);if(!eq){toast('Laad eerst een referentietrack');return}const txt='EQ-voorstel (je track richting referentie, '+Math.round(+m.s.amt*100)+'%):\n'+eq.map(b=>`${b.f>=1000?b.f/1000+' kHz':b.f+' Hz'}  ${b.g>=0?'+':'−'}${Math.abs(b.g).toFixed(1)} dB  (Q 1,0)`).join('\n');
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('EQ-voorstel gekopieerd: '+eq.map(b=>(b.f>=1000?b.f/1000+'k':b.f)+' '+(b.g>=0?'+':'−')+Math.abs(b.g).toFixed(1)).join(' · '),8000),()=>toast(txt.replace(/\n/g,' · '),10000))}}
-function openMenu(anchor,html,bind){const mn=$('menu');mn.innerHTML=html;mn.hidden=false;const r=anchor.getBoundingClientRect();mn.style.left=Math.max(8,Math.min(innerWidth-mn.offsetWidth-8,r.left))+'px';const below=r.bottom+6;mn.style.top=(below+mn.offsetHeight>innerHeight-8?Math.max(8,r.top-mn.offsetHeight-6):below)+'px';bind(mn);setTimeout(()=>document.addEventListener('pointerdown',closeMenu),0)}
+function openMenu(anchor,html,bind){const mn=$('menu');mn.innerHTML=html;mn.hidden=false;const place=()=>{const r=anchor.getBoundingClientRect();mn.style.left=Math.max(8,Math.min(innerWidth-mn.offsetWidth-8,r.left))+'px';const below=r.bottom+6;mn.style.top=(below+mn.offsetHeight>innerHeight-8?Math.max(8,r.top-mn.offsetHeight-6):below)+'px'};place();mn._place=place;bind(mn);setTimeout(()=>document.addEventListener('pointerdown',closeMenu),0)}
 function closeMenu(e){const mn=$('menu');if(e&&mn.contains(e.target))return;mn.hidden=true;document.removeEventListener('pointerdown',closeMenu)}
-function addMenu(btn){openMenu(btn,Object.entries(MT).map(([k,d])=>`<button data-t="${k}">${d.n}<small>${d.help.replace(/<[^>]+>/g,'').split('. ')[0]}.</small></button>`).join(''),mn=>$$('button',mn).forEach(b=>b.onclick=()=>{LAY.push(newMod(b.dataset.t));closeMenu();renderRow();LAY[LAY.length-1].el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'})}))}
-function gearMenu(m,btn){const d=MT[m.t];openMenu(btn,`<div style="padding:.3rem .5rem;font-weight:600">${d.n}</div>`+d.sch.map(x=>`<label>${x.l}<select data-k="${x.k}">${x.o.map(o=>`<option value="${o[0]}"${o[0]==getV(m,x)?' selected':''}>${o[1]}</option>`).join('')}</select></label>`).join('')+`<hr><button data-dup>Dupliceren</button><button data-wide>Breedte terugzetten</button><button data-del style="color:#ff6b6b">Verwijderen</button>`,
- mn=>{$$('select',mn).forEach(s=>s.onchange=()=>{const x=d.sch.find(x=>x.k===s.dataset.k),o=x.o.find(o=>String(o[0])===s.value);setV(m,x,o[0]);refreshKeys();save()});
-  mn.querySelector('[data-dup]').onclick=()=>{const i=LAY.indexOf(m);LAY.splice(i+1,0,newMod(m.t,JSON.parse(JSON.stringify(m.s)),m.w));closeMenu();renderRow()};
-  mn.querySelector('[data-wide]').onclick=()=>{m.w=d.w;m.el.style.setProperty('--w',m.w+'px');closeMenu();save()};
-  mn.querySelector('[data-del]').onclick=()=>{LAY=LAY.filter(x=>x!==m);closeMenu();renderRow()}})}
-function presetSel(){const s=$('preset');s.innerHTML='<option value="" disabled selected>Layout…</option>'+Object.keys(PRE).map(k=>`<option value="b:${k}">${k}</option>`).join('')+(Object.keys(UP).length?'<option disabled>──────</option>'+Object.keys(UP).map(k=>`<option value="u:${k.replace(/"/g,'')}">${k.replace(/</g,'')}</option>`).join(''):'')+'<option disabled>──────</option><option value="save">Huidige layout opslaan…</option>'+(Object.keys(UP).length?'<option value="clear">Eigen layouts wissen</option>':'')}
-$('preset').onchange=e=>{const v=e.target.value;e.target.value='';if(v.startsWith('b:')){LAY=PRE[v.slice(2)].map(t=>newMod(t));renderRow()}
- else if(v.startsWith('u:')){const p=UP[v.slice(2)];if(p){LAY=p.map(x=>newMod(x.t,x.s,x.w));renderRow()}}
- else if(v==='save'){const n=(prompt('Naam voor deze layout:','Mijn layout')||'').trim();if(n){UP[n]=LAY.map(m=>({t:m.t,w:m.w,s:m.s}));save();presetSel();toast('Layout "'+n+'" opgeslagen')}}
- else if(v==='clear'){UP={};save();presetSel()}presetSel()};
-
+const escH=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function addMenu(btn){openMenu(btn,'<div class="sec">Module toevoegen</div>'+Object.entries(MT).map(([k,d])=>`<button data-t="${k}">${d.n}<small>${d.help.replace(/<[^>]+>/g,'').split('. ')[0]}.</small></button>`).join('')+'<div class="sec">Presets</div><button data-pre>Presets…</button>',
+ mn=>{$$('[data-t]',mn).forEach(b=>b.onclick=()=>{const m=newMod(b.dataset.t);LAY.push(m);SELM=m;closeMenu();renderRow();m.el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'})});mn.querySelector('[data-pre]').onclick=()=>{closeMenu();presetMenu(btn)}})}
+/* modulemenu: Preset, Weergave, Schaal, Overlays, Bewerken; uitleg onderaan */
+function gearMenu(m,btn){const d=MT[m.t],mp=(S.mp=S.mp||{})[m.t]=(S.mp[m.t]||{}),groups={};for(const x of d.sch)(groups[secOf(m.t,x.k)]=groups[secOf(m.t,x.k)]||[]).push(x);
+ const mk=()=>`<div style="padding:.35rem .6rem;font-weight:600">${escH(mName(m))}</div>
+ <div class="sec">Preset</div>${Object.keys(mp).map(n=>`<div class="pr"><button data-ap="${escH(n)}">${escH(n)}</button><button class="ib" data-rn="${escH(n)}" title="Hernoemen">✎</button><button class="ib" data-rm="${escH(n)}" title="Verwijderen">✕</button></div>`).join('')}<button data-sp>Huidige instellingen bewaren…</button>
+ ${['Weergave','Schaal','Overlays'].map(s=>groups[s]?`<div class="sec">${s}</div>`+groups[s].map(x=>`<button class="it" data-k="${x.k}" data-d="${escH(descOf(m.t,x.k))}"><b style="font-weight:400">${x.l}</b><span>${escH(optLab(m,x))} ›</span></button><div class="opts" data-o="${x.k}" hidden>${x.o.map(o=>`<button data-v="${escH(o[0])}" class="${o[0]==getV(m,x)?'cur':''}">${escH(o[1])}</button>`).join('')}</div>`).join(''):`<div class="sec">${s}</div><button disabled>Geen instellingen</button>`).join('')}
+ <div class="sec">Bewerken</div><button class="it" data-e="rn" data-d="Geef deze module een eigen naam, bijvoorbeeld als je er twee van hebt."><b style="font-weight:400">Hernoemen</b><kbd>Ctrl+R</kbd></button><button class="it" data-e="dup" data-d="Voeg een kopie toe met dezelfde instellingen."><b style="font-weight:400">Dupliceren</b><kbd>Ctrl+D</kbd></button><button class="it" data-e="w" data-d="Zet de breedte terug naar de standaard."><b style="font-weight:400">Breedte terugzetten</b><kbd>dubbelklik rand</kbd></button><button class="it" data-e="del" data-d="Haal de module uit de balk." style="color:var(--warn)"><b style="font-weight:400">Verwijderen</b><kbd>Delete</kbd></button>
+ <div class="foot" data-foot>${escH(d.help.replace(/<[^>]+>/g,'').split('. ')[0])}.</div>`;
+ const bind=mn=>{const foot=mn.querySelector('[data-foot]'),def=foot.textContent;$$('[data-d]',mn).forEach(b=>{b.onmouseenter=()=>foot.textContent=b.dataset.d||def;b.onfocus=b.onmouseenter});
+  $$('[data-k]',mn).forEach(b=>b.onclick=()=>{const o=mn.querySelector(`[data-o="${b.dataset.k}"]`);const open=o.hidden;$$('.opts',mn).forEach(x=>x.hidden=true);o.hidden=!open;mn._place()});
+  $$('.opts [data-v]',mn).forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.o,x=d.sch.find(x=>x.k===k),o=x.o.find(o=>String(o[0])===b.dataset.v);setV(m,x,o[0]);refreshKeys();save();mn.innerHTML=mk();bind(mn)});
+  $$('[data-ap]',mn).forEach(b=>b.onclick=()=>{Object.assign(m.s,JSON.parse(JSON.stringify(mp[b.dataset.ap])));m.T={};refreshKeys();save();closeMenu();toast('Preset "'+b.dataset.ap+'" toegepast')});
+  $$('[data-rm]',mn).forEach(b=>b.onclick=()=>{delete mp[b.dataset.rm];save();mn.innerHTML=mk();bind(mn)});
+  const ask=(label,val,cb)=>{const box=document.createElement('div');box.innerHTML=`<input type="text" aria-label="${label}" placeholder="${label}" value="${escH(val)}">`;const i=box.firstChild;i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&i.value.trim())cb(i.value.trim());if(e.key==='Escape'){mn.innerHTML=mk();bind(mn)}};return box};
+  $$('[data-rn]',mn).forEach(b=>b.onclick=()=>{const old=b.dataset.rn;b.parentElement.replaceWith(ask('Nieuwe naam',old,n=>{mp[n]=mp[old];if(n!==old)delete mp[old];save();mn.innerHTML=mk();bind(mn)}));mn.querySelector('input').focus()});
+  mn.querySelector('[data-sp]').onclick=e=>{e.currentTarget.replaceWith(ask('Naam van de preset','',n=>{mp[n]=JSON.parse(JSON.stringify(m.s));save();mn.innerHTML=mk();bind(mn);toast('Preset "'+n+'" bewaard')}));mn.querySelector('input').focus()};
+  mn.querySelector('[data-e=rn]').onclick=()=>{closeMenu();renameMod(m)};mn.querySelector('[data-e=dup]').onclick=()=>{closeMenu();dupMod(m)};
+  mn.querySelector('[data-e=w]').onclick=()=>{m.w=d.w;m.el.style.setProperty('--w',m.w+'px');closeMenu();save()};mn.querySelector('[data-e=del]').onclick=()=>{closeMenu();delMod(m)}};
+ openMenu(btn,mk(),bind)}
+/* balk-presets: ingebouwd, eigen, huidige bewaren */
+function presetMenu(anchor){const mk=()=>'<div class="sec">Ingebouwde presets</div>'+Object.keys(PRE).map(k=>`<button data-b="${escH(k)}">${escH(k)}</button>`).join('')+(Object.keys(UP).length?'<div class="sec">Eigen presets</div>'+Object.keys(UP).map(k=>`<div class="pr"><button data-u="${escH(k)}">${escH(k)}</button><button class="ib" data-rm="${escH(k)}" title="Verwijderen">✕</button></div>`).join(''):'')+'<div class="sec">Bewaren</div><button data-sv>Huidige balk bewaren als preset…</button>';
+ const bind=mn=>{$$('[data-b]',mn).forEach(b=>b.onclick=()=>{LAY=PRE[b.dataset.b].map(t=>newMod(t));SELM=null;closeMenu();renderRow()});
+  $$('[data-u]',mn).forEach(b=>b.onclick=()=>{const p=UP[b.dataset.u];if(p){LAY=p.map(x=>newMod(x.t,x.s,x.w,x.n));SELM=null;closeMenu();renderRow()}});
+  $$('[data-rm]',mn).forEach(b=>b.onclick=()=>{delete UP[b.dataset.rm];save();mn.innerHTML=mk();bind(mn)});
+  mn.querySelector('[data-sv]').onclick=e=>{const box=document.createElement('div');box.innerHTML='<input type="text" aria-label="Naam" placeholder="Naam van de preset">';e.currentTarget.replaceWith(box);const i=box.firstChild;i.focus();i.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'&&i.value.trim()){UP[i.value.trim()]=LAY.map(m=>({t:m.t,w:m.w,s:m.s,n:m.name}));save();mn.innerHTML=mk();bind(mn);toast('Preset bewaard')}}}};
+ openMenu(anchor,mk(),bind)}
+$('presetBtn').onclick=e=>presetMenu(e.currentTarget);
+/* inklappen en hoogte slepen */
+function setFold(f){S.fold=!!f;$('barwrap').classList.toggle('folded',S.fold);$('foldBtn').textContent=S.fold?'▾':'▴';$('foldBtn').setAttribute('aria-label',S.fold?'Balk uitklappen':'Balk inklappen');save()}
+$('foldBtn').onclick=()=>setFold(!S.fold);$('edge').ondblclick=()=>setFold(!S.fold);
+$('edge').onpointerdown=e=>{e.preventDefault();const ed=$('edge');ed.setPointerCapture(e.pointerId);const y0=e.clientY,h0=S.fold?0:S.barH,dir=S.pos==='onder'?-1:1;ed.onpointermove=ev=>{const h=h0+(ev.clientY-y0)*dir/S.z;if(h<70){if(!S.fold)setFold(true)}else{if(S.fold)setFold(false);S.barH=Math.round(clamp(h,120,900));document.documentElement.style.setProperty('--barH',S.barH+'px')}};ed.onpointerup=()=>{ed.onpointermove=null;save()}};
 /* ===== bovenbalk ===== */
 const CAN_INT=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
 function setSide(side){S.side=side;const sw=$('srcSw');sw.dataset.side=side;$$('button',sw).forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===side));save();uiLive()}
@@ -3213,16 +3363,36 @@ let ovCache=null;function drawOv(){const c=$('ovw');const rs=fit(c);const g=c.ge
 addEventListener('dragover',e=>{if(!dragM)e.preventDefault()});
 addEventListener('drop',e=>{if(dragM)return;e.preventDefault();const f=e.dataTransfer.files[0];if(f)loadFile(f,!!e.target.closest('#fRef,label[title^=Laad]'))});
 $('row').addEventListener('dragover',e=>{if(!dragM)return;e.preventDefault();const t=e.target.closest('.mod');if(!t||t===dragM.el)return;const r=t.getBoundingClientRect(),after=e.clientX>r.left+r.width/2;$('row').insertBefore(dragM.el,after?t.nextSibling:t)});
-document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||e.metaKey||e.ctrlKey)return;
- if(e.code==='Space'){e.preventDefault();togglePlay()}else if(e.key==='ArrowRight')seek(tpos()+5);else if(e.key==='ArrowLeft')seek(tpos()-5);else if(e.key==='b'||e.key==='B')toggleAB();else if(e.key==='m'||e.key==='M'){setMono(!E.mono);refreshKeys()}});
+document.addEventListener('keydown',e=>{const mod=e.metaKey||e.ctrlKey;if(e.target.matches('input,select,textarea')||e.target.isContentEditable)return;
+ if(mod&&e.key===','){e.preventDefault();openSettings();return}
+ if(mod&&e.shiftKey&&(e.key==='F'||e.key==='f')||e.ctrlKey&&e.metaKey&&(e.key==='f'||e.key==='F')){e.preventDefault();$('fsBtn').click();return}
+ if(SELM&&mod&&(e.key==='d'||e.key==='D')){e.preventDefault();dupMod(SELM);return}
+ if(SELM&&mod&&(e.key==='r'||e.key==='R')){e.preventDefault();renameMod(SELM);return}
+ if(SELM&&!mod&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delMod(SELM);return}
+ if(mod)return;
+ if(e.code==='Space'){e.preventDefault();togglePlay()}else if(e.key==='ArrowRight')seek(tpos()+5);else if(e.key==='ArrowLeft')seek(tpos()-5);else if(e.key==='b'||e.key==='B')toggleAB();else if(e.key==='m'||e.key==='M'){setMono(!E.mono);refreshKeys()}else if(e.key==='Escape')selMod(null)});
 
 /* ===== instellingen ===== */
-function applyS(){const r=document.documentElement;r.dataset.th=S.th;if(S.acc)r.style.setProperty('--acc',S.acc);else r.style.removeProperty('--acc');r.style.setProperty('--z',S.z);r.style.setProperty('--barH',S.barH+'px');readTheme();applySm();
- $('zV').textContent=Math.round(S.z*100)+'%';$('hV').textContent=S.barH+' px';$('mV').textContent=S.sm.toFixed(2);$('row').classList.toggle('bar',S.view==='bar');ovCache=null}
-$('setBtn').onclick=()=>{$('sTh').value=S.th;$('sAcc').value=S.acc||C.acc;$('sZ').value=S.z;$('sH').value=S.barH;$('sSm').value=S.sm;$('sView').value=S.view;$('sFps').value=S.fps;$('sTp').value=S.tp;$('sAbm').value=S.abm;$('dSet').showModal()};
+const THEMES=['nacht','grafiet','oceaan','bos','aubergine','studio','zand'];
+const CT_DEF={acc:'#ff5a1f',acc2:'#4cc3ff',warn:'#ff3b3b',b1:'#ff5a5a',b2:'#5ae07a',b3:'#5aa8ff',b4:'#d08cff',ink:'#e9eaec',tgt:'#c79bff',src:'#e8ecf4'};
+const CT_LAB={acc:'Hoofdkleur',acc2:'Tweede kleur',warn:'Waarschuwing',b1:'Band laag',b2:'Band midden',b3:'Band hoog',b4:'Band lucht',ink:'Inkt (tekst)',tgt:'Doel (referentie)',src:'Bron (je track)'};
+const darkMQ=matchMedia('(prefers-color-scheme: dark)');darkMQ.addEventListener&&darkMQ.addEventListener('change',()=>{if(S.th==='systeem')applyS()});
+function applyS(){const r=document.documentElement,th=S.th==='systeem'?(darkMQ.matches?'nacht':'studio'):S.th==='eigen'?'nacht':S.th;r.dataset.th=THEMES.includes(th)?th:'nacht';
+ for(const k of Object.keys(CT_DEF)){const v=S.th==='eigen'&&S.ct&&S.ct[k];if(v)r.style.setProperty('--'+k,v);else r.style.removeProperty('--'+k)}
+ r.style.setProperty('--z',S.z);r.style.setProperty('--barH',S.barH+'px');readTheme();applySm();$('app').classList.toggle('onder',S.pos==='onder');
+ $('zV').textContent=Math.round(S.z*100)+'%';$('hV').textContent=S.barH+' px';$('mV').textContent=S.sm.toFixed(2);$('ctBox').hidden=S.th!=='eigen';ovCache=null;for(const m of LAY)m.T={}}
+function ctUI(){const g=$('ctg');S.ct=Object.assign({},CT_DEF,S.ct||{});g.innerHTML=Object.keys(CT_DEF).map(k=>`<label><input type="color" data-c="${k}" value="${S.ct[k]}"> ${CT_LAB[k]}</label>`).join('')+'<button class="b" id="ctRst" type="button">Terug naar standaard</button>';
+ $$('[data-c]',g).forEach(i=>i.oninput=()=>{S.ct[i.dataset.c]=i.value;applyS();save()});$('ctRst').onclick=()=>{S.ct=Object.assign({},CT_DEF);ctUI();applyS();save()}}
+function openSettings(){$('sTh').value=S.th;$('sZ').value=S.z;$('sH').value=S.barH;$('sSm').value=S.sm;$('sFps').value=S.fps;$('sTp').value=S.tp;$('sAbm').value=S.abm;$('sPos').value=S.pos||'boven';$('sHints').value=S.hints?'1':'0';ctUI();applyS();if(!$('dSet').open)$('dSet').showModal()}
+$('setBtn').onclick=openSettings;
+$$('#dSet [data-tab]').forEach(b=>b.onclick=()=>{$$('#dSet [data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('#dSet [data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
 const bindS=(id,k,num,ev='change')=>$(id).addEventListener(ev,e=>{S[k]=num?+e.target.value:e.target.value;applyS();save()});
-bindS('sTh','th');bindS('sAcc','acc',0,'input');bindS('sZ','z',1,'input');bindS('sH','barH',1,'input');bindS('sSm','sm',1,'input');bindS('sView','view');bindS('sFps','fps',1);bindS('sTp','tp',1);bindS('sAbm','abm',1);
-$('sAccR').onclick=()=>{S.acc='';applyS();$('sAcc').value=C.acc;save()};
+bindS('sTh','th');bindS('sZ','z',1,'input');bindS('sH','barH',1,'input');bindS('sSm','sm',1,'input');bindS('sFps','fps',1);bindS('sTp','tp',1);bindS('sAbm','abm',1);bindS('sPos','pos');
+$('sHints').onchange=e=>{S.hints=e.target.value==='1';save();renderRow()};
+$('mRst').onclick=()=>{LAY=PRE.Masteren.map(t=>newMod(t));SELM=null;renderRow();toast('Standaardlayout hersteld')};
+$('mPre').onclick=()=>{UP={};S.mp={};save();toast('Eigen presets gewist')};
+$('mAll').onclick=()=>{try{localStorage.removeItem('pb.s');localStorage.removeItem('pb.p')}catch(e){}location.reload()};
+$('fsBtn').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>toast('Volledig scherm is hier niet beschikbaar'))};
 $$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
 /* ===== video ===== */
@@ -3324,7 +3494,7 @@ function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1,w=Math.m
 let last=0;
 function frame(ts){requestAnimationFrame(frame);const raw=last?(ts-last)/1000:0;if(!V.on&&last&&raw<1/S.fps-.003)return;last=ts;const dt=Math.min(.1,raw);
  if(!E.off)grab(dt);const u=(devicePixelRatio||1)*S.z;
- for(const m of LAY){if(!m.cv||m.frz)continue;fit(m.cv);const g=m.cv.getContext('2d');MT[m.t].p(g,m.cv.width,m.cv.height,m,dt,m.T,u)}
+ for(const m of LAY){if(!m.cv||m.frz||m.cv.clientHeight<24||m.cv.clientWidth<24)continue;fit(m.cv);const g=m.cv.getContext('2d');MT[m.t].p(g,m.cv.width,m.cv.height,m,dt,m.T,u)}
  takeTick();if(E.track){$('tTime').textContent=fmtT(tpos())+' / '+fmtT(tdur())}drawOv();
  if($('dVid').open){if(!E.off&&!(V.on&&V.kind==='fast'))vDraw(dt);if(V.on){$('vStat').textContent='● '+(V.kind==='fast'?'Video maken '+Math.round(V.prog*100)+'%'+(V.workers>1?' · '+V.workers+' kernen tegelijk':''):V.kind==='track'?'Video maken '+fmtT(tpos())+' / '+fmtT(tdur()):'Opnemen '+fmtT((performance.now()-V.t0)/1000))}else $('vStat').textContent=''}
  if(frame.n=(frame.n||0)+1,frame.n%15===0)refreshKeys()}
@@ -3332,8 +3502,8 @@ document.addEventListener('visibilitychange',()=>{document.title=document.hidden
 
 /* ===== start ===== */
 applyS();
-if(Array.isArray(S.lay)&&S.lay.length)LAY=S.lay.filter(x=>MT[x.t]).map(x=>newMod(x.t,x.s,x.w));else LAY=PRE.Masteren.map(t=>newMod(t));
-resetMeters();presetSel();renderRow();uiTrack();setMono(false);if(!CAN_INT&&S.side==='int')S.side='ext';setSide(S.side);
+if(Array.isArray(S.lay)&&S.lay.length)LAY=S.lay.filter(x=>MT[x.t]).map(x=>newMod(x.t,x.s,x.w,x.n));else LAY=PRE.Masteren.map(t=>newMod(t));
+resetMeters();renderRow();setFold(!!S.fold);uiTrack();setMono(false);if(!CAN_INT&&S.side==='int')S.side='ext';setSide(S.side);
 (async()=>{try{if(S.side==='ext'&&navigator.permissions){const p=await navigator.permissions.query({name:'microphone'});if(p.state==='granted'){selectTab('in');await startIn();uiLive();if(E.ctx&&E.ctx.state!=='running')toast('Peilbalk luistert naar extern geluid. Klik ergens op de pagina als de meters nog stilstaan.',6000)}}}catch(e){}})();
 document.fonts&&document.fonts.ready.then(()=>{ovCache=null});
 requestAnimationFrame(frame);
