@@ -1,6 +1,7 @@
 /* ===== Android-app (Capacitor): intern geluid, opslaan, gedeelde bestanden, updates ===== */
 const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
-const NP=NATIVE?{sa:Capacitor.registerPlugin('SystemAudio'),fs:Capacitor.registerPlugin('Filesystem'),sh:Capacitor.registerPlugin('Share')}:null;
+const capPlug=n=>{try{return(Capacitor.Plugins&&Capacitor.Plugins[n])||(typeof Capacitor.registerPlugin==='function'?Capacitor.registerPlugin(n):null)}catch(e){return null}};
+const NP=NATIVE?{get sa(){return capPlug('SystemAudio')},get fs(){return capPlug('Filesystem')},get sh(){return capPlug('Share')}}:null;
 const FEED_SRC=`class PBFeed extends AudioWorkletProcessor{constructor(o){super();this.N=1<<17;this.L=new Float32Array(this.N);this.R=new Float32Array(this.N);this.w=0;this.rd=0;this.r=o.processorOptions.ratio;this.prime=true;
  this.port.onmessage=e=>{const d=e.data,N=this.N;for(let i=0;i+1<d.length;i+=2){const k=this.w%N;this.L[k]=d[i];this.R[k]=d[i+1];this.w++}}}
  process(_,outs){const o=outs[0],L=o[0],R=o[1]||o[0],n=L.length,r=this.r,N=this.N;let av=this.w-this.rd;
