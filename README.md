@@ -1,6 +1,6 @@
 # Peilbalk
 
-Meters en analyzers voor muziek, in de browser. Een rij modules die je kunt slepen, vergroten en toevoegen, met een track, je microfoon/audio-interface of intern geluid (tab, venster of hele systeem) als bron.
+Meters en analyzers voor muziek, in de browser. Een rij modules die je kunt slepen, vergroten en toevoegen, met een track of live geluid als bron. Met de schuif **Intern ↔ Extern** kies je tussen het geluid van je computer (tab, venster of hele systeem) en een microfoon of gekoppeld apparaat (audio-interface, USB, Bluetooth).
 
 ## Modules
 - **Luidheid**: LUFS geïntegreerd, kort en moment (ITU-R BS.1770 / EBU R128), true peak (4× oversampling), LRA, PSR

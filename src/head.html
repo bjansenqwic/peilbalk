@@ -136,38 +136,47 @@ html[data-th=studio] .mod.hw{background:linear-gradient(180deg,#d3d6da,#b9bcc1)}
 .add{border-color:rgba(255,255,255,.08);background:rgba(0,0,0,.12)}
 .ovw{box-shadow:inset 0 2px 5px rgba(0,0,0,.8);border:1px solid rgba(0,0,0,.6)}
 dialog{background:linear-gradient(180deg,var(--face1),var(--face2))}
+
+.live{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.srcsw{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;background:var(--well);border:1px solid rgba(0,0,0,.6);border-radius:99px;padding:3px;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+.srcsw button{position:relative;z-index:1;border:0;background:transparent;color:var(--mut);min-height:2.2rem;padding:0 1rem;border-radius:99px;cursor:pointer;font-weight:500}
+.srcsw button[aria-pressed=true]{color:#fff}
+.srcsw .knob{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,0)),var(--acc);box-shadow:0 0 12px color-mix(in srgb,var(--acc) 50%,transparent),inset 0 1px 0 rgba(255,255,255,.3);transition:left .22s cubic-bezier(.3,.7,.3,1)}
+.srcsw[data-side=ext] .knob{left:50%}
+#liveInfo{max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu .dev{display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-radius:.45rem;cursor:pointer;color:var(--ink);font-size:.95rem}
+.menu .dev:hover{background:var(--line)}
+.menu .dev input{accent-color:var(--acc);width:1rem;height:1rem}
+#vOut{background:var(--well);border-radius:.6rem;padding:.6rem;display:grid;gap:.5rem;border:1px solid rgba(0,0,0,.6)}
+#vOut video{width:100%;border-radius:.4rem;background:#000;max-height:220px}
+#vOut .t{font-size:.85rem;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand"><i></i>Peilbalk</div>
-  <div class="seg" role="tablist" id="srcTabs">
-    <button role="tab" data-src="track" aria-selected="true">Track</button>
-    <button role="tab" data-src="in" aria-selected="false">Ingang</button>
-    <button role="tab" data-src="tab" aria-selected="false">Intern geluid</button>
+  <div class="live" role="group" aria-label="Live geluid">
+    <div class="srcsw" id="srcSw" data-side="int">
+      <button type="button" data-side="int" aria-pressed="true" title="Geluid dat op deze computer speelt (muziek, video, apps)">Intern</button>
+      <button type="button" data-side="ext" aria-pressed="false" title="Microfoon of gekoppeld apparaat (audio-interface, USB, Bluetooth)">Extern</button>
+      <i class="knob" aria-hidden="true"></i>
+    </div>
+    <button class="b" id="liveGo">▶ Luisteren</button>
+    <span class="small" id="liveInfo">Geluid van deze computer</span>
   </div>
   <div class="sp" id="pTrack">
-    <label class="b" title="Of sleep een bestand op de pagina">Track openen<input type="file" id="fTrack" accept="audio/*,video/*"></label>
+    <label class="b" title="Open een audiobestand, of sleep het op de pagina">Track openen<input type="file" id="fTrack" accept="audio/*,video/*"></label>
     <button class="b" id="play" disabled aria-label="Afspelen" title="Afspelen / pauze (spatie)">▶</button>
     <canvas class="ovw" id="ovw" title="Klik om te spoelen"></canvas>
     <span class="num small" id="tTime">0:00 / 0:00</span>
     <button class="b" id="loop" aria-pressed="false">Herhalen</button>
+    <label class="b" title="Laad een professionele track om je eigen track mee te vergelijken: klankbeeld, luidheid, stereobreedte en A/B-luisteren">+ Referentie<input type="file" id="fRef" accept="audio/*,video/*"></label>
     <button class="b" id="ab" disabled title="Wissel tussen je track (A) en de referentie (B) — toets B">A/B</button>
-  </div>
-  <div class="sp" id="pIn" hidden>
-    <select class="b" id="dev" aria-label="Ingang"><option value="">Standaard ingang</option></select>
-    <button class="b" id="inGo">Luisteren starten</button>
-    <label class="small" style="display:flex;gap:.35rem;align-items:center"><input type="checkbox" id="monIn"> Meeluisteren</label>
-  </div>
-  <div class="sp" id="pTab" hidden>
-    <button class="b" id="tabGo">Kies tabblad, venster of scherm</button>
-    <span class="small" id="tabInfo">Zet "audio delen" aan in het venster dat verschijnt</span>
+    <span class="small num" id="refInfo"></span>
   </div>
   <div class="grow"></div>
   <div class="sp">
-    <label class="b" title="Laad een referentietrack om mee te vergelijken">Referentie<input type="file" id="fRef" accept="audio/*,video/*"></label>
-    <span class="small num" id="refInfo"></span>
     <button class="b" id="mono" aria-pressed="false" title="Mono-check (toets M)">Mono</button>
     <button class="b" id="vidBtn">Video maken</button>
     <select class="b" id="preset" aria-label="Layout"></select>
@@ -213,6 +222,7 @@ dialog{background:linear-gradient(180deg,var(--face1),var(--face2))}
       <button class="b on" id="vTrack">▶ Hele track opnemen</button>
       <button class="b rec" id="vLive">● Live opnemen</button>
       <div class="num small" id="vStat" aria-live="polite"></div>
+      <div id="vOut" hidden></div>
       <p class="small" id="vNote" style="margin:0"></p>
     </div>
   </div>

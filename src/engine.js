@@ -32,7 +32,7 @@ async function initCtx(){const ctx=E.ctx=new (window.AudioContext||window.webkit
  setMono(E.mono);applySm();setStream();resetMeters()}
 function applySm(){if(!E.ctx)return;for(const a of [E.aL,E.aR,E.aM,E.aS])a.smoothingTimeConstant=S.sm}
 function setMono(on){E.mono=on;if(E.mx){const v=on?[.5,.5,.5,.5]:[1,0,0,1];E.mx.forEach((x,i)=>x.gain.value=v[i])}const b=$('mono');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
-function setMon(){if(!E.mon)return;let v=E.kind==='track'||E.kind==='take'?1:E.kind==='in'?($('monIn').checked?1:0):0;if(V.on&&V.kind==='track'&&!$('vMon').checked)v=0;E.mon.gain.value=v}
+function setMon(){if(!E.mon)return;let v=E.kind==='track'||E.kind==='take'?1:E.kind==='in'?(S.monIn?1:0):0;if(V.on&&V.kind==='track'&&!$('vMon').checked)v=0;E.mon.gain.value=v}
 function setStream(){if(E.wk)E.wk.port.postMessage({stream:LAY.some(m=>m.t==='rec')||RC.on})}
 
 
@@ -62,11 +62,11 @@ function seek(t){if(!E.track)return;E.offset=clamp(t,0,tdur());if(E.playing)play
 function toggleAB(){if(!E.ref||!E.track)return;const p=E.playing?tpos():E.offset;E.ab=E.ab==='A'?'B':'A';E.offset=Math.min(p,tdur()-.05);if(E.playing)playTrack(E.offset);uiTrack()}
 
 /* --- ingang / tab --- */
-async function listDevs(){try{const d=await navigator.mediaDevices.enumerateDevices(),sel=$('dev'),cur=sel.value;sel.innerHTML='<option value="">Standaard ingang</option>';for(const x of d.filter(x=>x.kind==='audioinput'&&x.deviceId&&x.deviceId!=='default')){const o=document.createElement('option');o.value=x.deviceId;o.textContent=x.label||'Ingang';sel.append(o)}sel.value=cur}catch(e){}}
-async function startIn(){await ensureCtx();takeStop();stopTrack(true);stopTab();stopIn();const id=$('dev').value;
+async function listDevs(){try{return(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='audioinput'&&x.deviceId!=='default'&&x.deviceId!=='communications')}catch(x){return[]}}
+async function startIn(){await ensureCtx();takeStop();stopTrack(true);stopTab();stopIn();const id=S.dev;
  try{E.inStream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:2}}})}
- catch(e){toast(window.claude?'In de online versie op claude.ai is de microfoon geblokkeerd. Open Peilbalk.html op je computer of zet hem op een eigen https-site.':'Geen toegang tot de ingang. Sta microfoontoegang toe (slotje in de adresbalk).',8000);uiIn();return}
- E.inNode=E.ctx.createMediaStreamSource(E.inStream);E.inNode.connect(E.inp);E.kind='in';setMon();resetMeters();uiIn();listDevs()}
+ catch(e){if(id){S.dev='';save();return startIn()}toast(window.claude?'In de online versie op claude.ai is de microfoon geblokkeerd. Open Peilbalk.html op je computer of zet hem op een eigen https-site.':'Geen toegang tot de microfoon of het apparaat. Sta microfoontoegang toe (slotje in de adresbalk).',8000);uiIn();return}
+ E.inNode=E.ctx.createMediaStreamSource(E.inStream);E.inNode.connect(E.inp);E.kind='in';setMon();resetMeters();uiIn();E.inStream.getAudioTracks()[0].onended=()=>stopIn()}
 function stopIn(){if(E.inNode){E.inNode.disconnect();E.inNode=null}if(E.inStream){E.inStream.getTracks().forEach(t=>t.stop());E.inStream=null}uiIn()}
 async function startTab(){await ensureCtx();
  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('Intern geluid opnemen kan alleen in Chrome of Edge op een computer. Op telefoons staat de browser dit niet toe.',7000);return}

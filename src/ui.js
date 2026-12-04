@@ -9,7 +9,7 @@ function recChunk(l,r){const n=E.sr*RC.sec;if(!RC.ring||RC.ring[0].length!==n){R
  if(RC.on){RC.L.push(l);RC.R.push(r);RC.len+=l.length}}
 const recBits=()=>{const m=LAY.find(x=>x.t==='rec');return m?+m.s.bits:24};
 async function recToggle(){if(RC.on){RC.on=false;setStream();if(RC.len<E.sr*.2){toast('Opname te kort');return}const cat=a=>{const o=new Float32Array(RC.len);let p=0;for(const c of a){o.set(c,p);p+=c.length}return o};addTake(cat(RC.L),cat(RC.R),E.sr,'Opname '+stamp());RC.L=[];RC.R=[];return}
- await ensureCtx();if(!actv())toast('Opname loopt. Start een bron (track, ingang of tab) om geluid op te nemen.');RC.L=[];RC.R=[];RC.len=0;RC.on=true;setStream()}
+ await ensureCtx();if(!actv())toast('Opname loopt. Start een bron (track, Intern of Extern) om geluid op te nemen.');RC.L=[];RC.R=[];RC.len=0;RC.on=true;setStream()}
 function recRetro(){if(!RC.rf){toast('De buffer is nog leeg: er is nog geen geluid binnengekomen');return}const n=RC.rf,N=RC.ring[0].length,L=new Float32Array(n),R=new Float32Array(n);let p=(RC.rp-n+N)%N;for(let i=0;i<n;i++){L[i]=RC.ring[0][p];R[i]=RC.ring[1][p];p=p+1===N?0:p+1}addTake(L,R,E.sr,'Laatste minuut '+stamp())}
 function wav(L,R,sr,bits){const n=L.length,bps=bits/8,ab=new ArrayBuffer(44+n*2*bps),v=new DataView(ab),ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
  ws(0,'RIFF');v.setUint32(4,36+n*2*bps,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2*bps,true);v.setUint16(32,2*bps,true);v.setUint16(34,bits,true);ws(36,'data');v.setUint32(40,n*2*bps,true);
@@ -17,7 +17,7 @@ function wav(L,R,sr,bits){const n=L.length,bps=bits/8,ab=new ArrayBuffer(44+n*2*
  return new Blob([ab],{type:'audio/wav'})}
 function addOut(blob,name,kind){$('outsS').hidden=false;const url=URL.createObjectURL(blob),d=document.createElement('div');d.className='oc';const el=document.createElement(kind==='video'?'video':'audio');el.src=url;el.controls=true;if(kind==='video')el.playsInline=true;
  const t=document.createElement('div');t.className='t';t.textContent=name+' · '+(blob.size/1048576).toFixed(1)+' MB';const a=document.createElement('button');a.className='b on';a.textContent='Download';a.onclick=()=>dl(blob,name);
- d.append(el,t,a);$('outs').prepend(d);toast((kind==='video'?'Video':'Opname')+' klaar: '+name+' (onderaan de pagina)')}
+ d.append(el,t,a);$('outs').prepend(d);if(kind==='video'){const o=$('vOut');o.hidden=false;o.innerHTML='';const v=document.createElement('video');v.src=url;v.controls=true;v.playsInline=true;const tt=document.createElement('div');tt.className='t';tt.textContent=name+' · '+(blob.size/1048576).toFixed(1)+' MB';const dlb=document.createElement('button');dlb.className='b on';dlb.textContent='⬇ Download video';dlb.onclick=()=>dl(blob,name);const nt=document.createElement('div');nt.className='t';nt.textContent='Ook bewaard onderaan de pagina.';o.append(v,tt,dlb,nt);if(!$('dVid').open){$('dVid').show();vMods();vUi()}}toast((kind==='video'?'Video klaar: '+name+($('dVid').open?'':' (onderaan de pagina)'):'Opname klaar: '+name+' (onderaan de pagina)'))}
 
 /* ===== takes met tape-speler ===== */
 const TPRE={uit:{wow:0,flutter:0,sat:0,hiss:0,age:0},licht:{wow:.2,flutter:.25,sat:.3,hiss:.15,age:.2},cassette:{wow:.45,flutter:.55,sat:.55,hiss:.45,age:.55},oud:{wow:.85,flutter:.8,sat:.75,hiss:.7,age:.85}};
@@ -108,17 +108,27 @@ $('preset').onchange=e=>{const v=e.target.value;e.target.value='';if(v.startsWit
  else if(v==='clear'){UP={};save();presetSel()}presetSel()};
 
 /* ===== bovenbalk ===== */
-function selectTab(k){takeStop();$$('#srcTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.src===k));$('pTrack').hidden=k!=='track';$('pIn').hidden=k!=='in';$('pTab').hidden=k!=='tab';
- if(k!=='track')stopTrack(true);if(k!=='in')stopIn();if(k!=='tab')stopTab();E.kind=k;if(k==='in')listDevs();setMon()}
-$$('#srcTabs button').forEach(b=>b.onclick=()=>selectTab(b.dataset.src));
+const CAN_INT=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
+function setSide(side){S.side=side;const sw=$('srcSw');sw.dataset.side=side;$$('button',sw).forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===side));save();uiLive()}
+function selectTab(k){takeStop();if(k!=='track')stopTrack(true);if(k!=='in')stopIn();if(k!=='tab')stopTab();E.kind=k;if(k==='in'&&S.side!=='ext')setSide('ext');if(k==='tab'&&S.side!=='int')setSide('int');setMon();uiLive()}
+function uiLive(){const on=S.side==='ext'?!!E.inNode:!!E.tabNode,g=$('liveGo'),i=$('liveInfo');if(!g)return;g.textContent=on?'■ Stop':'▶ Luisteren';g.classList.toggle('on',on);
+ if(S.side==='ext'){const lab=E.inStream&&E.inStream.getAudioTracks()[0]?E.inStream.getAudioTracks()[0].label:'';i.textContent=on?'Luistert naar: '+(lab||'microfoon'):'Microfoon of gekoppeld apparaat';i.title=i.textContent}
+ else{const lab=E.tabStream&&E.tabStream.getVideoTracks()[0]?E.tabStream.getVideoTracks()[0].label:'';i.textContent=on?'Luistert naar: '+(lab||'intern geluid'):CAN_INT?'Geluid van deze computer':'Intern geluid kan niet op dit apparaat';i.title=i.textContent}}
+const uiIn=uiLive,uiTab=uiLive;
+async function goInt(){if(!CAN_INT){toast('Een browser op een telefoon of tablet mag het geluid van andere apps niet opnemen. Gebruik Extern (de microfoon) of open Peilbalk op een computer met Chrome of Edge.',8000);setSide('ext');return}setSide('int');selectTab('tab');await startTab();uiLive()}
+async function goExt(){setSide('ext');selectTab('in');await startIn();uiLive();extMenu()}
+async function extMenu(){const devs=await listDevs(),cur=E.inStream&&E.inStream.getAudioTracks()[0]?E.inStream.getAudioTracks()[0].getSettings().deviceId:'';const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+ const items=[{id:'',l:'Standaard (systeeminstelling)'}].concat(devs.map((d,i)=>({id:d.deviceId,l:d.label||'Ingang '+(i+1)})));
+ openMenu($('srcSw'),'<div style="padding:.35rem .6rem .1rem;font-weight:600">Extern geluid</div><div class="small" style="padding:0 .6rem .35rem">Kies een microfoon of gekoppeld apparaat (audio-interface, USB, Bluetooth)</div>'+items.map(d=>`<label class="dev"><input type="radio" name="dev" value="${esc(d.id)}"${(S.dev===d.id||(!S.dev&&!d.id))?' checked':''}> <span>${esc(d.l)}${cur&&d.id===cur?' <small style="color:var(--acc)">● actief</small>':''}</span></label>`).join('')+'<hr><label class="dev"><input type="checkbox" id="mMon"'+(S.monIn?' checked':'')+'> <span>Meeluisteren <small style="color:var(--mut)">(gebruik een koptelefoon tegen rondzingen)</small></span></label>',
+ mn=>{$$('input[name=dev]',mn).forEach(r=>r.onchange=async()=>{S.dev=r.value;save();await startIn();uiLive();closeMenu()});mn.querySelector('#mMon').onchange=e=>{S.monIn=e.target.checked;save();setMon()}})}
+$$('#srcSw button').forEach(b=>b.onclick=()=>{const s=b.dataset.side;if(s==='ext'){if(S.side==='ext'&&E.inNode)extMenu();else goExt()}else{if(S.side==='int'&&E.tabNode)return;goInt()}});
+$('srcSw').addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&S.side!=='ext')goExt();if(e.key==='ArrowLeft'&&S.side!=='int')goInt()});
+$('liveGo').onclick=()=>{if(S.side==='ext')E.inNode?stopIn():goExt();else E.tabNode?stopTab():goInt()};
 function uiTrack(){const has=!!E.track;$('play').disabled=!has;$('play').textContent=E.playing&&E.kind==='track'?'❚❚':'▶';$('play').setAttribute('aria-label',E.playing?'Pauzeren':'Afspelen');
  $('ab').disabled=!(E.ref&&E.track);$('ab').textContent=E.ab==='B'?'B · referentie':'A/B';$('ab').classList.toggle('on',E.ab==='B');$('loop').classList.toggle('on',E.loop);$('loop').setAttribute('aria-pressed',E.loop);
  $('refInfo').textContent=E.ref?'Ref: '+E.ref.name.slice(0,22)+(E.ref.an?' · '+f1(E.ref.an.lufs)+' LUFS':' · analyseren…'):'';ovCache=null;if($('dVid').open)vUi()}
-function uiIn(){const on=!!E.inNode;$('inGo').textContent=on?'■ Stoppen':'Luisteren starten';$('inGo').classList.toggle('on',on)}
-function uiTab(){const on=!!E.tabNode;$('tabGo').textContent=on?'■ Delen stoppen':'Kies tabblad, venster of scherm';$('tabGo').classList.toggle('on',on);$('tabInfo').textContent=on?'Luistert naar: '+(E.tabStream.getVideoTracks()[0]?.label||'gedeelde bron'):'Zet "audio delen" aan in het venster dat verschijnt'}
 $('play').onclick=togglePlay;$('loop').onclick=()=>{E.loop=!E.loop;if(E.playing&&E.kind==='track')playTrack(tpos());uiTrack()};$('ab').onclick=toggleAB;
 $('fTrack').onchange=e=>{loadFile(e.target.files[0],false);e.target.value=''};$('fRef').onchange=e=>{loadFile(e.target.files[0],true);e.target.value=''};
-$('inGo').onclick=()=>E.inNode?stopIn():startIn();$('tabGo').onclick=()=>E.tabNode?stopTab():startTab();$('monIn').onchange=setMon;$('dev').onchange=()=>{if(E.inNode)startIn()};
 $('mono').onclick=()=>{setMono(!E.mono);refreshKeys()};
 $('ovw').onclick=e=>{if(!E.track)return;const r=e.currentTarget.getBoundingClientRect();seek((e.clientX-r.left)/r.width*tdur())};
 let ovCache=null;function drawOv(){const c=$('ovw');const rs=fit(c);const g=c.getContext('2d'),W=c.width,H=c.height;const b=E.ab==='B'&&E.ref?E.ref:E.track;
@@ -153,7 +163,7 @@ function vDraw(dt){let sub='';if(E.kind==='track'&&E.track&&(E.playing||E.off||V
 function vUi(){const tr=V.on&&(V.kind==='track'||V.kind==='fast'),lv=V.on&&V.kind==='live';
  $('vTrack').textContent=tr?'■ Annuleren':FAST?'⚡ Video maken van hele track':'▶ Hele track opnemen';$('vTrack').disabled=!E.track||lv||!(FAST||vMime);$('vLive').textContent=lv?'■ Stoppen en opslaan':'● Live opnemen';$('vLive').disabled=tr||!vMime;
  ['vFmt','vRes'].forEach(id=>$(id).disabled=V.on);$$('#vMods input').forEach(c=>c.disabled=V.on);$('vMon').parentElement.hidden=FAST;
- $('vNote').textContent=(E.track?(FAST?'Hele track: de video wordt sneller dan realtime berekend, je hoeft niets af te spelen. ':'Hele track: deze browser kan niet snel renderen, dus de track wordt in realtime afgespeeld en opgenomen. '):'Open een track om er direct een video van te maken. ')+'Live opnemen: start eerst een bron (ingang of intern geluid).';
+ $('vNote').textContent=(E.track?(FAST?'Hele track: de video wordt sneller dan realtime berekend, je hoeft niets af te spelen. ':'Hele track: deze browser kan niet snel renderen, dus de track wordt in realtime afgespeeld en opgenomen. '):'Open een track om er direct een video van te maken. ')+'Live opnemen: kies eerst Intern of Extern bovenin.';
  $('vidBtn').innerHTML=V.on?'<span class="recdot"></span> Video '+(V.kind==='live'?'opnemen…':'maken…'):'Video maken'}
 function vStart(kind){if(!vMime){toast('Deze browser kan geen video opnemen');return false}if(!V.cells.length){toast('Kies minstens één module voor in beeld');return false}
  const st=new MediaStream([...vcv.captureStream(30).getVideoTracks(),...E.recDest.stream.getAudioTracks()]);V.chunks=[];V.cancel=false;V.kind=kind;
@@ -229,8 +239,8 @@ async function vFastPar(){const tr=E.track;await ensureCtx();takeStop();stopTrac
 async function vRealtime(){await ensureCtx();selectTab('track');if(E.ab==='B'){E.ab='A';uiTrack()}resetMeters();vLayout();if(!vStart('track'))return;await playTrack(0,()=>setTimeout(vStop,600));setMon()}
 function vStop(){if(V.rec&&V.rec.state!=='inactive')V.rec.stop()}
 $('vidBtn').onclick=()=>{if(!$('dVid').open){$('dVid').show();vMods();vUi()}else $('dVid').close()};
-$('vTrack').onclick=async()=>{if(V.on){V.cancel=true;if(V.abort)V.abort();if(V.kind==='track'){stopTrack();vStop()}return}if(!E.track)return;PAR?vFastPar():FAST?vFast():vRealtime()};
-$('vLive').onclick=async()=>{if(V.on){vStop();return}await ensureCtx();if(!E.active)toast('De opname loopt. Start een bron (track, ingang of tab) om geluid en beeld te krijgen.',6000);vLayout();vStart('live')};
+$('vTrack').onclick=async()=>{if(!V.on)$('vOut').hidden=true;if(V.on){V.cancel=true;if(V.abort)V.abort();if(V.kind==='track'){stopTrack();vStop()}return}if(!E.track)return;PAR?vFastPar():FAST?vFast():vRealtime()};
+$('vLive').onclick=async()=>{if(V.on){vStop();return}$('vOut').hidden=true;await ensureCtx();if(!E.active)toast('De opname loopt. Start een bron (track, Intern of Extern) om geluid en beeld te krijgen.',6000);vLayout();vStart('live')};
 ['vFmt','vRes'].forEach(id=>$(id).onchange=vLayout);$('vTitle').oninput=()=>{delete $('vTitle').dataset.auto;vLayout()};$('vMon').onchange=setMon;
 
 /* ===== hoofdlus ===== */
@@ -247,6 +257,7 @@ document.addEventListener('visibilitychange',()=>{document.title=document.hidden
 /* ===== start ===== */
 applyS();
 if(Array.isArray(S.lay)&&S.lay.length)LAY=S.lay.filter(x=>MT[x.t]).map(x=>newMod(x.t,x.s,x.w));else LAY=PRE.Masteren.map(t=>newMod(t));
-resetMeters();presetSel();renderRow();uiTrack();uiIn();uiTab();setMono(false);
+resetMeters();presetSel();renderRow();uiTrack();setMono(false);if(!CAN_INT&&S.side==='int')S.side='ext';setSide(S.side);
+(async()=>{try{if(S.side==='ext'&&navigator.permissions){const p=await navigator.permissions.query({name:'microphone'});if(p.state==='granted'){selectTab('in');await startIn();uiLive();if(E.ctx&&E.ctx.state!=='running')toast('Peilbalk luistert naar extern geluid. Klik ergens op de pagina als de meters nog stilstaan.',6000)}}}catch(e){}})();
 document.fonts&&document.fonts.ready.then(()=>{ovCache=null});
 requestAnimationFrame(frame);
