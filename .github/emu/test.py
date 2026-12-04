@@ -1,6 +1,7 @@
 """Emulatortest: installeert de APK, start de app en leest console-fouten via WebView-devtools."""
 import json, subprocess, time, urllib.request, sys, os
 import websocket
+import atexit
 OUT = 'emu-out'; os.makedirs(OUT, exist_ok=True)
 def sh(c, **k): return subprocess.run(c, shell=True, capture_output=True, text=True, **k).stdout
 def shot(n): subprocess.run(f'adb exec-out screencap -p > {OUT}/{n}.png', shell=True)
@@ -22,7 +23,7 @@ time.sleep(8); shot('1-start')
 sh(f'adb forward tcp:9222 localabstract:{sock}')
 pages = json.load(urllib.request.urlopen('http://127.0.0.1:9222/json'))
 L('pages', [(p.get('type'), p.get('url')) for p in pages])
-ws = websocket.create_connection([p for p in pages if p.get('type') == 'page'][0]['webSocketDebuggerUrl'], timeout=30)
+ws = websocket.create_connection([p for p in pages if p.get('type') == 'page'][0]['webSocketDebuggerUrl'], timeout=30, suppress_origin=True)
 mid = [0]; events = []
 def call(m, **p):
     mid[0] += 1; ws.send(json.dumps({'id': mid[0], 'method': m, 'params': p}))
@@ -81,3 +82,6 @@ drain(5); dump(); shot('5-intern-na')
 L('intern', ev("document.getElementById('liveInfo').textContent+' | '+document.getElementById('liveGo').textContent+' | '+document.getElementById('toast').textContent"))
 L('service', sh('adb shell dumpsys activity services nl.peilbalk.app | head -20'))
 sh(f'adb logcat -d > {OUT}/logcat.txt')
+print('==== logcat (Capacitor/chromium/AndroidRuntime) ====')
+for l in open(f'{OUT}/logcat.txt', errors='ignore'):
+    if any(k in l for k in ('Capacitor', 'chromium', 'AndroidRuntime', 'peilbalk', 'CaptureService', 'MediaProjection', 'AudioRecord')): print(l.rstrip()[:400])

@@ -241,6 +241,19 @@ html.flat .mod.hw::before,html.flat .mod.hw::after{display:none}
 html.flat .brand i{box-shadow:none}
 html.flat body{background:var(--bg)}
 html.flat .menu{background:var(--face1);border-color:#111}
+/* soepele knoppen: direct reageren, zachte indruk-animatie, geen grijze tik-flits */
+html{-webkit-tap-highlight-color:transparent}
+button,.b,.k,select,summary,.ovw,.srcsw button,.seg button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.b,.k,.seg button,.srcsw button,.menu button,.menu .dev,.tabs button{transition:transform .16s cubic-bezier(.2,.9,.3,1.2),background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,opacity .16s ease,filter .16s ease;will-change:transform}
+.b:active:not(:disabled),.k:active,.seg button:active,.menu button:active,.menu .dev:active,.tabs button:active,.b.press,.k.press{transform:scale(.94);filter:brightness(1.18);transition-duration:.06s}
+.srcsw button:active{transform:scale(.96)}
+.srcsw .knob{transition:left .3s cubic-bezier(.3,1.35,.5,1),box-shadow .2s ease}
+.b.on,.b.rec{transition:transform .16s cubic-bezier(.2,.9,.3,1.2),background-color .22s ease,box-shadow .22s ease}
+@media(hover:none){.b:hover:not(:disabled){border-color:var(--line)}.menu .dev:hover{background:transparent}}
+#menu:not([hidden]){animation:pbPop .16s cubic-bezier(.2,.9,.3,1.1)}
+dialog[open]{animation:pbPop .2s cubic-bezier(.2,.9,.3,1.05)}
+#toast{transition:transform .28s cubic-bezier(.2,.9,.3,1.1),opacity .2s ease}
+@keyframes pbPop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -3710,7 +3723,7 @@ const GH_REPO='bjansenqwic/peilbalk';
 async function checkUpdate(manual){if(!NATIVE)return;try{const me=await NP.sa.info(),r=await fetch('https://api.github.com/repos/'+GH_REPO+'/releases/latest',{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw 0;const j=await r.json(),m=/(\d+)$/.exec(j.tag_name||''),latest=m?+m[1]:0;
   if(latest>(+me.versionCode||0)){const a=(j.assets||[]).find(a=>/\.apk$/.test(a.name));openMenu($('setBtn'),`<div style="padding:.4rem .6rem;font-weight:600">Nieuwe versie beschikbaar</div><div class="small" style="padding:0 .6rem .5rem;max-width:20rem">Je hebt versie ${me.versionName}, de nieuwste is ${j.tag_name}. Download de APK en tik erop om bij te werken; je instellingen blijven bewaard.</div><button data-u>Download update</button><button data-x>Later</button>`,mn=>{mn.querySelector('[data-u]').onclick=()=>{closeMenu();window.open(a?a.browser_download_url:j.html_url,'_system')};mn.querySelector('[data-x]').onclick=closeMenu})}
   else if(manual)toast('Je hebt de nieuwste versie ('+me.versionName+')')}catch(e){if(manual)toast('Kon niet op updates controleren')}}
-if(NATIVE){document.documentElement.classList.add('native');setTimeout(async()=>{try{openShared(await NP.sa.takeShared());NP.sa.addListener('shared',openShared)}catch(e){}checkUpdate(false)},900)}
+if(NATIVE){document.documentElement.classList.add('native');document.addEventListener('pointerdown',e=>{if(e.target.closest('button,.b,.k,.srcsw')&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}},{passive:true});setTimeout(async()=>{try{openShared(await NP.sa.takeShared());NP.sa.addListener('shared',openShared)}catch(e){}checkUpdate(false)},900)}
 /* ===== bestanden opslaan (ook in de online versie) ===== */
 let DLN=null;setTimeout(async()=>{try{if(window.claude&&claude.use)DLN=await claude.use('downloads')}catch(e){}},0);
 async function dl(blob,name){if(NATIVE)return dlNative(blob,name);if(DLN){try{await DLN.save({filename:name,data:blob});toast('Opgeslagen: '+name)}catch(e){const c=e&&e.code;if(c==='declined')return;
