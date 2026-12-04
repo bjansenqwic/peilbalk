@@ -4,6 +4,7 @@ set -e
 cd "$(dirname "$0")"
 {
   cat src/head.html
+  echo '<script>'; cat lib/mp4-muxer.js; echo '</script>'
   echo '<script>'; echo '{'
   cat src/engine.js src/modules.js src/ui.js
   echo '}'; echo '</script>'

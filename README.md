@@ -1,6 +1,6 @@
 # Peilbalk
 
-Meters en analyzers voor muziek, in de browser. Een rij modules die je kunt slepen, vergroten en toevoegen, met een track, je microfoon/audio-interface of tab-/systeemgeluid als bron.
+Meters en analyzers voor muziek, in de browser. Een rij modules die je kunt slepen, vergroten en toevoegen, met een track, je microfoon/audio-interface of intern geluid (tab, venster of hele systeem) als bron.
 
 ## Modules
 - **Luidheid**: LUFS geïntegreerd, kort en moment (ITU-R BS.1770 / EBU R128), true peak (4× oversampling), LRA, PSR
@@ -11,9 +11,9 @@ Meters en analyzers voor muziek, in de browser. Een rij modules die je kunt slep
 - **Stereobeeld**: vectorscoop, breedte en correlatie per band, mono-check
 - **Luidheidsverloop**: hele track of live, klik om te spoelen
 - **Stemapparaat**
-- **Recorder**: WAV (16/24-bit), laatste minuut achteraf bewaren, speler met tape-karakter (wow, flutter, saturatie, ruis, slijtage), achteruit, herhalen, ½× en 2×
+- **Recorder**: WAV (16/24-bit), intern geluid met één klik, laatste minuut achteraf bewaren, speler met tape-karakter (wow, flutter, saturatie, ruis, slijtage), achteruit, herhalen, ½× en 2×
 
-Verder: referentietrack (curves, verschil, EQ-voorstel, A/B op gelijk volume), video maken (16:9, 1:1, 9:16 als MP4/WebM), thema's, zoom en eigen layouts.
+Verder: referentietrack (curves, verschil, EQ-voorstel, A/B op gelijk volume), video maken (16:9, 1:1, 9:16): van een hele track sneller dan realtime als MP4 (WebCodecs, zonder af te spelen), of live, thema's, zoom en eigen layouts.
 
 ## Gebruiken
 - **Online:** zet GitHub Pages aan (Settings → Pages → Deploy from a branch → `main` / root). De app staat dan op `https://<gebruikersnaam>.github.io/peilbalk/` en is op je telefoon te installeren via "Zet op beginscherm".
@@ -22,6 +22,8 @@ Verder: referentietrack (curves, verschil, EQ-voorstel, A/B op gelijk volume), v
 Microfoon werkt alleen via https (of lokaal bestand op de computer).
 
 ## Ontwikkelen
+Gebruikte bibliotheek: [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT), in `lib/`.
+
 De bron staat in `src/`:
 - `head.html` – opmaak (CSS) en HTML
 - `engine.js` – audio: bronnen, AudioWorklet voor LUFS/true peak/stereo, tape-DSP, offline analyse

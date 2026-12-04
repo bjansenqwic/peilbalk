@@ -70,7 +70,7 @@ process(ins,outs){const o=outs[0];if(!o||!o.length)return true;const oL=o[0],oR=
 registerProcessor('pbtape',TP);`;
 
 /* ===== engine ===== */
-const actv=()=>!!(E.playing||E.inNode||E.tabNode||E.takeSrc);
+const actv=()=>!!(E.playing||E.inNode||E.tabNode||E.takeSrc||E.off);
 const E={ctx:null,takeSrc:null,sr:48000,kind:'track',active:false,track:null,ref:null,src:null,playing:false,startT:0,offset:0,loop:false,ab:'A',inStream:null,inNode:null,tabStream:null,tabNode:null,mono:false};
 const mk=()=>({M:new Float32Array(4096).fill(-140),S:new Float32Array(4096).fill(-140),L:new Float32Array(4096).fill(-140),R:new Float32Array(4096).fill(-140)});
 const FD=mk(),PK=mk(),AVD=mk(),AV={M:new Float64Array(4096),S:new Float64Array(4096),L:new Float64Array(4096),R:new Float64Array(4096)};
@@ -79,23 +79,29 @@ const VU={pl:1e-10,pr:1e-10,kl:-100,kr:-100};
 
 let ctxP=null;
 function ensureCtx(){if(!ctxP)ctxP=initCtx();return ctxP.then(()=>E.ctx.resume())}
+
+/* analyse-graaf: analysers + meter-worklet; ook gebruikt voor snel (offline) video maken */
+function anaGraph(ctx,inp,sp,mkNode,pull){const N={};const G=(v=1)=>{const x=ctx.createGain();x.gain.value=v;return x};const z=G(0);z.connect(ctx.destination);
+ const A=n=>{const a=ctx.createAnalyser();a.fftSize=n;a.minDecibels=-140;a.maxDecibels=0;a.smoothingTimeConstant=0;if(pull)a.connect(z);return a};
+ N.aL=A(8192);N.aR=A(8192);N.aM=A(8192);N.aS=A(8192);N.aSc=A(32768);N.aLo=A(32768);N.aMi=A(32768);N.aHi=A(32768);
+ for(const k of ['aL','aR','aM','aS'])N[k].smoothingTimeConstant=S.sm;
+ sp.connect(N.aL,0);sp.connect(N.aR,1);
+ const m1=()=>{const x=G();x.channelCount=1;x.channelCountMode='explicit';return x};
+ const mid=m1(),side=m1(),a=G(.5),b=G(.5),c=G(.5),d=G(-.5);sp.connect(a,0);sp.connect(b,1);sp.connect(c,0);sp.connect(d,1);a.connect(mid);b.connect(mid);c.connect(side);d.connect(side);
+ mid.connect(N.aM);side.connect(N.aS);mid.connect(N.aSc);
+ const BQ=(t,f)=>{const q=ctx.createBiquadFilter();q.type=t;q.frequency.value=f;return q};
+ const lo=BQ('lowpass',250),h1=BQ('highpass',250),l2=BQ('lowpass',4000),hi=BQ('highpass',4000);
+ mid.connect(lo);lo.connect(N.aLo);mid.connect(h1);h1.connect(l2);l2.connect(N.aMi);mid.connect(hi);hi.connect(N.aHi);
+ N.wk=mkNode('pbm',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:2,channelCountMode:'explicit'});inp.connect(N.wk);N.wk.connect(z);
+ return N}
+async function addWorklet(ctx){if(location.hash==='#noworklet'||!ctx.audioWorklet)return false;try{await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WK],{type:'text/javascript'})));return true}catch(e){try{await ctx.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent(WK));return true}catch(e2){return false}}}
 async function initCtx(){const ctx=E.ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});E.sr=ctx.sampleRate;
- let wkOK=location.hash!=='#noworklet'&&!!ctx.audioWorklet;if(wkOK){try{await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WK],{type:'text/javascript'})))}catch(e){try{await ctx.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent(WK))}catch(e2){wkOK=false}}}
+ let wkOK=await addWorklet(ctx);
  E.shim=!wkOK;const mkNode=(name,opts)=>wkOK?new AudioWorkletNode(ctx,name,opts):shimNode(ctx,name);
  const G=(v=1)=>{const x=ctx.createGain();x.gain.value=v;return x};
  const inp=E.inp=G();inp.channelCount=2;inp.channelCountMode='explicit';inp.channelInterpretation='speakers';
  const sp=ctx.createChannelSplitter(2);inp.connect(sp);
- const A=n=>{const a=ctx.createAnalyser();a.fftSize=n;a.minDecibels=-140;a.maxDecibels=0;a.smoothingTimeConstant=0;return a};
- E.aL=A(8192);E.aR=A(8192);E.aM=A(8192);E.aS=A(8192);E.aSc=A(32768);E.aLo=A(32768);E.aMi=A(32768);E.aHi=A(32768);
- sp.connect(E.aL,0);sp.connect(E.aR,1);
- const m1=()=>{const x=G();x.channelCount=1;x.channelCountMode='explicit';return x};
- const mid=m1(),side=m1(),a=G(.5),b=G(.5),c=G(.5),d=G(-.5);sp.connect(a,0);sp.connect(b,1);sp.connect(c,0);sp.connect(d,1);a.connect(mid);b.connect(mid);c.connect(side);d.connect(side);
- mid.connect(E.aM);side.connect(E.aS);mid.connect(E.aSc);
- const BQ=(t,f)=>{const q=ctx.createBiquadFilter();q.type=t;q.frequency.value=f;return q};
- const lo=BQ('lowpass',250),h1=BQ('highpass',250),l2=BQ('lowpass',4000),hi=BQ('highpass',4000);
- mid.connect(lo);lo.connect(E.aLo);mid.connect(h1);h1.connect(l2);l2.connect(E.aMi);mid.connect(hi);hi.connect(E.aHi);
- E.wk=mkNode('pbm',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:2,channelCountMode:'explicit'});
- inp.connect(E.wk);const z=G(0);E.wk.connect(z);z.connect(ctx.destination);E.wk.port.onmessage=e=>onBlock(e.data);
+ Object.assign(E,anaGraph(ctx,inp,sp,mkNode,false));E.wk.port.onmessage=e=>onBlock(e.data);
  E.mx=[G(1),G(0),G(0),G(1)];const mg=ctx.createChannelMerger(2);sp.connect(E.mx[0],0);sp.connect(E.mx[1],1);sp.connect(E.mx[2],0);sp.connect(E.mx[3],1);
  E.mx[0].connect(mg,0,0);E.mx[1].connect(mg,0,0);E.mx[2].connect(mg,0,1);E.mx[3].connect(mg,0,1);
  E.mon=G(1);mg.connect(E.mon);E.mon.connect(ctx.destination);
@@ -123,7 +129,7 @@ document.addEventListener('pointerdown',()=>{if(E.ctx&&E.ctx.state!=='running')E
 /* --- track --- */
 const curBuf=()=>E.ab==='B'&&E.ref?E.ref.buf:E.track&&E.track.buf;
 const tdur=()=>{const b=curBuf();return b?b.duration:0};
-function tpos(){if(!E.playing)return E.offset;const d=tdur();let t=E.ctx.currentTime-E.startT;if(t<0)return 0;return E.loop&&!E.once?t%d:Math.min(t,d)}
+function tpos(){if(E.off)return E.offT;if(!E.playing)return E.offset;const d=tdur();let t=E.ctx.currentTime-E.startT;if(t<0)return 0;return E.loop&&!E.once?t%d:Math.min(t,d)}
 function stopTrack(keep){if(E.src){if(keep&&E.playing)E.offset=tpos();E.src.onended=null;try{E.src.stop()}catch(e){}E.src.disconnect();E.src=null}E.playing=false;E.once=false;uiTrack()}
 async function playTrack(from,onEnd){await ensureCtx();takeStop();stopTrack();stopIn();stopTab();const b=curBuf();if(!b)return;
  E.kind='track';from=clamp(from,0,Math.max(0,b.duration-.02));const s=E.ctx.createBufferSource();s.buffer=b;E.once=!!onEnd;s.loop=E.loop&&!onEnd;s.connect(E.abG);
@@ -142,9 +148,9 @@ async function startIn(){await ensureCtx();takeStop();stopTrack(true);stopTab();
  E.inNode=E.ctx.createMediaStreamSource(E.inStream);E.inNode.connect(E.inp);E.kind='in';setMon();resetMeters();uiIn();listDevs()}
 function stopIn(){if(E.inNode){E.inNode.disconnect();E.inNode=null}if(E.inStream){E.inStream.getTracks().forEach(t=>t.stop());E.inStream=null}uiIn()}
 async function startTab(){await ensureCtx();
- if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('Deze browser kan geen tab- of systeemgeluid delen. Gebruik Chrome of Edge.');return}
- let st;try{st=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},systemAudio:'include',selfBrowserSurface:'exclude'})}catch(e){return}
- if(!st.getAudioTracks().length){st.getTracks().forEach(t=>t.stop());toast('Er kwam geen geluid mee. Kies opnieuw en zet "Tabaudio delen" of "Systeemaudio delen" aan.',7000);return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('Intern geluid opnemen kan alleen in Chrome of Edge op een computer. Op telefoons staat de browser dit niet toe.',7000);return}
+ let st;try{st=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},systemAudio:'include',windowAudio:'system',restrictOwnAudio:true,selfBrowserSurface:'exclude'})}catch(e){return}
+ if(!st.getAudioTracks().length){st.getTracks().forEach(t=>t.stop());toast('Er kwam geen geluid mee. Kies opnieuw en zet het delen van audio aan (tabaudio, vensteraudio of systeemaudio).',7000);return}
  takeStop();stopTrack(true);stopIn();stopTab();E.tabStream=st;E.tabNode=E.ctx.createMediaStreamSource(new MediaStream(st.getAudioTracks()));E.tabNode.connect(E.inp);E.kind='tab';setMon();resetMeters();
  st.getAudioTracks()[0].onended=()=>stopTab();uiTab()}
 function stopTab(){if(E.tabNode){E.tabNode.disconnect();E.tabNode=null}if(E.tabStream){E.tabStream.getTracks().forEach(t=>t.stop());E.tabStream=null}uiTab()}
@@ -165,16 +171,27 @@ function onBlock(d){if(d.rec)recChunk(d.rec[0],d.rec[1]);if(!d.k||!actv())return
  LM.spk=adb(Math.max(d.pk[0],d.pk[1]));if(LM.spk>-0.3)LM.clip=performance.now();
  if(LM.cnt%5===0)integr();
  const b=d.b;for(let i=0;i<5;i++){const ll=b[i*3],rr=b[i*3+1],lr=b[i*3+2];if(ll+rr<1e-9)continue;const mm=(ll+rr+2*lr)/4,ss=(ll+rr-2*lr)/4,w=2*ss/(mm+ss+1e-20),c=lr/Math.sqrt(ll*rr+1e-30);IM.w[i]+=(w-IM.w[i])*.3;IM.c[i]+=(c-IM.c[i])*.3}
- if(E.kind==='track'&&E.playing&&E.ab==='A'&&HI.tr){const sl=Math.floor(tpos()*10);if(sl<HI.tr.length){HI.tr[sl]=LM.s;HI.trm[sl]=LM.m}}
+ if(E.kind==='track'&&(E.playing||E.off)&&E.ab==='A'&&HI.tr){const sl=Math.floor(tpos()*10);if(sl<HI.tr.length){HI.tr[sl]=LM.s;HI.trm[sl]=LM.m}}
  else if(E.kind!=='track'){HI.live.push(LM.s);HI.livem.push(LM.m);if(HI.live.length>36000){HI.live.shift();HI.livem.shift()}}}
 function grab(dt){const on=E.active=actv();if(!E.ctx||!on)return;
  E.aM.getFloatFrequencyData(FD.M);E.aS.getFloatFrequencyData(FD.S);E.aL.getFloatFrequencyData(FD.L);E.aR.getFloatFrequencyData(FD.R);
- const k=1-Math.exp(-dt/3),dec=dt*14;
- for(const c of 'MSLR'){const f=FD[c],p=PK[c],a=AV[c],ad=AVD[c];for(let i=0;i<f.length;i++){let v=f[i];if(!(v>-140))v=f[i]=-140;const q=p[i]-dec;p[i]=v>q?v:q;a[i]+=(Math.pow(10,v/10)-a[i])*k;ad[i]=pdb(a[i])}}
  E.aL.getFloatTimeDomainData(TD.L);E.aR.getFloatTimeDomainData(TD.R);E.aM.getFloatTimeDomainData(TD.M);
- E.aSc.getFloatTimeDomainData(SC.m);E.aLo.getFloatTimeDomainData(SC.lo);E.aMi.getFloatTimeDomainData(SC.mi);E.aHi.getFloatTimeDomainData(SC.hi);
+ E.aSc.getFloatTimeDomainData(SC.m);E.aLo.getFloatTimeDomainData(SC.lo);E.aMi.getFloatTimeDomainData(SC.mi);E.aHi.getFloatTimeDomainData(SC.hi);grabPost(dt)}
+function grabPost(dt){const k=1-Math.exp(-dt/3),dec=dt*14;
+ for(const c of 'MSLR'){const f=FD[c],p=PK[c],a=AV[c],ad=AVD[c];for(let i=0;i<f.length;i++){let v=f[i];if(!(v>-140))v=f[i]=-140;const q=p[i]-dec;p[i]=v>q?v:q;a[i]+=(Math.pow(10,v/10)-a[i])*k;ad[i]=pdb(a[i])}}
  let sl=0,sr=0,pl=0,pr=0;const N=TD.L.length;for(let i=N-2048;i<N;i++){const a=TD.L[i],b=TD.R[i];sl+=a*a;sr+=b*b;const x=Math.abs(a),y=Math.abs(b);if(x>pl)pl=x;if(y>pr)pr=y}
  const kv=1-Math.exp(-dt/.3);VU.pl+=(sl/2048-VU.pl)*kv;VU.pr+=(sr/2048-VU.pr)*kv;VU.kl=Math.max(adb(pl),VU.kl-dt*20);VU.kr=Math.max(adb(pr),VU.kr-dt*20)}
+/* zelfde analyse als de analysers en de meter-worklet, maar direct uit een buffer: voor snel video maken */
+function offAna(buf){const sr=buf.sampleRate,L=buf.getChannelData(0),R=buf.numberOfChannels>1?buf.getChannelData(1):L,n=L.length,mid=new Float32Array(n),side=new Float32Array(n);for(let i=0;i<n;i++){mid[i]=(L[i]+R[i])*.5;side[i]=(L[i]-R[i])*.5}
+ const bq=(x,hp,f)=>{const w=2*Math.PI*f/sr,c=Math.cos(w),al=Math.sin(w)/(2*Math.SQRT1_2),a=1+al,b0=(hp?(1+c)/2:(1-c)/2)/a,b1=(hp?-(1+c):(1-c))/a,a1=-2*c/a,a2=(1-al)/a,o=new Float32Array(x.length);let z1=0,z2=0;for(let i=0;i<x.length;i++){const v=x[i],y=b0*v+z1;z1=b1*v-a1*y+z2;z2=b0*v-a2*y;o[i]=y}return o};
+ const lo=bq(mid,0,250),mi=bq(bq(mid,1,250),0,4000),hi=bq(mid,1,4000);
+ const reg={};class AWP{constructor(){this.port={onmessage:null,postMessage:m=>onBlock(m)}}}new Function('AudioWorkletProcessor','registerProcessor','sampleRate',WK)(AWP,(k,c)=>reg[k]=c,sr);const proc=new reg.pbm();
+ const NF=8192,win=new Float32Array(NF);for(let i=0;i<NF;i++)win[i]=.42-.5*Math.cos(2*Math.PI*i/NF)+.08*Math.cos(4*Math.PI*i/NF);
+ const re=new Float64Array(NF),im=new Float64Array(NF),sm={M:new Float64Array(NF/2),S:new Float64Array(NF/2),L:new Float64Array(NF/2),R:new Float64Array(NF/2)},src={M:mid,S:side,L,R};let pos=0;
+ const cp=(dst,x,end)=>{const m=dst.length,o=end-m;for(let i=0;i<m;i++){const j=o+i;dst[i]=j>=0&&j<n?x[j]:0}};
+ return{frame(t,dt){const end=Math.min(n,Math.round(t*sr));while(pos+128<=end){proc.process([[L.subarray(pos,pos+128),R.subarray(pos,pos+128)]]);pos+=128}
+  const tau=S.sm;for(const c of 'MSLR'){const x=src[c],s=sm[c],f=FD[c],o=end-NF;for(let i=0;i<NF;i++){const j=o+i;re[i]=j>=0?x[j]*win[i]:0;im[i]=0}fft(re,im);for(let k=0;k<NF/2;k++){const m=Math.sqrt(re[k]*re[k]+im[k]*im[k])/NF;s[k]=tau*s[k]+(1-tau)*m;f[k]=Math.max(-140,20*Math.log10(s[k]+1e-12))}}
+  cp(TD.L,L,end);cp(TD.R,R,end);cp(TD.M,mid,end);cp(SC.m,mid,end);cp(SC.lo,lo,end);cp(SC.mi,mi,end);cp(SC.hi,hi,end);grabPost(dt)}}}
 
 /* ===== offline analyse (track en referentie) ===== */
 function kwF(fs){const F=(b0,b1,b2,a1,a2)=>({b0,b1,b2,a1,a2,z1:0,z2:0});let K=Math.tan(Math.PI*1681.974450955533/fs),Vh=Math.pow(10,3.999843853973347/20),Vb=Math.pow(Vh,.4996667741545416),Q=.7071752369554196,a=1+K/Q+K*K;const s1=F((Vh+Vb*K/Q+K*K)/a,2*(K*K-Vh)/a,(Vh-Vb*K/Q+K*K)/a,2*(K*K-1)/a,(1-K/Q+K*K)/a);K=Math.tan(Math.PI*38.13547087602444/fs);Q=.5003270373238773;a=1+K/Q+K*K;return[s1,F(1,-2,1,2*(K*K-1)/a,(1-K/Q+K*K)/a)]}

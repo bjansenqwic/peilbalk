@@ -91,6 +91,7 @@ function act(m,a){if(a==='wis'){resetMeters();for(const x of LAY)if(x.t==='hist'
  else if(a==='mono'){setMono(!E.mono);refreshKeys()}
  else if(a==='rec'){recToggle().then(refreshKeys)}
  else if(a==='retro')recRetro();
+ else if(a==='int'){(async()=>{selectTab('tab');await startTab();if(E.tabNode&&!RC.on){await recToggle();refreshKeys();toast('Neemt intern geluid op. Druk op Stop in de recorder om op te slaan.',6000)}})()}
  else if(a==='eq'){const eq=eqSug(m);if(!eq){toast('Laad eerst een referentietrack');return}const txt='EQ-voorstel (je track richting referentie, '+Math.round(+m.s.amt*100)+'%):\n'+eq.map(b=>`${b.f>=1000?b.f/1000+' kHz':b.f+' Hz'}  ${b.g>=0?'+':'−'}${Math.abs(b.g).toFixed(1)} dB  (Q 1,0)`).join('\n');
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('EQ-voorstel gekopieerd: '+eq.map(b=>(b.f>=1000?b.f/1000+'k':b.f)+' '+(b.g>=0?'+':'−')+Math.abs(b.g).toFixed(1)).join(' · '),8000),()=>toast(txt.replace(/\n/g,' · '),10000))}}
 function openMenu(anchor,html,bind){const mn=$('menu');mn.innerHTML=html;mn.hidden=false;const r=anchor.getBoundingClientRect();mn.style.left=Math.max(8,Math.min(innerWidth-mn.offsetWidth-8,r.left))+'px';const below=r.bottom+6;mn.style.top=(below+mn.offsetHeight>innerHeight-8?Math.max(8,r.top-mn.offsetHeight-6):below)+'px';bind(mn);setTimeout(()=>document.addEventListener('pointerdown',closeMenu),0)}
@@ -115,7 +116,7 @@ function uiTrack(){const has=!!E.track;$('play').disabled=!has;$('play').textCon
  $('ab').disabled=!(E.ref&&E.track);$('ab').textContent=E.ab==='B'?'B · referentie':'A/B';$('ab').classList.toggle('on',E.ab==='B');$('loop').classList.toggle('on',E.loop);$('loop').setAttribute('aria-pressed',E.loop);
  $('refInfo').textContent=E.ref?'Ref: '+E.ref.name.slice(0,22)+(E.ref.an?' · '+f1(E.ref.an.lufs)+' LUFS':' · analyseren…'):'';ovCache=null;if($('dVid').open)vUi()}
 function uiIn(){const on=!!E.inNode;$('inGo').textContent=on?'■ Stoppen':'Luisteren starten';$('inGo').classList.toggle('on',on)}
-function uiTab(){const on=!!E.tabNode;$('tabGo').textContent=on?'■ Delen stoppen':'Kies tabblad of scherm';$('tabGo').classList.toggle('on',on);$('tabInfo').textContent=on?'Luistert naar: '+(E.tabStream.getVideoTracks()[0]?.label||'gedeelde bron'):'Zet "audio delen" aan in het venster dat verschijnt'}
+function uiTab(){const on=!!E.tabNode;$('tabGo').textContent=on?'■ Delen stoppen':'Kies tabblad, venster of scherm';$('tabGo').classList.toggle('on',on);$('tabInfo').textContent=on?'Luistert naar: '+(E.tabStream.getVideoTracks()[0]?.label||'gedeelde bron'):'Zet "audio delen" aan in het venster dat verschijnt'}
 $('play').onclick=togglePlay;$('loop').onclick=()=>{E.loop=!E.loop;if(E.playing&&E.kind==='track')playTrack(tpos());uiTrack()};$('ab').onclick=toggleAB;
 $('fTrack').onchange=e=>{loadFile(e.target.files[0],false);e.target.value=''};$('fRef').onchange=e=>{loadFile(e.target.files[0],true);e.target.value=''};
 $('inGo').onclick=()=>E.inNode?stopIn():startIn();$('tabGo').onclick=()=>E.tabNode?stopTab():startTab();$('monIn').onchange=setMon;$('dev').onchange=()=>{if(E.inNode)startIn()};
@@ -158,19 +159,44 @@ function vDraw(dt){const W=vcv.width,H=vcv.height,U=Math.min(W,H)/1080,pad=Math.
  vg.textAlign='right';vg.fillStyle=C.acc;vg.font=fnt(40*U,'600');vg.fillText(f1(LM.s)+' LUFS',W-pad,pad+40*U);vg.fillStyle='rgba(255,255,255,.6)';vg.font=mfnt(20*U);vg.fillText('kort · TP '+f1(LM.tpMax)+' dB',W-pad,pad+(title?80:64)*U);vg.textAlign='left';
  for(const c of V.cells){const u=clamp(Math.min(c.h/230,c.w/360),.9,4);MT[c.m.t].p(c.g,c.w,c.h,c.m,dt,c.T,u);vg.drawImage(c.c,c.x,c.y)}
  if(!V.cells.length){vg.fillStyle='rgba(255,255,255,.5)';vg.font=fnt(28*U);vg.textAlign='center';vg.fillText('Kies rechts welke modules in beeld komen',W/2,H/2);vg.textAlign='left'}}
-function vUi(){const tr=V.on&&V.kind==='track',lv=V.on&&V.kind==='live';$('vTrack').textContent=tr?'■ Annuleren':'▶ Hele track opnemen';$('vTrack').disabled=!E.track||lv||!vMime;$('vLive').textContent=lv?'■ Stoppen en opslaan':'● Live opnemen';$('vLive').disabled=tr||!vMime;
- ['vFmt','vRes'].forEach(id=>$(id).disabled=V.on);$$('#vMods input').forEach(c=>c.disabled=V.on);
- $('vNote').textContent=!vMime?'Deze browser kan geen video opnemen. Gebruik Chrome, Edge, Firefox of Safari.':(E.track?'Hele track: speelt je track vanaf het begin af en neemt in realtime op. ':'Open een track voor "hele track", of start een ingang of tab en neem live op. ')+'Houd dit tabblad zichtbaar tijdens het opnemen. Opslaan als '+vExt.toUpperCase()+'.';
- $('vidBtn').innerHTML=V.on?'<span class="recdot"></span> Video '+(V.kind==='track'?'maken…':'opnemen…'):'Video maken'}
+function vUi(){const tr=V.on&&(V.kind==='track'||V.kind==='fast'),lv=V.on&&V.kind==='live';
+ $('vTrack').textContent=tr?'■ Annuleren':FAST?'⚡ Video maken van hele track':'▶ Hele track opnemen';$('vTrack').disabled=!E.track||lv||!(FAST||vMime);$('vLive').textContent=lv?'■ Stoppen en opslaan':'● Live opnemen';$('vLive').disabled=tr||!vMime;
+ ['vFmt','vRes'].forEach(id=>$(id).disabled=V.on);$$('#vMods input').forEach(c=>c.disabled=V.on);$('vMon').parentElement.hidden=FAST;
+ $('vNote').textContent=(E.track?(FAST?'Hele track: de video wordt sneller dan realtime berekend, je hoeft niets af te spelen. ':'Hele track: deze browser kan niet snel renderen, dus de track wordt in realtime afgespeeld en opgenomen. '):'Open een track om er direct een video van te maken. ')+'Live opnemen: start eerst een bron (ingang of intern geluid).';
+ $('vidBtn').innerHTML=V.on?'<span class="recdot"></span> Video '+(V.kind==='live'?'opnemen…':'maken…'):'Video maken'}
 function vStart(kind){if(!vMime){toast('Deze browser kan geen video opnemen');return false}if(!V.cells.length){toast('Kies minstens één module voor in beeld');return false}
  const st=new MediaStream([...vcv.captureStream(30).getVideoTracks(),...E.recDest.stream.getAudioTracks()]);V.chunks=[];V.cancel=false;V.kind=kind;
  V.rec=new MediaRecorder(st,{mimeType:vMime,videoBitsPerSecond:vcv.width*vcv.height>1.5e6?10e6:6e6,audioBitsPerSecond:256000});
  V.rec.ondataavailable=e=>{if(e.data&&e.data.size)V.chunks.push(e.data)};
  V.rec.onstop=()=>{st.getVideoTracks().forEach(t=>t.stop());V.on=false;setMon();if(!V.cancel&&V.chunks.length){const nm=(($('vTitle').value.trim()||'Peilbalk').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'Peilbalk')+(V.kind==='live'?' live '+stamp():'')+' - video.'+vExt;addOut(new Blob(V.chunks,{type:vMime.split(';')[0]}),nm,'video')}vUi()};
  V.rec.start(1000);V.on=true;V.t0=performance.now();vUi();return true}
+
+/* ===== snel video maken: offline analyse + WebCodecs, zonder af te spelen ===== */
+const FAST=!!(window.VideoEncoder&&window.AudioEncoder&&window.VideoFrame&&window.AudioData&&window.OfflineAudioContext&&window.Mp4Muxer);
+async function pickVideo(W,H){const br=W*H>1.5e6?9e6:5e6;for(const[codec,m] of [['avc1.640028','avc'],['avc1.4d0028','avc'],['avc1.420028','avc'],['vp09.00.40.08','vp9'],['vp09.00.31.08','vp9']]){const c={codec,width:W,height:H,bitrate:br,framerate:30};if(m==='avc')c.avc={format:'avc'};try{if((await VideoEncoder.isConfigSupported(c)).supported)return{c,m}}catch(e){}}return null}
+async function pickAudio(sr){for(const[codec,m] of [['mp4a.40.2','aac'],['opus','opus']])for(const rate of [sr,48000]){const c={codec,sampleRate:rate,numberOfChannels:2,bitrate:192000};try{if((await AudioEncoder.isConfigSupported(c)).supported)return{c,m,rate}}catch(e){}}return null}
+async function vFast(){const tr=E.track;await ensureCtx();takeStop();stopTrack(true);selectTab('track');if(E.ab==='B'){E.ab='A';uiTrack()}vLayout();if(!V.cells.length){toast('Kies minstens één module voor in beeld');return}
+ const W=vcv.width,H=vcv.height,buf=tr.buf,sr=buf.sampleRate,fps=30,vc=await pickVideo(W,H),ac=await pickAudio(sr);
+ if(!vc||!ac)return vRealtime();
+ V.on=true;V.kind='fast';V.cancel=false;V.prog=0;vUi();let err=null;
+ const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:vc.m,width:W,height:H,frameRate:fps},audio:{codec:ac.m,numberOfChannels:2,sampleRate:ac.rate},fastStart:'in-memory',firstTimestampBehavior:'offset'});
+ const venc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});venc.configure(vc.c);
+ const aenc=new AudioEncoder({output:(c,m)=>mux.addAudioChunk(c,m),error:e=>err=e});aenc.configure(ac.c);
+ let ab=buf;if(ac.rate!==sr){const rc=new OfflineAudioContext(2,Math.ceil(buf.duration*ac.rate),ac.rate),s=rc.createBufferSource();s.buffer=buf;s.connect(rc.destination);s.start();ab=await rc.startRendering()}
+ {const L=ab.getChannelData(0),R=ab.numberOfChannels>1?ab.getChannelData(1):L;for(let o=0;o<L.length;o+=4096){const n=Math.min(4096,L.length-o),d=new Float32Array(n*2);d.set(L.subarray(o,o+n),0);d.set(R.subarray(o,o+n),n);const ad=new AudioData({format:'f32-planar',sampleRate:ac.rate,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(o/ac.rate*1e6),data:d});aenc.encode(ad);ad.close();if(aenc.encodeQueueSize>64)await new Promise(r=>setTimeout(r,0))}}
+ const A=offAna(buf),sr0=E.sr;E.sr=sr;resetMeters();for(const c of V.cells)c.T={};E.off=true;E.active=true;E.offT=0;
+ const n=Math.max(1,Math.floor(buf.duration*fps));let tick=performance.now();
+ for(let i=0;i<n&&!V.cancel&&!err;i++){const t=(i+1)/fps;E.offT=t;A.frame(t,1/fps);vDraw(1/fps);
+  const fr=new VideoFrame(vcv,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});venc.encode(fr,{keyFrame:i%(fps*2)===0});fr.close();V.prog=i/n;
+  if(venc.encodeQueueSize>24||performance.now()-tick>40){do{await new Promise(r=>setTimeout(r,0))}while(venc.encodeQueueSize>24);tick=performance.now()}}
+ E.off=false;E.active=false;E.sr=sr0;
+ if(V.cancel||err){try{venc.close();aenc.close()}catch(e){}V.on=false;vUi();if(err)toast('Video maken mislukt: '+(err.message||err),8000);return}
+ try{await venc.flush();await aenc.flush();mux.finalize();const nm=(($('vTitle').value.trim()||tr.name||'Peilbalk').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'Peilbalk')+' - video.mp4';addOut(new Blob([mux.target.buffer],{type:'video/mp4'}),nm,'video')}catch(e){toast('Video maken mislukt: '+(e.message||e),8000)}
+ try{venc.close();aenc.close()}catch(e){}V.on=false;vUi()}
+async function vRealtime(){await ensureCtx();selectTab('track');if(E.ab==='B'){E.ab='A';uiTrack()}resetMeters();vLayout();if(!vStart('track'))return;await playTrack(0,()=>setTimeout(vStop,600));setMon()}
 function vStop(){if(V.rec&&V.rec.state!=='inactive')V.rec.stop()}
 $('vidBtn').onclick=()=>{if(!$('dVid').open){$('dVid').show();vMods();vUi()}else $('dVid').close()};
-$('vTrack').onclick=async()=>{if(V.on){V.cancel=true;stopTrack();vStop();return}if(!E.track)return;await ensureCtx();selectTab('track');if(E.ab==='B'){E.ab='A';uiTrack()}resetMeters();vLayout();if(!vStart('track'))return;await playTrack(0,()=>setTimeout(vStop,600));setMon()};
+$('vTrack').onclick=async()=>{if(V.on){V.cancel=true;if(V.kind==='track'){stopTrack();vStop()}return}if(!E.track)return;FAST?vFast():vRealtime()};
 $('vLive').onclick=async()=>{if(V.on){vStop();return}await ensureCtx();if(!E.active)toast('De opname loopt. Start een bron (track, ingang of tab) om geluid en beeld te krijgen.',6000);vLayout();vStart('live')};
 ['vFmt','vRes'].forEach(id=>$(id).onchange=vLayout);$('vTitle').oninput=()=>{delete $('vTitle').dataset.auto;vLayout()};$('vMon').onchange=setMon;
 
@@ -178,10 +204,10 @@ $('vLive').onclick=async()=>{if(V.on){vStop();return}await ensureCtx();if(!E.act
 function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1,w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;return true}return false}
 let last=0;
 function frame(ts){requestAnimationFrame(frame);const raw=last?(ts-last)/1000:0;if(!V.on&&last&&raw<1/S.fps-.003)return;last=ts;const dt=Math.min(.1,raw);
- grab(dt);const u=(devicePixelRatio||1)*S.z;
+ if(!E.off)grab(dt);const u=(devicePixelRatio||1)*S.z;
  for(const m of LAY){if(!m.cv||m.frz)continue;fit(m.cv);const g=m.cv.getContext('2d');MT[m.t].p(g,m.cv.width,m.cv.height,m,dt,m.T,u)}
  takeTick();if(E.track){$('tTime').textContent=fmtT(tpos())+' / '+fmtT(tdur())}drawOv();
- if($('dVid').open){vDraw(dt);if(V.on){$('vStat').textContent='● '+(V.kind==='track'?'Video maken '+fmtT(tpos())+' / '+fmtT(tdur()):'Opnemen '+fmtT((performance.now()-V.t0)/1000))}else $('vStat').textContent=''}
+ if($('dVid').open){if(!E.off)vDraw(dt);if(V.on){$('vStat').textContent='● '+(V.kind==='fast'?'Video maken '+Math.round(V.prog*100)+'% · '+fmtT(E.offT)+' / '+fmtT(tdur()):V.kind==='track'?'Video maken '+fmtT(tpos())+' / '+fmtT(tdur()):'Opnemen '+fmtT((performance.now()-V.t0)/1000))}else $('vStat').textContent=''}
  if(frame.n=(frame.n||0)+1,frame.n%15===0)refreshKeys()}
 document.addEventListener('visibilitychange',()=>{document.title=document.hidden&&(V.on||RC.on)?'● Houd dit tabblad open':'Peilbalk'});
 
