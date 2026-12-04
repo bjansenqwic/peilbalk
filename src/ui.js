@@ -164,7 +164,7 @@ function vStart(kind){if(!vMime){toast('Deze browser kan geen video opnemen');re
 
 /* ===== snel video maken: offline analyse + WebCodecs, zonder af te spelen ===== */
 const FAST=!!(window.VideoEncoder&&window.AudioEncoder&&window.VideoFrame&&window.AudioData&&window.OfflineAudioContext&&window.Mp4Muxer);
-async function pickVideo(W,H){const br=W*H>1.5e6?9e6:5e6;for(const[codec,m] of [['avc1.640028','avc'],['avc1.4d0028','avc'],['avc1.420028','avc'],['vp09.00.40.08','vp9'],['vp09.00.31.08','vp9']]){const c={codec,width:W,height:H,bitrate:br,framerate:30};if(m==='avc')c.avc={format:'avc'};try{if((await VideoEncoder.isConfigSupported(c)).supported)return{c,m}}catch(e){}}return null}
+async function pickVideo(W,H){const br=W*H>1.5e6?5e6:3e6;for(const[codec,m] of [['avc1.640028','avc'],['avc1.4d0028','avc'],['avc1.420028','avc'],['vp09.00.40.08','vp9'],['vp09.00.31.08','vp9']]){const c={codec,width:W,height:H,bitrate:br,framerate:30};if(m==='avc')c.avc={format:'avc'};try{if((await VideoEncoder.isConfigSupported(c)).supported)return{c,m}}catch(e){}}return null}
 async function pickAudio(sr){for(const[codec,m] of [['mp4a.40.2','aac'],['opus','opus']])for(const rate of [sr,48000]){const c={codec,sampleRate:rate,numberOfChannels:2,bitrate:192000};try{if((await AudioEncoder.isConfigSupported(c)).supported)return{c,m,rate}}catch(e){}}return null}
 async function vFast(){const tr=E.track;await ensureCtx();takeStop();stopTrack(true);selectTab('track');if(E.ab==='B'){E.ab='A';uiTrack()}vLayout();if(!V.cells.length){toast('Kies minstens één module voor in beeld');return}
  const W=vcv.width,H=vcv.height,buf=tr.buf,sr=buf.sampleRate,fps=30,vc=await pickVideo(W,H),ac=await pickAudio(sr);
