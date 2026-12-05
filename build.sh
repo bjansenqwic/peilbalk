@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
   echo '<script id="wsrc" type="text/plain">'; cat src/core.js src/modules.js src/flat.js src/extra.js src/worker.js; echo '</script>'
   echo '<script>'; cat lib/mp4-muxer.js; echo '</script>'
   echo '<script>'; echo '{'
-  cat src/core.js src/modules.js src/flat.js src/extra.js src/engine.js src/native.js src/ui.js src/camera.js
+  cat src/core.js src/modules.js src/flat.js src/extra.js src/engine.js src/native.js src/ui.js src/tabs.js src/camera.js
   echo '}'; echo '</script>'
   echo '<script>if("serviceWorker" in navigator&&location.protocol==="https:"&&!window.Capacitor)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>'
   echo '</body></html>'

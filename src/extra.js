@@ -143,3 +143,43 @@ function peakOf(a,bh,f0,f1){let v=-200,k=0;for(let i=Math.max(1,Math.floor(f0/bh
   if(s.mot==='scroll'){const secs=+s.secs,len=lie?W:H,st=secs>12?5:secs>5?2:1;g.font=mfnt(8.5*u);for(let t=st;t<secs;t+=st){const p=len-t/secs*len;g.fillStyle=light?'rgba(20,10,5,.45)':'rgba(255,255,255,.4)';if(lie){g.fillRect(p,0,1,5*u);g.fillText('−'+t+'s',p+2*u,11*u)}else{g.fillRect(W-5*u,H-p,5*u,1)}}}
   if(T.px!=null){const x=T.px*W,y=T.py*H,f=lie?fOfX(H-y,H,fm):fOfX(x,W,fm);cross(g,W,H,u,lie?null:x,lie?y:null);readout(g,W,H,u,[fmtHz(f),noteOf(f)],x,y)}}}
 MT.spec.sch.push({k:'pkm',l:'Piekmarkering',o:[[1,'Piek aanwijzen'],[0,'Geen piekmarkering']]});
+
+/* --- oscilloscoop: L/R-banen, kleur naar frequentie, drie tekenstijlen en een statusregel --- */
+const SPECTRAAL=[[255,52,24],[255,176,32],[157,255,58]];
+function fScope2(g,W,H,m,dt,T,u){fbg(g,W,H);const s=m.s,sr=E.sr,z=+s.zoom,kan=s.kan||'lr',tek=s.tek||'zacht',thrA=s.thr!=null?Math.pow(10,s.thr/20):0;
+ const lanes=kan==='lr'?[['L',TD.L],['R',TD.R]]:kan==='l'?[['L',TD.L]]:kan==='r'?[['R',TD.R]]:[['M',SC.m]],statH=14*u,LH=(H-statH)/lanes.length;
+ if(!E.active&&!T.seen){msg(g,W,H,u,'Wacht op geluid');return}T.seen=1;
+ const NL=lanes[0][1].length,win=Math.min(Math.round(+s.win/1000*sr),NL-2),Ns=SC.m.length;
+ let back=win;if(+s.win<=50){const d=SC.m,lim=Math.min(Math.round(sr/25),NL-win-2);for(let k=0;k<lim;k++){const i=Ns-win-k;if(d[i-1]<0&&d[i]>=0){back=win+k;break}}}
+ const pal=s.kl==='effen'?null:s.kl==='banden'?[hex(C.b1),hex(C.b2),hex(C.b3)]:SPECTRAAL,A=hex(C.acc),stp=Math.max(1,Math.round(u)),spp=win/W,stats=[];
+ lanes.forEach(([lab,d],li)=>{const N=d.length,top=li*LH,mid=top+LH/2,amp=LH*.46*z,st=N-back;
+  g.fillStyle='rgba(255,255,255,.035)';for(let x=0;x<W;x+=Math.max(8*u,W/16|0))g.fillRect(x,top,1,LH);
+  for(const db of [0,-6,-12]){const a=Math.pow(10,db/20)*amp;if(a>LH*.5)continue;g.fillStyle=db===0?rgba(FL.red,.35):'rgba(255,255,255,.05)';g.fillRect(0,mid-a,W,1);g.fillRect(0,mid+a,W,1)}
+  g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,mid,W,1);if(li)g.fillStyle='rgba(255,255,255,.1)',g.fillRect(0,top,W,1);
+  const ys0=[],ys1=[],cols=[];let pk=0,ss=0;
+  for(let x=0;x<W;x+=stp){const i0=st+Math.floor(x*spp),i1=Math.max(i0+1,st+Math.floor((x+stp)*spp));let mn=0,mx=0,el=0,em=0,eh=0;
+   for(let i=i0;i<i1&&i<N;i++){const v=d[i];if(v<mn)mn=v;if(v>mx)mx=v;ss+=v*v;const a=v<0?-v:v;if(a>pk)pk=a;if(pal){const j=Ns-(N-i);el+=SC.lo[j]*SC.lo[j];em+=SC.mi[j]*SC.mi[j];eh+=SC.hi[j]*SC.hi[j]}}
+   if(i1-i0<=1){const v=d[i0]||0;mn=Math.min(0,v);mx=Math.max(0,v)}
+   let c=A;if(pal){const a=el,b=em*3,cc=eh*10,t=a+b+cc+1e-12;c=[0,1,2].map(j=>(a*pal[0][j]+b*pal[1][j]+cc*pal[2][j])/t|0)}
+   if(mx>=1||mn<=-1||thrA&&(mx>=thrA||mn<=-thrA))c=hex(FL.red);ys0.push(clamp(mid-mx*amp,top,top+LH));ys1.push(clamp(mid-mn*amp,top,top+LH));cols.push(c)}
+  stats.push([lab,20*Math.log10(pk||1e-9),10*Math.log10(ss/win||1e-12)]);
+  const n=ys0.length;
+  for(let k=0;k<n;k++){const x=k*stp,c=cols[k],y0=ys0[k],y1=ys1[k];
+   if(tek==='zacht'){g.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},.13)`;g.fillRect(x,y0-5*u,stp,y1-y0+10*u)}
+   g.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${tek==='scherp'?.14:tek==='glad'?.55:.48})`;g.fillRect(x,y0,stp,y1-y0||1)}
+  const edge=(arr)=>{g.beginPath();for(let k=0;k<n;k++)k?g.lineTo(k*stp,arr[k]):g.moveTo(0,arr[k])};
+  const lw=tek==='scherp'?1.1*u:tek==='glad'?1.4*u:1.6*u;g.lineJoin='round';
+  for(const arr of [ys0,ys1]){const seg=Math.max(2,(4*u/stp)|0);
+   for(let k=0;k<n-1;k+=seg){const c=cols[k],e=Math.min(n-1,k+seg);g.beginPath();g.moveTo(k*stp,arr[k]);for(let j=k+1;j<=e;j++)g.lineTo(j*stp,arr[j]);
+    if(tek==='zacht'){g.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},.3)`;g.lineWidth=5*u;g.stroke()}g.strokeStyle=`rgb(${Math.min(255,c[0]+50)},${Math.min(255,c[1]+50)},${Math.min(255,c[2]+50)})`;g.lineWidth=lw;g.stroke()}}
+  g.font=fnt(9*u,'600');g.fillStyle='rgba(235,235,235,.6)';g.fillText(lab,6*u,top+13*u);
+  if(s.thr!=null){const a=thrA*amp;g.setLineDash([4*u,3*u]);g.strokeStyle=FL.red;g.lineWidth=u;g.beginPath();g.moveTo(0,mid-a);g.lineTo(W,mid-a);g.moveTo(0,mid+a);g.lineTo(W,mid+a);g.stroke();g.setLineDash([])}
+  if(T.py!=null){const y=T.py*H;if(y>=top&&y<top+LH){const v=Math.abs(mid-y)/amp,db=20*Math.log10(Math.max(v,1e-5));g.fillStyle='rgba(255,255,255,.5)';g.fillRect(0,y,W,1);g.fillStyle=FL.val;g.font=mfnt(9.5*u);g.fillText(f1(db)+' dB',W-60*u,y-4*u)}}});
+ const sy=H-4*u;g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,H-statH,W,statH);g.font=mfnt(8.5*u);g.fillStyle='rgba(225,225,225,.6)';
+ let bal='';if(stats.length===2){const d=stats[0][2]-stats[1][2];bal=Math.abs(d)<.5?'IN BALANS':(d>0?'L':'R')+' +'+f1(Math.abs(d))+' dB'}
+ const txt=`${s.win} ms · ×${z}${bal?' · '+bal:''}`+stats.map(([l,p,r])=>`   ${l} ${p>-90?f1(p):'—'} / ${r>-90?f1(r):'—'}`).join('');g.fillText(txt,6*u,sy);
+ g.textAlign='right';g.fillStyle='rgba(225,225,225,.4)';g.fillText('piek / rms',W-6*u,sy);g.textAlign='left'}
+{const prev=MT.scope.p;MT.scope.p=(g,W,H,m,dt,T,u)=>isFlat()?fScope2(g,W,H,m,dt,T,u):prev(g,W,H,m,dt,T,u)}
+MT.scope.sch.splice(1,1,{k:'kl',l:'Kleur',f:1,o:[['spectraal','Naar frequentie'],['banden','Themakleuren'],['effen','Effen']]});
+MT.scope.sch.push({k:'kan',l:'Kanalen',f:1,o:[['lr','L+R'],['m','Mono'],['l','L'],['r','R']]},{k:'tek',l:'Tekenstijl',f:1,o:[['zacht','Zacht'],['glad','Glad'],['scherp','Scherp']]});
+MT.scope.help+=' <b>Kanalen</b>: L en R onder elkaar, mono, of één kant. <b>Tekenstijl</b>: Zacht (met gloed), Glad of Scherp. Onderin zie je per kanaal piek en rms over het venster, en of links en rechts in balans zijn. <b>Naar frequentie</b>: rood is laag, oranje midden, groen hoog.';

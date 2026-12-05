@@ -180,21 +180,21 @@ html[data-th=zand]{--bg:#ece5d8;--pan:#f6f1e7;--ink:#2a2219;--mut:#6f6455;--line
 @media(max-width:1480px){#liveInfo{display:none}}
 .strip #pTrack>*{flex:none}
 .strip .ovw{flex:1 1 160px!important;width:auto;min-width:120px;max-width:420px}
-@media(max-width:760px){.strip{flex-wrap:wrap}.strip .right{margin-left:0}}
+@media(max-width:760px){.strip{flex-wrap:wrap;padding:.45rem .6rem;gap:.45rem}.strip .brand{font-size:0;gap:0}.strip .live{flex:1 1 auto;display:flex;gap:.45rem}.strip #liveInfo{display:none}.strip #pTrack{order:4;flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none}.strip .b{padding:0 .65rem}.strip #pTrack::-webkit-scrollbar{display:none}.strip .right{order:3;margin-left:0;flex:none}.strip #fsBtn{display:none}.strip .ovw{min-width:90px!important}}
 .ws{padding:0 1rem 2rem}
 .empty{color:var(--mut);max-width:70ch;margin:1.2rem 0}
 .row.bar .mod{flex:0 0 var(--w);min-width:140px;height:100%;border:0;border-radius:0;background:var(--well);box-shadow:none;overflow:hidden}
 .row.bar .mod .disp{position:absolute;inset:0;margin:0;border-radius:0;box-shadow:none}
 .row.bar .mod .mh{position:absolute;left:0;right:0;top:0;height:1.85rem;z-index:4;background:linear-gradient(180deg,var(--face1),var(--face2));border-bottom:1px solid rgba(0,0,0,.6);transform:translateY(-100%);transition:transform .14s ease;padding:0 .2rem 0 .6rem;text-transform:none;letter-spacing:0;font-size:.82rem}
-.row.bar .mod.th .mh,.row.bar .mod.sel .mh,.row.bar .mod .mh:focus-within{transform:none}
+.row.bar .mod.th .mh,.row.bar .mod .mh:focus-within{transform:none}
 .row.bar .mod .mh b{font-weight:600}
 .row.bar .mod .mh b[contenteditable=true]{outline:1px solid var(--acc);padding:0 .3rem;border-radius:3px;background:var(--well)}
 .row.bar .mod .mf{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:.25rem;gap:2px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82) 40%);opacity:0;transition:opacity .14s ease;pointer-events:none}
 .row.bar .mod:hover .mf,.row.bar .mod.sel .mf,.row.bar .mod .mf:focus-within{opacity:1;pointer-events:auto}
-@media (hover:none){.row.bar .mod .mf{opacity:1;pointer-events:auto}}
+@media (hover:none){.row.bar .mod.sel .mf{opacity:1;pointer-events:auto}.row.bar .mod:not(.sel) .mf{opacity:0!important;pointer-events:none}.row.bar .mod .mh{display:none}}
 .row.bar .mod .k{min-height:1.7rem;font-size:.74rem;padding:0 .45rem;background:rgba(30,32,37,.92);color:#e6e9ee}
 .row.bar .mod .k.on{color:#fff}
-.row.bar .mod.sel{outline:2px solid var(--acc);outline-offset:-2px}
+.row.bar .mod.sel{outline:2px solid var(--acc);outline-offset:-2px;box-shadow:0 0 0 1px var(--acc),0 0 22px -6px var(--acc)}
 .row.bar .mod.hw::before,.row.bar .mod.hw::after{display:none}
 .row.bar .mod .rz{z-index:5;width:7px}
 .row.bar .add{flex:0 0 3rem;min-height:0;height:100%;border:0;border-radius:0;background:#0b0c0f;color:#6b7079}
@@ -252,24 +252,84 @@ button,.b,.k,select,summary,.ovw,.srcsw button,.seg button{touch-action:manipula
 @media(hover:none){.b:hover:not(:disabled){border-color:var(--line)}.menu .dev:hover{background:transparent}}
 #menu:not([hidden]){animation:pbPop .16s cubic-bezier(.2,.9,.3,1.1)}
 dialog[open]{animation:pbPop .2s cubic-bezier(.2,.9,.3,1.05)}
-#toast{transition:transform .28s cubic-bezier(.2,.9,.3,1.1),opacity .2s ease}
+#toast{transition:transform .28s cubic-bezier(.2,.9,.3,1.1),opacity .2s ease;border-radius:14px;background:rgba(24,25,29,.92);color:#f2f2f3;border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 30px -12px rgba(0,0,0,.6)}#toast:not(.show){opacity:0}
 @keyframes pbPop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
-#cam{position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center}#cam[hidden]{display:none}
-#camCv{max-width:100%;max-height:100%;width:auto;height:auto;touch-action:none;cursor:ns-resize}
-#cam .camtop{position:absolute;top:max(.6rem,env(safe-area-inset-top));left:.6rem;right:.6rem;display:flex;align-items:center;gap:.6rem;justify-content:space-between}
-#camTime{color:#ff4a3d;font:600 1rem ui-monospace,monospace;text-shadow:0 1px 3px #000}
-#cam .camctl{position:absolute;left:50%;bottom:max(.8rem,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem .7rem;padding:.55rem .7rem;border-radius:1.2rem;background:rgba(20,20,22,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:calc(100% - 1.2rem)}
-#cam .seg{display:inline-flex;background:rgba(255,255,255,.08);border-radius:.7rem;padding:2px}
-#cam .seg button{border:0;background:transparent;color:#ddd;padding:.45rem .65rem;border-radius:.55rem;font-size:.85rem;min-height:2.2rem}
-#cam .seg button[aria-pressed=true]{background:var(--acc,#ec8a5c);color:#111}
-#cam .b{background:rgba(255,255,255,.12);color:#eee;border-color:transparent}
-#camIn{max-width:11rem}
-#camRec{width:3.6rem;height:3.6rem;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle,#ff3b30 58%,transparent 60%);cursor:pointer;transition:transform .15s,background .2s}
-#camRec:active{transform:scale(.92)}#camRec.on{background:radial-gradient(circle,#ff3b30 0,#ff3b30 34%,transparent 36%);animation:camPulse 1.2s ease-in-out infinite}
-@keyframes camPulse{50%{box-shadow:0 0 0 8px rgba(255,59,48,.25)}}
-#cam .camhint{position:absolute;top:max(3.6rem,calc(env(safe-area-inset-top) + 3rem));left:50%;transform:translateX(-50%);color:rgba(255,255,255,.6);font-size:.8rem;pointer-events:none}
-html.camon #menu{z-index:80}
-#cam.rec .camctl>:not(#camRec),#cam.rec .camhint{display:none}#cam.rec .camctl{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* ===== v3: tabbladen, kaarten, editor ===== */
+:root{--r:14px;--r2:10px;--sh:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -18px rgba(0,0,0,.55)}
+body{-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+.top{backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.b{border-radius:var(--r2);background:linear-gradient(180deg,color-mix(in srgb,var(--pan) 92%,#fff 8%),var(--pan));font-weight:500}
+.brand{font-weight:700;letter-spacing:-.02em}.brand i{border-radius:4px;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 0 14px -2px var(--acc)}
+.tabbar{position:relative;z-index:19;flex:none;display:flex;gap:.25rem;padding:.45rem 1rem;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tabbar button{position:relative;display:inline-flex;align-items:center;gap:.5rem;border:0;background:transparent;color:var(--mut);padding:.5rem .9rem;border-radius:999px;cursor:pointer;font-weight:500;white-space:nowrap;transition:background .2s,color .2s}
+.tabbar button svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-selected=true]{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--ink)}
+.tabbar button[aria-selected=true] svg{stroke:var(--acc)}
+.tabbar .dot{position:absolute;top:.35rem;right:.45rem;width:.5rem;height:.5rem;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--bg)}
+.app{height:100vh;height:100dvh;min-height:0}.barwrap,.strip{flex:none}.barwrap{position:relative}.app.onder .barwrap{position:relative}
+.ws{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:1rem 1rem 3rem;width:100%}.page{max-width:1200px;margin:0 auto;width:100%}
+.page{display:grid;gap:1rem;animation:pbPage .22s ease-out}
+@keyframes pbPage{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(180deg,color-mix(in srgb,var(--pan) 96%,#fff 4%),var(--pan));border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.1rem;box-shadow:var(--sh);display:grid;gap:.8rem}
+.card.flash{animation:pbFlash 1s ease-out}@keyframes pbFlash{0%{box-shadow:0 0 0 2px var(--acc)}100%{box-shadow:var(--sh)}}
+.ch{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap}.ch h3{margin:0;font-size:1rem;font-weight:650;letter-spacing:-.01em}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:.4rem;min-height:2.3rem;padding:0 .85rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:500;font-size:.92rem;transition:background .15s,border-color .15s,transform .12s}
+.chip:hover{border-color:var(--mut)}.chip.cur{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 4px 14px -6px var(--acc)}
+.chip.off{opacity:.55}.chip .tick{font-style:normal;width:1rem;height:1rem;border-radius:5px;border:1.5px solid currentColor;display:inline-grid;place-items:center;font-size:.7rem;line-height:1}
+.chip.big{min-height:2.7rem;padding:0 1.1rem}.chip.warn{color:var(--warn,#ff5a5a)}
+.chip.pre{padding:0;gap:0;overflow:hidden}.chip.pre button{border:0;background:transparent;color:inherit;min-height:2.3rem;padding:0 .4rem 0 .85rem;cursor:pointer;font:inherit}.chip.pre .x{padding:0 .7rem 0 .4rem;color:var(--mut)}
+.inl{display:inline-flex;gap:.35rem;align-items:center}.inl input{min-height:2.3rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);padding:0 .9rem;width:9.5rem;color:var(--ink)}
+.ed{display:grid;gap:.9rem}.modchips{padding-bottom:.2rem;border-bottom:1px solid var(--line)}
+.edhead{display:flex;gap:.7rem;align-items:center}.edname{font:650 1.15rem/1.2 Geist,system-ui,sans-serif;background:transparent;border:0;border-bottom:1px dashed transparent;color:var(--ink);padding:.15rem 0;flex:1;min-width:6rem}.edname:hover,.edname:focus{border-bottom-color:var(--line);outline:0}
+.edtype{font-size:.8rem;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:.15rem .6rem}
+.edsec{display:grid;gap:.55rem}.edsec h4{margin:.2rem 0 0;font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--mut);font-weight:600}
+.opt{display:grid;grid-template-columns:10rem minmax(0,1fr);gap:.4rem 1rem;align-items:center}.opt .ol{font-size:.92rem;color:var(--ink)}
+.ed .seg{display:inline-flex;flex-wrap:wrap;gap:3px;padding:3px;border-radius:12px;background:var(--bg);border:1px solid var(--line);justify-self:start}
+.ed .seg button{min-height:2.1rem;padding:0 .75rem;border-radius:9px;color:var(--mut);font-size:.88rem}
+.ed .seg button.cur{background:var(--pan);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 2px 8px -3px rgba(0,0,0,.6),inset 0 -2px 0 var(--acc)}
+.edhelp{font-size:.88rem;color:var(--mut)}.edhelp summary{cursor:pointer;color:var(--ink);font-weight:500}.edhelp div{padding-top:.4rem;max-width:75ch}
+.addg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.55rem}
+.addc{display:grid;gap:.2rem;text-align:left;padding:.75rem .85rem;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;transition:border-color .15s,transform .15s}
+.addc:hover{border-color:var(--acc);transform:translateY(-1px)}.addc b{font-weight:600}.addc small{color:var(--mut);font-size:.8rem;line-height:1.35}
+.radios{display:grid;gap:.4rem}.radio{display:flex;align-items:center;gap:.6rem;padding:.55rem .75rem;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
+.radio.cur{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.radio input{accent-color:var(--acc)}.radio em{margin-left:auto;font-style:normal;font-size:.75rem;color:var(--acc)}
+.switch{display:flex;align-items:center;gap:.7rem;cursor:pointer}.switch input{position:absolute;opacity:0}.switch i{width:2.6rem;height:1.5rem;border-radius:999px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.switch i::after{content:'';position:absolute;top:3px;left:3px;width:1.1rem;height:1.1rem;border-radius:50%;background:#fff;transition:transform .22s cubic-bezier(.3,1.3,.5,1)}.switch input:checked+i{background:var(--acc)}.switch input:checked+i::after{transform:translateX(1.1rem)}
+.switch small{color:var(--mut)}
+.banner{border:1px solid color-mix(in srgb,var(--acc) 50%,var(--line));background:color-mix(in srgb,var(--acc) 10%,var(--bg));border-radius:12px;padding:.8rem .9rem;display:grid;gap:.6rem;font-size:.92rem}
+.wide{width:100%;justify-content:flex-start}
+.vgrid{padding:0}
+/* camera als tab */
+html[data-tab=cam] .barwrap{display:none}
+.camstage{position:relative;background:#000;border-radius:18px;overflow:hidden;height:min(66vh,calc(100dvh - 19rem));min-height:260px;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh)}
+.camstage.full{position:fixed;inset:0;height:auto;border-radius:0;z-index:70}
+#camCv{max-width:100%;max-height:100%;touch-action:none;cursor:ns-resize}
+.camstage .camtop{position:absolute;top:max(.6rem,env(safe-area-inset-top));left:.7rem;right:.7rem;display:flex;align-items:center;gap:.5rem}
+.camstage .grow{flex:1}#camTime{color:#ff4a3d;font:600 1rem "Geist Mono",ui-monospace,monospace;text-shadow:0 1px 3px #000}
+.camstage .b{background:rgba(20,20,22,.55);color:#fff;border-color:rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);min-width:2.5rem}
+.camctl{justify-self:center;display:flex;align-items:center;gap:.8rem;padding:.45rem .6rem;border-radius:999px;background:rgba(18,18,20,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1)}
+.camctl .seg{display:inline-flex;background:rgba(255,255,255,.08);border:0;border-radius:999px;padding:3px}
+.camctl .seg button{border:0;background:transparent;color:#ddd;min-height:2.1rem;padding:0 .7rem;border-radius:999px;font-size:.82rem}
+.camctl .seg button[aria-pressed=true]{background:#fff;color:#111}
+#camRec{width:3.4rem;height:3.4rem;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle,#ff3b30 58%,transparent 61%);cursor:pointer;transition:transform .15s;flex:none}
+#camRec:active{transform:scale(.92)}#camRec.on{background:radial-gradient(circle,#ff3b30 0,#ff3b30 33%,transparent 35%);animation:camPulse 1.2s ease-in-out infinite}
+@keyframes camPulse{50%{box-shadow:0 0 0 9px rgba(255,59,48,.25)}}
+.camstage .camhint{position:absolute;top:3.4rem;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.65);font-size:.8rem;pointer-events:none;white-space:nowrap}
+.camstage.rec .camhint{display:none}html.camfull .camctl{position:fixed;left:50%;transform:translateX(-50%);bottom:max(.8rem,env(safe-area-inset-bottom));z-index:71}html.camfull.camrec .camctl>:not(#camRec){display:none}html.camfull.camrec .camctl{background:transparent;border-color:transparent}
+/* mobiel: tabbalk onderaan */
+@media(max-width:760px){
+ .tabbar{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:40;justify-content:space-around;padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom));border-top:1px solid var(--line);border-bottom:0;gap:0}
+ .tabbar button{flex-direction:column;gap:.15rem;padding:.35rem .2rem;border-radius:12px;font-size:.68rem;flex:1;min-width:0}
+ .tabbar button svg{width:1.4rem;height:1.4rem}
+ .tabbar .dot{right:calc(50% - 1.1rem);top:.25rem}
+ .ws{padding:.75rem .75rem calc(5.5rem + env(safe-area-inset-bottom))}
+ .opt{grid-template-columns:1fr}.card{padding:.9rem}
+ .camstage{height:calc(100dvh - 19rem);border-radius:14px}
+ .camstage .camctl{gap:.5rem;padding:.35rem .45rem}.camstage .seg button{padding:0 .55rem}
+ #toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))!important}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -280,7 +340,7 @@ html.camon #menu{z-index:80}
   <div class="edge" id="edge" title="Sleep om de hoogte te wijzigen · dubbelklik om in te klappen"></div>
 </div>
 <header class="top strip" id="strip">
-  <button class="b fold" id="foldBtn" title="Balk in- of uitklappen (dubbelklik ook op de rand onder de balk)" aria-label="Balk inklappen">▴</button>
+  <button class="b fold" id="foldBtn" title="Balk in- of uitklappen" aria-label="Balk inklappen">▴</button>
   <div class="brand"><i></i>Peilbalk</div>
   <div class="live" role="group" aria-label="Live geluid">
     <div class="srcsw" id="srcSw" data-side="int">
@@ -303,62 +363,20 @@ html.camon #menu{z-index:80}
   </div>
   <div class="sp right">
     <button class="b" id="mono" aria-pressed="false" title="Mono-check (toets M)">Mono</button>
-    <button class="b" id="camBtn" title="Filmen met de camera, met de analyzerbalk in beeld">📷 Camera</button><button class="b" id="vidBtn">Video maken</button>
-    <button class="b" id="presetBtn" aria-haspopup="menu">Presets ▾</button>
     <button class="b" id="fsBtn" title="Volledig scherm (Ctrl+Shift+F)" aria-label="Volledig scherm">⛶</button>
-    <button class="b" id="setBtn" aria-label="Instellingen" title="Instellingen">⚙</button>
   </div>
 </header>
-<div class="ws">
-<section class="outs" id="outsS" hidden><h2>Opnames en video's</h2><div class="og" id="outs"></div></section>
-
-<p class="empty" id="wsHint">Kies <b>Intern</b> om te analyseren wat er op deze computer speelt, <b>Extern</b> voor een microfoon of gekoppeld apparaat, of open een track. Ga met de muis naar de bovenrand van een module voor de titelbalk, en eroverheen voor de toetsen.</p>
-</div>
-</div>
-<div id="cam" hidden>
- <canvas id="camCv"></canvas>
- <div class="camtop"><button class="b" id="camX" aria-label="Sluiten">✕</button><span id="camTime"></span><button class="b" id="camFlip" hidden title="Voor- of achtercamera">⟲ Draai camera</button></div>
- <div class="camctl">
-  <div class="seg" id="camPos" title="Plek van de balk (of sleep de balk)"><button data-y="0">Boven</button><button data-y="0.5">Midden</button><button data-y="1">Onder</button></div>
-  <div class="seg" id="camSz" title="Hoogte van de balk"><button data-z="1">Klein</button><button data-z="2">Normaal</button><button data-z="3">Groot</button></div>
-  <button id="camRec" aria-label="Opnemen"></button>
-  <select class="b" id="camIn" title="Geluidsingang (bijv. je geluidskaart)"></select>
-  <button class="b" id="camModsBtn">Modules</button>
- </div>
- <div class="camhint">Sleep de balk om hem te verplaatsen</div>
-</div>
-<div id="toast" role="status"></div>
-<div class="menu" id="menu" hidden></div>
-
-<dialog id="dSet">
-  <div class="dh"><h2>Instellingen</h2><button class="ib" data-close aria-label="Sluiten">✕</button></div>
-  <div class="tabs" role="tablist"><button role="tab" data-tab="alg" aria-selected="true">Algemeen</button><button role="tab" data-tab="wrg" aria-selected="false">Weergave</button><button role="tab" data-tab="ond" aria-selected="false">Onderhoud</button></div>
-  <div class="db sgrid" data-pane="alg">
-    <label class="f">Positie van de balk<select id="sPos"><option value="boven">Boven</option><option value="onder">Onder</option></select></label>
-    <label class="f">Framerate<select id="sFps"><option value="30">30 fps</option><option value="60">60 fps</option><option value="120">120 fps</option></select></label>
-    <label class="f">True-peak limiet<select id="sTp"><option value="-1">−1 dBTP (streaming)</option><option value="-2">−2 dBTP (lossy veilig)</option><option value="-0.1">−0,1 dBTP</option></select></label>
-    <label class="f">A/B-volume<select id="sAbm"><option value="1">Gelijk volume (op LUFS)</option><option value="0">Origineel volume</option></select></label>
-    <label class="f">Afvlakking analyzers <span class="num" id="mV"></span><input type="range" id="sSm" min="0" max="0.9" step="0.05"></label>
-  </div>
-  <div class="db sgrid" data-pane="wrg" hidden>
-    <label class="f">Kleurthema<select id="sTh"><option value="systeem">Systeem volgen (licht/donker)</option><option value="grijs">Grijs</option><option value="nacht">Nacht</option><option value="grafiet">Grafiet</option><option value="oceaan">Oceaan</option><option value="bos">Bos</option><option value="aubergine">Aubergine</option><option value="studio">Studio (licht)</option><option value="zand">Zand (licht)</option><option value="eigen">Eigen thema…</option></select></label>
-    <label class="f">Weergavezoom <span class="num" id="zV"></span><input type="range" id="sZ" min="1" max="2" step="0.1"></label>
-    <label class="f">Hoogte balk <span class="num" id="hV"></span><input type="range" id="sH" min="120" max="900" step="10"></label>
-    <label class="f">Stijl van de modules<select id="sLook"><option value="plat">Plat (standaard)</option><option value="hw">Hardware (glas, VU-wijzerplaat, bandrecorder)</option></select></label>
-    <label class="f">Hints bij toetsen<select id="sHints"><option value="0">Uit</option><option value="1">Aan</option></select></label>
-    <div class="f" id="ctBox" style="grid-column:1/-1" hidden><span>Eigen thema</span><div class="ctg" id="ctg"></div></div>
-  </div>
-  <div class="db" data-pane="ond" hidden>
-    <div class="row2b"><button class="b" id="mRst">Standaardlayout herstellen</button><button class="b" id="mPre">Eigen presets wissen</button><button class="b" id="mAll">Alle instellingen wissen</button></div>
-    <div class="row2b" id="appRow"><a class="b" id="apkLink" href="https://github.com/bjansenqwic/peilbalk/releases/latest/download/Peilbalk.apk">Android-app downloaden (APK)</a><button class="b" id="updBtn" hidden>Controleer op updates</button></div>
-    <p class="small" id="appNote">De Android-app kan ook het geluid van andere apps (Spotify, YouTube) analyseren. Installeren: open de APK op je telefoon en sta installeren uit deze bron toe.</p>
-    <p class="small" style="margin:0">Instellingen, layouts en presets worden alleen in deze browser bewaard. Sneltoetsen: spatie afspelen · ← → spoelen · B A/B · M mono · Delete module verwijderen · Ctrl+D dupliceren · Ctrl+R hernoemen · Ctrl+, instellingen · Ctrl+Shift+F volledig scherm.</p>
-  </div>
-</dialog>
-
-<dialog id="dVid">
-  <div class="dh"><h2>Video maken</h2><button class="ib" data-close aria-label="Sluiten">✕</button></div>
-  <div class="vgrid">
+<nav class="tabbar" id="tabbar" role="tablist" aria-label="Functies"><button role="tab" data-tab="ana" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M9 20V4M14 20v-7M19 20V8"/></svg><span>Analyse</span></button><button role="tab" data-tab="vid" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg><span>Video</span></button><button role="tab" data-tab="cam" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10.5H4z"/><circle cx="12" cy="13.5" r="3.4"/></svg><span>Camera</span></button><button role="tab" data-tab="out" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 13l2 2 4-4"/></svg><span>Opnames</span><i class="dot" id="outDot" hidden></i></button><button role="tab" data-tab="set" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span>Instellingen</span><i class="dot" id="setDot" hidden></i></button></nav>
+<div class="ws" id="ws">
+<section class="page" data-page="ana">
+  <div class="card" id="srcCard"><div class="ch"><h3>Bron</h3><span class="small" id="srcState"></span></div><div id="srcPanel"></div></div>
+  <div class="card" id="edAnaCard"><div class="ch"><h3>Module</h3><span class="small">Tik op een module om hem in te stellen</span></div><div class="ed" id="edAna"></div></div>
+  <div class="card" id="addCard"><div class="ch"><h3>Module toevoegen</h3></div><div class="addg" id="addGrid"></div></div>
+  <div class="card" id="preCard"><div class="ch"><h3>Balk-presets</h3></div><div id="preBox"></div></div>
+  <p class="empty" id="wsHint">Kies <b>Intern</b> om te analyseren wat er speelt, <b>Extern</b> voor een microfoon of geluidskaart, of open een track.</p>
+</section>
+<section class="page" data-page="vid" hidden>
+  <div class="card"><div class="ch"><h3>Video maken</h3><span class="small">Van een hele track of live, met de modules die je kiest</span></div><div class="vgrid">
     <div class="vprev"><canvas id="vcv" width="1920" height="1080"></canvas></div>
     <div style="display:grid;gap:.75rem;align-content:start">
       <label class="f">Titel in beeld<input type="text" id="vTitle" placeholder="Naam van de track"></label>
@@ -369,13 +387,63 @@ html.camon #menu{z-index:80}
       </div>
       <label class="small" style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" id="vMon" checked> Meeluisteren tijdens het maken</label>
       <button class="b on" id="vTrack">▶ Hele track opnemen</button>
-      <button class="b rec" id="vLive">● Live opnemen</button><button class="b" id="vCam">📷 Filmen met camera en balk</button>
+      <button class="b rec" id="vLive">● Live opnemen</button>
       <div class="num small" id="vStat" aria-live="polite"></div>
       <div id="vOut" hidden></div>
       <p class="small" id="vNote" style="margin:0"></p>
     </div>
   </div>
-</dialog>
+</div>
+</section>
+<section class="page" data-page="cam" hidden>
+  <div class="camstage" id="cam">
+   <canvas id="camCv"></canvas>
+   <div class="camtop"><span id="camTime"></span><span class="grow"></span><button class="b" id="camFlip" hidden title="Voor- of achtercamera" aria-label="Draai camera">⟲</button><button class="b" id="camFull" title="Volledig scherm" aria-label="Volledig scherm">⛶</button></div>
+   <div class="camhint">Sleep de balk naar elke plek</div>
+  </div>
+   <div class="camctl" id="camCtl">
+    <div class="seg" id="camPos" title="Plek van de balk (of sleep de balk)"><button data-y="0">Boven</button><button data-y="0.5">Midden</button><button data-y="1">Onder</button></div>
+    <button id="camRec" aria-label="Opnemen"></button>
+    <div class="seg" id="camSz" title="Hoogte van de balk"><button data-z="1">S</button><button data-z="2">M</button><button data-z="3">L</button></div>
+   </div>
+  <div class="card"><div class="ch"><h3>Geluidsingang</h3></div><select class="b wide" id="camIn" title="Geluidsingang (bijv. je geluidskaart)"></select></div>
+  <div class="card"><div class="ch"><h3>Modules in de camerabalk</h3></div><div class="ed" id="edCam"></div></div>
+</section>
+<section class="page" data-page="out" hidden>
+  <div class="card" id="outsS"><div class="ch"><h3>Opnames en video's</h3></div><p class="small" id="outsEmpty">Nog niets opgenomen. Video's en opnames verschijnen hier.</p><div class="og" id="outs"></div></div>
+</section>
+<section class="page" data-page="set" hidden>
+  <div class="card" id="updBox" hidden></div>
+  <div class="card"><div class="ch"><h3>Algemeen</h3></div><div class="db sgrid">
+    <label class="f">Positie van de balk<select id="sPos"><option value="boven">Boven</option><option value="onder">Onder</option></select></label>
+    <label class="f">Framerate<select id="sFps"><option value="30">30 fps</option><option value="60">60 fps</option><option value="120">120 fps</option></select></label>
+    <label class="f">True-peak limiet<select id="sTp"><option value="-1">−1 dBTP (streaming)</option><option value="-2">−2 dBTP (lossy veilig)</option><option value="-0.1">−0,1 dBTP</option></select></label>
+    <label class="f">A/B-volume<select id="sAbm"><option value="1">Gelijk volume (op LUFS)</option><option value="0">Origineel volume</option></select></label>
+    <label class="f">Afvlakking analyzers <span class="num" id="mV"></span><input type="range" id="sSm" min="0" max="0.9" step="0.05"></label>
+  </div>
+  </div>
+  <div class="card"><div class="ch"><h3>Weergave</h3></div><div class="db sgrid">
+    <label class="f">Kleurthema<select id="sTh"><option value="systeem">Systeem volgen (licht/donker)</option><option value="grijs">Grijs</option><option value="nacht">Nacht</option><option value="grafiet">Grafiet</option><option value="oceaan">Oceaan</option><option value="bos">Bos</option><option value="aubergine">Aubergine</option><option value="studio">Studio (licht)</option><option value="zand">Zand (licht)</option><option value="eigen">Eigen thema…</option></select></label>
+    <label class="f">Weergavezoom <span class="num" id="zV"></span><input type="range" id="sZ" min="1" max="2" step="0.1"></label>
+    <label class="f">Hoogte balk <span class="num" id="hV"></span><input type="range" id="sH" min="120" max="900" step="10"></label>
+    <label class="f">Stijl van de modules<select id="sLook"><option value="plat">Plat (standaard)</option><option value="hw">Hardware (glas, VU-wijzerplaat, bandrecorder)</option></select></label>
+    <label class="f">Hints bij toetsen<select id="sHints"><option value="0">Uit</option><option value="1">Aan</option></select></label>
+    <div class="f" id="ctBox" style="grid-column:1/-1" hidden><span>Eigen thema</span><div class="ctg" id="ctg"></div></div>
+  </div>
+  </div>
+  <div class="card"><div class="ch"><h3>App en onderhoud</h3></div><div class="db">
+    <div class="row2b"><button class="b" id="mRst">Standaardlayout herstellen</button><button class="b" id="mPre">Eigen presets wissen</button><button class="b" id="mAll">Alle instellingen wissen</button></div>
+    <div class="row2b" id="appRow"><a class="b" id="apkLink" href="https://github.com/bjansenqwic/peilbalk/releases/latest/download/Peilbalk.apk">Android-app downloaden (APK)</a><button class="b" id="updBtn" hidden>Controleer op updates</button></div>
+    <p class="small" id="appNote">De Android-app kan ook het geluid van andere apps (Spotify, YouTube) analyseren. Installeren: open de APK op je telefoon en sta installeren uit deze bron toe.</p>
+    <p class="small" style="margin:0">Instellingen, layouts en presets worden alleen in deze browser bewaard. Sneltoetsen: spatie afspelen · ← → spoelen · B A/B · M mono · Delete module verwijderen · Ctrl+D dupliceren · Ctrl+R hernoemen · Ctrl+, instellingen · Ctrl+Shift+F volledig scherm.</p>
+  </div>
+</div>
+</section>
+</div>
+</div>
+<div id="toast" role="status"></div>
+<div class="menu" id="menu" hidden></div>
+
 <script id="wsrc" type="text/plain">
 /* ===== basis ===== */
 const $=id=>document.getElementById(id),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -804,7 +872,7 @@ const PRE={Masteren:['loud','spec','hist','img','sgram','vu'],Mixen:['spec','sgr
 const FL={bg:'#262626',grid:'rgba(255,255,255,.055)',grid2:'rgba(255,255,255,.11)',lab:'rgba(205,205,205,.55)',val:'#e9e9e9',track:'#3a3a3a',green:'#2fe34f',yellow:'#e4e322',orange:'#f0a020',red:'#e8251f'};
 const isFlat=()=>S.look!=='hw';
 const shade=(hc,f)=>{const[r,g2,b]=hex(hc);return`rgb(${Math.min(255,r*f)|0},${Math.min(255,g2*f)|0},${Math.min(255,b*f)|0})`};
-function fbg(g,W,H){g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle=FL.bg;g.fillRect(0,0,W,H);g.textAlign='left';g.textBaseline='alphabetic';g.lineCap='butt';g.lineJoin='miter';g.setLineDash([])}
+function fbg(g,W,H){g.globalAlpha=1;g.globalCompositeOperation='source-over';const k=W+'x'+H;if(fbg.k!==k||!fbg.c){fbg.k=k;const c=fbg.c=mkCanvas(W,H),x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#202126');gr.addColorStop(1,'#141518');x.fillStyle=gr;x.fillRect(0,0,W,H);const rg=x.createRadialGradient(W/2,-H*.2,0,W/2,-H*.2,Math.max(W,H)*.9);rg.addColorStop(0,'rgba(255,255,255,.05)');rg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=rg;x.fillRect(0,0,W,H)}g.drawImage(fbg.c,0,0);g.textAlign='left';g.textBaseline='alphabetic';g.lineCap='butt';g.lineJoin='miter';g.setLineDash([])}
 function fCorner(g,W,u,t){g.font=fnt(9.5*u);g.fillStyle=FL.lab;g.textAlign='right';g.fillText(t,W-6*u,12*u);g.textAlign='left'}
 function fFreqGrid(g,W,H,fm,u,ax,bot){if(ax==='keys')return fgrid(g,W,H,fm,u,ax);g.font=mfnt(9*u);
  for(const f of [20,30,40,50,60,70,80,90,100,200,300,400,500,600,700,800,900,1000,2000,3000,4000,5000,6000,7000,8000,9000,10000,20000]){if(f>=fm*.98||f<=20)continue;const x=xOfF(f,W,fm),maj=[50,100,500,1000,5000,10000].includes(f);g.fillStyle=maj?FL.grid2:FL.grid;g.fillRect(x,0,1,bot);
@@ -816,8 +884,12 @@ function fSpec(g,W,H,m,dt,T,u){const s=m.s;if(s.ref==='verschil')return paintSpe
  fFreqGrid(g,W,H,fm,u,s.ax,bot);g.font=mfnt(8.5*u);for(let d=Math.floor(dT/6)*6;d>dB;d-=6){const y=Math.round(yOf(d)),maj=d%12===0;g.fillStyle=maj?FL.grid2:FL.grid;g.fillRect(0,y,W,1);if(maj&&y>22*u&&y<bot-8*u&&(bot-top>150*u||d%24===0)){g.fillStyle=FL.lab;g.textAlign='right';g.fillText(d===0?'0':'−'+Math.abs(d),W-3*u,y-2*u);g.textAlign='left'}}
  const bh=E.sr/8192,strp=s.sty==='strepen',heat=+s.heat,step=Math.max(1,Math.round((strp?5:1)*u)),main=s.ch==='lr'?'L':'M',sec=s.ch==='lr'?'R':s.ch==='ms'?'S':null;
  const ys=curve(FD[main],bh,W,step,fm,tilt);
- for(let k=0;k<ys.length;k++){const y=yOf(ys[k]),t=1-(y-top)/(bot-top);g.fillStyle=heat?lutC(LUT.heat,t):shade(C.acc,.7+.42*t);g.fillRect(k*step,y,strp?step-Math.max(1,u):step,bot-y)}
- if(!strp){g.beginPath();for(let k=0;k<ys.length;k++){const y=yOf(ys[k]);k?g.lineTo(k*step,y):g.moveTo(0,y)}g.strokeStyle=heat?'rgba(255,255,255,.55)':shade(C.acc,1.35);g.lineWidth=Math.max(1,u);g.lineJoin='round';g.stroke()}
+ if(heat||strp){for(let k=0;k<ys.length;k++){const y=yOf(ys[k]),t=1-(y-top)/(bot-top);g.fillStyle=heat?lutC(LUT.heat,t):shade(C.acc,.7+.42*t);g.fillRect(k*step,y,strp?step-Math.max(1,u):step,bot-y)}}
+ if(!strp){const hg=g.createLinearGradient(0,0,W,0);hg.addColorStop(0,shade(C.acc,1.1));hg.addColorStop(.45,shade(C.acc,1.25));hg.addColorStop(.8,C.acc2);hg.addColorStop(1,shade(C.acc2,1.2));
+  const path=()=>{g.beginPath();g.moveTo(0,bot);for(let k=0;k<ys.length;k++)g.lineTo(k*step,yOf(ys[k]));g.lineTo(W,bot);g.closePath()};
+  if(!heat){path();g.globalAlpha=.85;g.fillStyle=hg;g.fill();g.globalAlpha=1;const vg=g.createLinearGradient(0,top,0,bot);vg.addColorStop(0,'rgba(18,19,22,0)');vg.addColorStop(.6,'rgba(18,19,22,.25)');vg.addColorStop(1,'rgba(18,19,22,.7)');g.fillStyle=vg;g.fill()}
+  g.beginPath();for(let k=0;k<ys.length;k++){const y=yOf(ys[k]);k?g.lineTo(k*step,y):g.moveTo(0,y)}g.lineJoin='round';g.lineCap='round';
+  g.strokeStyle=heat?'rgba(255,255,255,.55)':hg;g.globalAlpha=.22;g.lineWidth=6*u;g.stroke();g.globalAlpha=.5;g.lineWidth=3*u;g.stroke();g.globalAlpha=1;g.strokeStyle=heat?'rgba(255,255,255,.8)':'rgba(255,255,255,.62)';g.lineWidth=Math.max(1,.9*u);g.stroke();g.lineCap='butt'}
  if(sec){const y2=curve(FD[sec],bh,W,2*u,fm,tilt);g.beginPath();y2.forEach((v,k)=>k?g.lineTo(k*2*u,yOf(v)):g.moveTo(0,yOf(v)));g.strokeStyle=C.acc2;g.lineWidth=1.3*u;g.stroke()}
  if(+s.pk){const p=curve(PK[main],bh,W,2*u,fm,tilt);g.beginPath();p.forEach((v,k)=>k?g.lineTo(k*2*u,yOf(v)):g.moveTo(0,yOf(v)));g.strokeStyle='rgba(255,255,255,.32)';g.lineWidth=u;g.stroke()}
  const showRef=s.ref!=='uit'&&E.ref&&E.ref.an,src=srcAvg(s);
@@ -838,7 +910,7 @@ function fScope(g,W,H,m,dt,T,u){fbg(g,W,H);const s=m.s,sr=E.sr,d=SC.m,N=d.length
   if(i1-i0<=1){const v=d[i0]||0;mn=Math.min(0,v);mx=Math.max(0,v)}
   let c=A;if(bands){const a=el,b=em*3,cc=eh*10,t=a+b+cc+1e-12;c=[0,1,2].map(j=>(a*B1[j]+b*B2[j]+cc*B3[j])/t|0)}
   const over=mx>=1||mn<=-1||thrA&&(mx>=thrA||mn<=-thrA),col=over?hex(FL.red):c,y0=clamp(mid-mx*amp,0,H),y1=clamp(mid-mn*amp,0,H);
-  g.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},.5)`;g.fillRect(x,y0,stp,mid-y0);g.fillRect(x,mid,stp,y1-mid);g.fillStyle=`rgb(${col[0]},${col[1]},${col[2]})`;g.fillRect(x,y0,stp,1.4*u);g.fillRect(x,y1-1.4*u,stp,1.4*u)}
+  g.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},.16)`;g.fillRect(x,y0-3*u,stp,6*u);g.fillRect(x,y1-3*u,stp,6*u);g.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},.42)`;g.fillRect(x,y0,stp,mid-y0);g.fillRect(x,mid,stp,y1-mid);g.fillStyle=`rgb(${Math.min(255,col[0]+40)},${Math.min(255,col[1]+40)},${Math.min(255,col[2]+40)})`;g.fillRect(x,y0,stp,1.4*u);g.fillRect(x,y1-1.4*u,stp,1.4*u)}
  if(s.thr!=null){const a=thrA*amp;g.setLineDash([4*u,3*u]);g.strokeStyle=FL.red;g.lineWidth=u;g.beginPath();g.moveTo(0,mid-a);g.lineTo(W,mid-a);g.moveTo(0,mid+a);g.lineTo(W,mid+a);g.stroke();g.setLineDash([]);g.fillStyle=FL.red;g.fillText('drempel '+f1(s.thr)+' dB',6*u,mid-a-3*u)}
  if(T.py!=null){const y=T.py*H,v=Math.abs(mid-y)/amp,db=20*Math.log10(Math.max(v,1e-5));g.fillStyle='rgba(255,255,255,.5)';g.fillRect(0,y,W,1);g.fillStyle=FL.val;g.font=mfnt(9.5*u);g.fillText(f1(db)+' dB · Ctrl-klik vastzetten',6*u,y-4*u)}}
 
@@ -861,7 +933,7 @@ function fVU(g,W,H,m,dt,T,u){const s=m.s;if(s.st!=='naald'){paintVU(g,W,H,m,dt,T
 /* luidheid: groot getal links, horizontale balken rechts */
 function fLoud(g,W,H,m,dt,T,u){fbg(g,W,H);const t=S.tgt,tp=S.tp,I=LM.i,over=isFinite(I)&&I>t+.05;
  const LW=Math.min(W*.3,190*u),narrow=W<330*u;
- g.font=fnt(10*u);g.fillStyle=FL.lab;g.fillText('Geïntegreerd',8*u,16*u);const big=clamp(Math.min(LW/3.6,H/4.8),16*u,44*u);g.font=fnt(big);g.fillStyle=over?FL.red:FL.val;g.fillText(f1(I),8*u,16*u+big*1.02);
+ g.font=fnt(10*u);g.fillStyle=FL.lab;g.fillText('Geïntegreerd',8*u,16*u);const big=clamp(Math.min(LW/3.6,H/4.8),16*u,44*u);g.font=fnt(big,'600');g.save();g.shadowColor=over?FL.red:rgba(C.acc,.55);g.shadowBlur=14*u;g.fillStyle=over?FL.red:FL.val;g.fillText(f1(I),8*u,16*u+big*1.02);g.restore();
  const vw=g.measureText(f1(I)).width;g.font=fnt(9*u);g.fillStyle=over?FL.red:FL.lab;g.fillText('LUFS',12*u+vw,16*u+big);
  if(isFinite(I)){g.font=fnt(9*u);g.fillStyle=over?FL.red:FL.lab;const dlu=I-t;g.fillText((Math.abs(dlu)<.05?'precies op':f1(Math.abs(dlu))+' LU '+(dlu>0?'boven':'onder'))+' je doel van '+f1(t,0),8*u,16*u+big+15*u)}
  const kv=(lab,val,red,yy)=>{g.font=fnt(10*u);g.fillStyle=FL.lab;g.fillText(lab,8*u,yy);g.font=mfnt(11*u,'500');g.fillStyle=red?FL.red:FL.val;g.fillText(val,8*u+42*u,yy)};
@@ -872,7 +944,7 @@ function fLoud(g,W,H,m,dt,T,u){fbg(g,W,H);const t=S.tgt,tp=S.tp,I=LM.i,over=isFi
  const grad=(x0,x1)=>{const gr=g.createLinearGradient(xs(lo),0,xs(hi),0);gr.addColorStop(0,FL.green);gr.addColorStop(clamp((-12-lo)/(hi-lo),0,1),FL.green);gr.addColorStop(clamp((-4-lo)/(hi-lo),0,1),FL.yellow);gr.addColorStop(clamp((0-lo)/(hi-lo),0,1),FL.orange);gr.addColorStop(1,FL.red);return gr};
  rows.forEach((r,i)=>{const y=top+i*rh+(rh-bh)/2;if(!r){g.fillStyle=FL.grid2;g.fillRect(X0-30*u,top+i*rh+rh/2,BW+30*u,1);return}
   g.font=fnt(10*u);g.fillStyle=FL.lab;g.textAlign='right';g.fillText(r[0],X0-8*u,y+bh*.8);g.textAlign='left';
-  const bar=(v,yy,hh)=>{g.fillStyle=FL.track;g.fillRect(X0,yy,BW,hh);if(!isFinite(v))return;const x=xs(v);if(r[2]==='int'){const xt=xs(t);g.fillStyle=FL.green;g.fillRect(X0,yy,Math.min(x,xt)-X0,hh);if(x>xt){g.fillStyle=FL.red;g.fillRect(xt,yy,x-xt,hh)}g.fillStyle='#fff';g.fillRect(xt-u,yy-2*u,2*u,hh+4*u)}else{g.fillStyle=grad();g.fillRect(X0,yy,x-X0,hh)}};
+  const seg=(yy,hh,x0,x1)=>{g.fillStyle='rgba(16,17,20,.55)';for(let sx=X0+3*u;sx<x1;sx+=3*u)if(sx>x0)g.fillRect(sx,yy,Math.max(1,.7*u),hh)};const bar=(v,yy,hh)=>{g.fillStyle='rgba(255,255,255,.06)';rrect(g,X0,yy,BW,hh,Math.min(hh/2,3*u));g.fill();if(!isFinite(v))return;const x=xs(v);g.save();rrect(g,X0,yy,BW,hh,Math.min(hh/2,3*u));g.clip();if(r[2]==='int'){const xt=xs(t);g.fillStyle=FL.green;g.fillRect(X0,yy,Math.min(x,xt)-X0,hh);if(x>xt){g.fillStyle=FL.red;g.fillRect(xt,yy,x-xt,hh)}}else{g.fillStyle=grad();g.fillRect(X0,yy,x-X0,hh)}seg(yy,hh,X0,x);g.restore();const gc=x>xs(0)?FL.red:x>xs(-4)?FL.yellow:FL.green;g.fillStyle=rgba(gc,.35);g.fillRect(x-3*u,yy-2*u,4*u,hh+4*u);g.fillStyle='#fff';g.fillRect(x-u,yy,1.5*u,hh);if(r[2]==='int'){const xt=xs(t);g.fillStyle='#fff';g.fillRect(xt-u,yy-3*u,2*u,hh+6*u)}};
   let val;if(r[2]==='pk'){const h2=bh*.45;bar(r[1][0],y,h2);bar(r[1][1],y+bh-h2,h2);val=Math.max(r[1][0],r[1][1]);for(const[pv,yy] of [[r[1][0],y],[r[1][1],y+bh-h2]])if(isFinite(pv)){g.fillStyle='#fff';g.fillRect(xs(pv),yy-u,1.5*u,h2+2*u)}}else{bar(r[1],y,bh);val=r[1]}
   const red=r[2]==='int'?over:r[2]==='tp'?val>tp:r[2]==='pk'?val>-.3:val>t+1;g.font=mfnt(10.5*u,'500');g.fillStyle=red?FL.red:FL.val;g.textAlign='right';g.fillText(val>-90?f1(val):'—',W-6*u,y+bh*.85);g.textAlign='left'})}
 
@@ -882,7 +954,7 @@ function fHist(g,W,H,m,dt,T,u){fbg(g,W,H);const s=m.s,t=S.tgt,tr=E.kind==='track
  let arr,n,off=0;if(tr){arr=s.meas==='moment'?HI.trm:HI.tr;n=arr.length}else{arr=s.meas==='moment'?HI.livem:HI.live;n=(+s.win)*600;off=arr.length-n}
  const step=Math.max(1,Math.round(u)),pts=[];for(let x=0;x<W;x+=step){const a=Math.floor(x/W*n)+off,b=Math.max(a+1,Math.floor((x+step)/W*n)+off);let v=-Infinity;for(let i=Math.max(0,a);i<b&&i<arr.length;i++){const q=arr[i];if(q>v)v=q}pts.push(isFinite(v)&&v>=lo?v:null)}
  const gr=g.createLinearGradient(0,bot,0,top),st=v=>clamp((v-lo)/(hi-lo),0,1);gr.addColorStop(0,'#174a3c');gr.addColorStop(st(t-16),'#228b5b');gr.addColorStop(st(t-8),'#7fbd3e');gr.addColorStop(st(t-3),'#e2b52a');gr.addColorStop(st(t),'#ef6a2a');gr.addColorStop(st(t+2),FL.red);gr.addColorStop(1,FL.red);
- g.fillStyle=gr;g.beginPath();let pen=false,lx=0;pts.forEach((v,i)=>{const x=i*step;if(v===null){if(pen){g.lineTo(lx,bot);g.closePath();pen=false}return}if(!pen){g.moveTo(x,bot);pen=true}g.lineTo(x,y(v));lx=x+step});if(pen){g.lineTo(lx,bot);g.closePath()}g.fill();
+ g.fillStyle=gr;g.beginPath();let pen=false,lx=0;pts.forEach((v,i)=>{const x=i*step;if(v===null){if(pen){g.lineTo(lx,bot);g.closePath();pen=false}return}if(!pen){g.moveTo(x,bot);pen=true}g.lineTo(x,y(v));lx=x+step});if(pen){g.lineTo(lx,bot);g.closePath()}g.globalAlpha=.9;g.fill();g.globalAlpha=1;{g.beginPath();let pn=false;pts.forEach((v,i)=>{const x=i*step;if(v===null){pn=false;return}pn?g.lineTo(x,y(v)):g.moveTo(x,y(v));pn=true});g.strokeStyle=gr;g.lineJoin='round';g.globalAlpha=.3;g.lineWidth=5*u;g.stroke();g.globalAlpha=1;g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=Math.max(1,u);g.stroke()}
  {const tpa=tr?HI.trp:HI.livep;if(tpa)for(let x=0;x<W;x+=step){const a=Math.floor(x/W*n)+off,b=Math.max(a+1,Math.floor((x+step)/W*n)+off);let v=-Infinity;for(let i=Math.max(0,a);i<b&&i<tpa.length;i++){const q=tpa[i];if(q>v)v=q}if(!isFinite(v))continue;if(v>S.tp){g.fillStyle=FL.red;g.fillRect(x,top,step,3*u)}g.fillStyle=v>S.tp?FL.red:v>S.tp-3?FL.yellow:'rgba(255,255,255,.18)';g.fillRect(x,bot+1*u,step,2.5*u)}}
  if(isFinite(LM.i)){g.fillStyle='rgba(255,255,255,.85)';g.fillRect(0,y(LM.i),W,1.2*u);g.font=fnt(9.5*u);g.fillText('I '+f1(LM.i),5*u,y(LM.i)-3*u)}
  g.setLineDash([3*u,3*u]);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=u;g.beginPath();g.moveTo(0,y(t));g.lineTo(W,y(t));g.stroke();g.setLineDash([]);
@@ -1069,6 +1141,46 @@ function peakOf(a,bh,f0,f1){let v=-200,k=0;for(let i=Math.max(1,Math.floor(f0/bh
   if(s.mot==='scroll'){const secs=+s.secs,len=lie?W:H,st=secs>12?5:secs>5?2:1;g.font=mfnt(8.5*u);for(let t=st;t<secs;t+=st){const p=len-t/secs*len;g.fillStyle=light?'rgba(20,10,5,.45)':'rgba(255,255,255,.4)';if(lie){g.fillRect(p,0,1,5*u);g.fillText('−'+t+'s',p+2*u,11*u)}else{g.fillRect(W-5*u,H-p,5*u,1)}}}
   if(T.px!=null){const x=T.px*W,y=T.py*H,f=lie?fOfX(H-y,H,fm):fOfX(x,W,fm);cross(g,W,H,u,lie?null:x,lie?y:null);readout(g,W,H,u,[fmtHz(f),noteOf(f)],x,y)}}}
 MT.spec.sch.push({k:'pkm',l:'Piekmarkering',o:[[1,'Piek aanwijzen'],[0,'Geen piekmarkering']]});
+
+/* --- oscilloscoop: L/R-banen, kleur naar frequentie, drie tekenstijlen en een statusregel --- */
+const SPECTRAAL=[[255,52,24],[255,176,32],[157,255,58]];
+function fScope2(g,W,H,m,dt,T,u){fbg(g,W,H);const s=m.s,sr=E.sr,z=+s.zoom,kan=s.kan||'lr',tek=s.tek||'zacht',thrA=s.thr!=null?Math.pow(10,s.thr/20):0;
+ const lanes=kan==='lr'?[['L',TD.L],['R',TD.R]]:kan==='l'?[['L',TD.L]]:kan==='r'?[['R',TD.R]]:[['M',SC.m]],statH=14*u,LH=(H-statH)/lanes.length;
+ if(!E.active&&!T.seen){msg(g,W,H,u,'Wacht op geluid');return}T.seen=1;
+ const NL=lanes[0][1].length,win=Math.min(Math.round(+s.win/1000*sr),NL-2),Ns=SC.m.length;
+ let back=win;if(+s.win<=50){const d=SC.m,lim=Math.min(Math.round(sr/25),NL-win-2);for(let k=0;k<lim;k++){const i=Ns-win-k;if(d[i-1]<0&&d[i]>=0){back=win+k;break}}}
+ const pal=s.kl==='effen'?null:s.kl==='banden'?[hex(C.b1),hex(C.b2),hex(C.b3)]:SPECTRAAL,A=hex(C.acc),stp=Math.max(1,Math.round(u)),spp=win/W,stats=[];
+ lanes.forEach(([lab,d],li)=>{const N=d.length,top=li*LH,mid=top+LH/2,amp=LH*.46*z,st=N-back;
+  g.fillStyle='rgba(255,255,255,.035)';for(let x=0;x<W;x+=Math.max(8*u,W/16|0))g.fillRect(x,top,1,LH);
+  for(const db of [0,-6,-12]){const a=Math.pow(10,db/20)*amp;if(a>LH*.5)continue;g.fillStyle=db===0?rgba(FL.red,.35):'rgba(255,255,255,.05)';g.fillRect(0,mid-a,W,1);g.fillRect(0,mid+a,W,1)}
+  g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,mid,W,1);if(li)g.fillStyle='rgba(255,255,255,.1)',g.fillRect(0,top,W,1);
+  const ys0=[],ys1=[],cols=[];let pk=0,ss=0;
+  for(let x=0;x<W;x+=stp){const i0=st+Math.floor(x*spp),i1=Math.max(i0+1,st+Math.floor((x+stp)*spp));let mn=0,mx=0,el=0,em=0,eh=0;
+   for(let i=i0;i<i1&&i<N;i++){const v=d[i];if(v<mn)mn=v;if(v>mx)mx=v;ss+=v*v;const a=v<0?-v:v;if(a>pk)pk=a;if(pal){const j=Ns-(N-i);el+=SC.lo[j]*SC.lo[j];em+=SC.mi[j]*SC.mi[j];eh+=SC.hi[j]*SC.hi[j]}}
+   if(i1-i0<=1){const v=d[i0]||0;mn=Math.min(0,v);mx=Math.max(0,v)}
+   let c=A;if(pal){const a=el,b=em*3,cc=eh*10,t=a+b+cc+1e-12;c=[0,1,2].map(j=>(a*pal[0][j]+b*pal[1][j]+cc*pal[2][j])/t|0)}
+   if(mx>=1||mn<=-1||thrA&&(mx>=thrA||mn<=-thrA))c=hex(FL.red);ys0.push(clamp(mid-mx*amp,top,top+LH));ys1.push(clamp(mid-mn*amp,top,top+LH));cols.push(c)}
+  stats.push([lab,20*Math.log10(pk||1e-9),10*Math.log10(ss/win||1e-12)]);
+  const n=ys0.length;
+  for(let k=0;k<n;k++){const x=k*stp,c=cols[k],y0=ys0[k],y1=ys1[k];
+   if(tek==='zacht'){g.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},.13)`;g.fillRect(x,y0-5*u,stp,y1-y0+10*u)}
+   g.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${tek==='scherp'?.14:tek==='glad'?.55:.48})`;g.fillRect(x,y0,stp,y1-y0||1)}
+  const edge=(arr)=>{g.beginPath();for(let k=0;k<n;k++)k?g.lineTo(k*stp,arr[k]):g.moveTo(0,arr[k])};
+  const lw=tek==='scherp'?1.1*u:tek==='glad'?1.4*u:1.6*u;g.lineJoin='round';
+  for(const arr of [ys0,ys1]){const seg=Math.max(2,(4*u/stp)|0);
+   for(let k=0;k<n-1;k+=seg){const c=cols[k],e=Math.min(n-1,k+seg);g.beginPath();g.moveTo(k*stp,arr[k]);for(let j=k+1;j<=e;j++)g.lineTo(j*stp,arr[j]);
+    if(tek==='zacht'){g.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},.3)`;g.lineWidth=5*u;g.stroke()}g.strokeStyle=`rgb(${Math.min(255,c[0]+50)},${Math.min(255,c[1]+50)},${Math.min(255,c[2]+50)})`;g.lineWidth=lw;g.stroke()}}
+  g.font=fnt(9*u,'600');g.fillStyle='rgba(235,235,235,.6)';g.fillText(lab,6*u,top+13*u);
+  if(s.thr!=null){const a=thrA*amp;g.setLineDash([4*u,3*u]);g.strokeStyle=FL.red;g.lineWidth=u;g.beginPath();g.moveTo(0,mid-a);g.lineTo(W,mid-a);g.moveTo(0,mid+a);g.lineTo(W,mid+a);g.stroke();g.setLineDash([])}
+  if(T.py!=null){const y=T.py*H;if(y>=top&&y<top+LH){const v=Math.abs(mid-y)/amp,db=20*Math.log10(Math.max(v,1e-5));g.fillStyle='rgba(255,255,255,.5)';g.fillRect(0,y,W,1);g.fillStyle=FL.val;g.font=mfnt(9.5*u);g.fillText(f1(db)+' dB',W-60*u,y-4*u)}}});
+ const sy=H-4*u;g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,H-statH,W,statH);g.font=mfnt(8.5*u);g.fillStyle='rgba(225,225,225,.6)';
+ let bal='';if(stats.length===2){const d=stats[0][2]-stats[1][2];bal=Math.abs(d)<.5?'IN BALANS':(d>0?'L':'R')+' +'+f1(Math.abs(d))+' dB'}
+ const txt=`${s.win} ms · ×${z}${bal?' · '+bal:''}`+stats.map(([l,p,r])=>`   ${l} ${p>-90?f1(p):'—'} / ${r>-90?f1(r):'—'}`).join('');g.fillText(txt,6*u,sy);
+ g.textAlign='right';g.fillStyle='rgba(225,225,225,.4)';g.fillText('piek / rms',W-6*u,sy);g.textAlign='left'}
+{const prev=MT.scope.p;MT.scope.p=(g,W,H,m,dt,T,u)=>isFlat()?fScope2(g,W,H,m,dt,T,u):prev(g,W,H,m,dt,T,u)}
+MT.scope.sch.splice(1,1,{k:'kl',l:'Kleur',f:1,o:[['spectraal','Naar frequentie'],['banden','Themakleuren'],['effen','Effen']]});
+MT.scope.sch.push({k:'kan',l:'Kanalen',f:1,o:[['lr','L+R'],['m','Mono'],['l','L'],['r','R']]},{k:'tek',l:'Tekenstijl',f:1,o:[['zacht','Zacht'],['glad','Glad'],['scherp','Scherp']]});
+MT.scope.help+=' <b>Kanalen</b>: L en R onder elkaar, mono, of één kant. <b>Tekenstijl</b>: Zacht (met gloed), Glad of Scherp. Onderin zie je per kanaal piek en rms over het venster, en of links en rechts in balans zijn. <b>Naar frequentie</b>: rood is laag, oranje midden, groen hoog.';
 /* ===== render-worker: één segment van de video analyseren, tekenen en coderen ===== */
 const WSTATE={};
 self.onmessage=async ev=>{const d=ev.data;try{
@@ -3431,7 +3543,7 @@ const PRE={Masteren:['loud','spec','hist','img','sgram','vu'],Mixen:['spec','sgr
 const FL={bg:'#262626',grid:'rgba(255,255,255,.055)',grid2:'rgba(255,255,255,.11)',lab:'rgba(205,205,205,.55)',val:'#e9e9e9',track:'#3a3a3a',green:'#2fe34f',yellow:'#e4e322',orange:'#f0a020',red:'#e8251f'};
 const isFlat=()=>S.look!=='hw';
 const shade=(hc,f)=>{const[r,g2,b]=hex(hc);return`rgb(${Math.min(255,r*f)|0},${Math.min(255,g2*f)|0},${Math.min(255,b*f)|0})`};
-function fbg(g,W,H){g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle=FL.bg;g.fillRect(0,0,W,H);g.textAlign='left';g.textBaseline='alphabetic';g.lineCap='butt';g.lineJoin='miter';g.setLineDash([])}
+function fbg(g,W,H){g.globalAlpha=1;g.globalCompositeOperation='source-over';const k=W+'x'+H;if(fbg.k!==k||!fbg.c){fbg.k=k;const c=fbg.c=mkCanvas(W,H),x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#202126');gr.addColorStop(1,'#141518');x.fillStyle=gr;x.fillRect(0,0,W,H);const rg=x.createRadialGradient(W/2,-H*.2,0,W/2,-H*.2,Math.max(W,H)*.9);rg.addColorStop(0,'rgba(255,255,255,.05)');rg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=rg;x.fillRect(0,0,W,H)}g.drawImage(fbg.c,0,0);g.textAlign='left';g.textBaseline='alphabetic';g.lineCap='butt';g.lineJoin='miter';g.setLineDash([])}
 function fCorner(g,W,u,t){g.font=fnt(9.5*u);g.fillStyle=FL.lab;g.textAlign='right';g.fillText(t,W-6*u,12*u);g.textAlign='left'}
 function fFreqGrid(g,W,H,fm,u,ax,bot){if(ax==='keys')return fgrid(g,W,H,fm,u,ax);g.font=mfnt(9*u);
  for(const f of [20,30,40,50,60,70,80,90,100,200,300,400,500,600,700,800,900,1000,2000,3000,4000,5000,6000,7000,8000,9000,10000,20000]){if(f>=fm*.98||f<=20)continue;const x=xOfF(f,W,fm),maj=[50,100,500,1000,5000,10000].includes(f);g.fillStyle=maj?FL.grid2:FL.grid;g.fillRect(x,0,1,bot);
@@ -3443,8 +3555,12 @@ function fSpec(g,W,H,m,dt,T,u){const s=m.s;if(s.ref==='verschil')return paintSpe
  fFreqGrid(g,W,H,fm,u,s.ax,bot);g.font=mfnt(8.5*u);for(let d=Math.floor(dT/6)*6;d>dB;d-=6){const y=Math.round(yOf(d)),maj=d%12===0;g.fillStyle=maj?FL.grid2:FL.grid;g.fillRect(0,y,W,1);if(maj&&y>22*u&&y<bot-8*u&&(bot-top>150*u||d%24===0)){g.fillStyle=FL.lab;g.textAlign='right';g.fillText(d===0?'0':'−'+Math.abs(d),W-3*u,y-2*u);g.textAlign='left'}}
  const bh=E.sr/8192,strp=s.sty==='strepen',heat=+s.heat,step=Math.max(1,Math.round((strp?5:1)*u)),main=s.ch==='lr'?'L':'M',sec=s.ch==='lr'?'R':s.ch==='ms'?'S':null;
  const ys=curve(FD[main],bh,W,step,fm,tilt);
- for(let k=0;k<ys.length;k++){const y=yOf(ys[k]),t=1-(y-top)/(bot-top);g.fillStyle=heat?lutC(LUT.heat,t):shade(C.acc,.7+.42*t);g.fillRect(k*step,y,strp?step-Math.max(1,u):step,bot-y)}
- if(!strp){g.beginPath();for(let k=0;k<ys.length;k++){const y=yOf(ys[k]);k?g.lineTo(k*step,y):g.moveTo(0,y)}g.strokeStyle=heat?'rgba(255,255,255,.55)':shade(C.acc,1.35);g.lineWidth=Math.max(1,u);g.lineJoin='round';g.stroke()}
+ if(heat||strp){for(let k=0;k<ys.length;k++){const y=yOf(ys[k]),t=1-(y-top)/(bot-top);g.fillStyle=heat?lutC(LUT.heat,t):shade(C.acc,.7+.42*t);g.fillRect(k*step,y,strp?step-Math.max(1,u):step,bot-y)}}
+ if(!strp){const hg=g.createLinearGradient(0,0,W,0);hg.addColorStop(0,shade(C.acc,1.1));hg.addColorStop(.45,shade(C.acc,1.25));hg.addColorStop(.8,C.acc2);hg.addColorStop(1,shade(C.acc2,1.2));
+  const path=()=>{g.beginPath();g.moveTo(0,bot);for(let k=0;k<ys.length;k++)g.lineTo(k*step,yOf(ys[k]));g.lineTo(W,bot);g.closePath()};
+  if(!heat){path();g.globalAlpha=.85;g.fillStyle=hg;g.fill();g.globalAlpha=1;const vg=g.createLinearGradient(0,top,0,bot);vg.addColorStop(0,'rgba(18,19,22,0)');vg.addColorStop(.6,'rgba(18,19,22,.25)');vg.addColorStop(1,'rgba(18,19,22,.7)');g.fillStyle=vg;g.fill()}
+  g.beginPath();for(let k=0;k<ys.length;k++){const y=yOf(ys[k]);k?g.lineTo(k*step,y):g.moveTo(0,y)}g.lineJoin='round';g.lineCap='round';
+  g.strokeStyle=heat?'rgba(255,255,255,.55)':hg;g.globalAlpha=.22;g.lineWidth=6*u;g.stroke();g.globalAlpha=.5;g.lineWidth=3*u;g.stroke();g.globalAlpha=1;g.strokeStyle=heat?'rgba(255,255,255,.8)':'rgba(255,255,255,.62)';g.lineWidth=Math.max(1,.9*u);g.stroke();g.lineCap='butt'}
  if(sec){const y2=curve(FD[sec],bh,W,2*u,fm,tilt);g.beginPath();y2.forEach((v,k)=>k?g.lineTo(k*2*u,yOf(v)):g.moveTo(0,yOf(v)));g.strokeStyle=C.acc2;g.lineWidth=1.3*u;g.stroke()}
  if(+s.pk){const p=curve(PK[main],bh,W,2*u,fm,tilt);g.beginPath();p.forEach((v,k)=>k?g.lineTo(k*2*u,yOf(v)):g.moveTo(0,yOf(v)));g.strokeStyle='rgba(255,255,255,.32)';g.lineWidth=u;g.stroke()}
  const showRef=s.ref!=='uit'&&E.ref&&E.ref.an,src=srcAvg(s);
@@ -3465,7 +3581,7 @@ function fScope(g,W,H,m,dt,T,u){fbg(g,W,H);const s=m.s,sr=E.sr,d=SC.m,N=d.length
   if(i1-i0<=1){const v=d[i0]||0;mn=Math.min(0,v);mx=Math.max(0,v)}
   let c=A;if(bands){const a=el,b=em*3,cc=eh*10,t=a+b+cc+1e-12;c=[0,1,2].map(j=>(a*B1[j]+b*B2[j]+cc*B3[j])/t|0)}
   const over=mx>=1||mn<=-1||thrA&&(mx>=thrA||mn<=-thrA),col=over?hex(FL.red):c,y0=clamp(mid-mx*amp,0,H),y1=clamp(mid-mn*amp,0,H);
-  g.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},.5)`;g.fillRect(x,y0,stp,mid-y0);g.fillRect(x,mid,stp,y1-mid);g.fillStyle=`rgb(${col[0]},${col[1]},${col[2]})`;g.fillRect(x,y0,stp,1.4*u);g.fillRect(x,y1-1.4*u,stp,1.4*u)}
+  g.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},.16)`;g.fillRect(x,y0-3*u,stp,6*u);g.fillRect(x,y1-3*u,stp,6*u);g.fillStyle=`rgba(${col[0]},${col[1]},${col[2]},.42)`;g.fillRect(x,y0,stp,mid-y0);g.fillRect(x,mid,stp,y1-mid);g.fillStyle=`rgb(${Math.min(255,col[0]+40)},${Math.min(255,col[1]+40)},${Math.min(255,col[2]+40)})`;g.fillRect(x,y0,stp,1.4*u);g.fillRect(x,y1-1.4*u,stp,1.4*u)}
  if(s.thr!=null){const a=thrA*amp;g.setLineDash([4*u,3*u]);g.strokeStyle=FL.red;g.lineWidth=u;g.beginPath();g.moveTo(0,mid-a);g.lineTo(W,mid-a);g.moveTo(0,mid+a);g.lineTo(W,mid+a);g.stroke();g.setLineDash([]);g.fillStyle=FL.red;g.fillText('drempel '+f1(s.thr)+' dB',6*u,mid-a-3*u)}
  if(T.py!=null){const y=T.py*H,v=Math.abs(mid-y)/amp,db=20*Math.log10(Math.max(v,1e-5));g.fillStyle='rgba(255,255,255,.5)';g.fillRect(0,y,W,1);g.fillStyle=FL.val;g.font=mfnt(9.5*u);g.fillText(f1(db)+' dB · Ctrl-klik vastzetten',6*u,y-4*u)}}
 
@@ -3488,7 +3604,7 @@ function fVU(g,W,H,m,dt,T,u){const s=m.s;if(s.st!=='naald'){paintVU(g,W,H,m,dt,T
 /* luidheid: groot getal links, horizontale balken rechts */
 function fLoud(g,W,H,m,dt,T,u){fbg(g,W,H);const t=S.tgt,tp=S.tp,I=LM.i,over=isFinite(I)&&I>t+.05;
  const LW=Math.min(W*.3,190*u),narrow=W<330*u;
- g.font=fnt(10*u);g.fillStyle=FL.lab;g.fillText('Geïntegreerd',8*u,16*u);const big=clamp(Math.min(LW/3.6,H/4.8),16*u,44*u);g.font=fnt(big);g.fillStyle=over?FL.red:FL.val;g.fillText(f1(I),8*u,16*u+big*1.02);
+ g.font=fnt(10*u);g.fillStyle=FL.lab;g.fillText('Geïntegreerd',8*u,16*u);const big=clamp(Math.min(LW/3.6,H/4.8),16*u,44*u);g.font=fnt(big,'600');g.save();g.shadowColor=over?FL.red:rgba(C.acc,.55);g.shadowBlur=14*u;g.fillStyle=over?FL.red:FL.val;g.fillText(f1(I),8*u,16*u+big*1.02);g.restore();
  const vw=g.measureText(f1(I)).width;g.font=fnt(9*u);g.fillStyle=over?FL.red:FL.lab;g.fillText('LUFS',12*u+vw,16*u+big);
  if(isFinite(I)){g.font=fnt(9*u);g.fillStyle=over?FL.red:FL.lab;const dlu=I-t;g.fillText((Math.abs(dlu)<.05?'precies op':f1(Math.abs(dlu))+' LU '+(dlu>0?'boven':'onder'))+' je doel van '+f1(t,0),8*u,16*u+big+15*u)}
  const kv=(lab,val,red,yy)=>{g.font=fnt(10*u);g.fillStyle=FL.lab;g.fillText(lab,8*u,yy);g.font=mfnt(11*u,'500');g.fillStyle=red?FL.red:FL.val;g.fillText(val,8*u+42*u,yy)};
@@ -3499,7 +3615,7 @@ function fLoud(g,W,H,m,dt,T,u){fbg(g,W,H);const t=S.tgt,tp=S.tp,I=LM.i,over=isFi
  const grad=(x0,x1)=>{const gr=g.createLinearGradient(xs(lo),0,xs(hi),0);gr.addColorStop(0,FL.green);gr.addColorStop(clamp((-12-lo)/(hi-lo),0,1),FL.green);gr.addColorStop(clamp((-4-lo)/(hi-lo),0,1),FL.yellow);gr.addColorStop(clamp((0-lo)/(hi-lo),0,1),FL.orange);gr.addColorStop(1,FL.red);return gr};
  rows.forEach((r,i)=>{const y=top+i*rh+(rh-bh)/2;if(!r){g.fillStyle=FL.grid2;g.fillRect(X0-30*u,top+i*rh+rh/2,BW+30*u,1);return}
   g.font=fnt(10*u);g.fillStyle=FL.lab;g.textAlign='right';g.fillText(r[0],X0-8*u,y+bh*.8);g.textAlign='left';
-  const bar=(v,yy,hh)=>{g.fillStyle=FL.track;g.fillRect(X0,yy,BW,hh);if(!isFinite(v))return;const x=xs(v);if(r[2]==='int'){const xt=xs(t);g.fillStyle=FL.green;g.fillRect(X0,yy,Math.min(x,xt)-X0,hh);if(x>xt){g.fillStyle=FL.red;g.fillRect(xt,yy,x-xt,hh)}g.fillStyle='#fff';g.fillRect(xt-u,yy-2*u,2*u,hh+4*u)}else{g.fillStyle=grad();g.fillRect(X0,yy,x-X0,hh)}};
+  const seg=(yy,hh,x0,x1)=>{g.fillStyle='rgba(16,17,20,.55)';for(let sx=X0+3*u;sx<x1;sx+=3*u)if(sx>x0)g.fillRect(sx,yy,Math.max(1,.7*u),hh)};const bar=(v,yy,hh)=>{g.fillStyle='rgba(255,255,255,.06)';rrect(g,X0,yy,BW,hh,Math.min(hh/2,3*u));g.fill();if(!isFinite(v))return;const x=xs(v);g.save();rrect(g,X0,yy,BW,hh,Math.min(hh/2,3*u));g.clip();if(r[2]==='int'){const xt=xs(t);g.fillStyle=FL.green;g.fillRect(X0,yy,Math.min(x,xt)-X0,hh);if(x>xt){g.fillStyle=FL.red;g.fillRect(xt,yy,x-xt,hh)}}else{g.fillStyle=grad();g.fillRect(X0,yy,x-X0,hh)}seg(yy,hh,X0,x);g.restore();const gc=x>xs(0)?FL.red:x>xs(-4)?FL.yellow:FL.green;g.fillStyle=rgba(gc,.35);g.fillRect(x-3*u,yy-2*u,4*u,hh+4*u);g.fillStyle='#fff';g.fillRect(x-u,yy,1.5*u,hh);if(r[2]==='int'){const xt=xs(t);g.fillStyle='#fff';g.fillRect(xt-u,yy-3*u,2*u,hh+6*u)}};
   let val;if(r[2]==='pk'){const h2=bh*.45;bar(r[1][0],y,h2);bar(r[1][1],y+bh-h2,h2);val=Math.max(r[1][0],r[1][1]);for(const[pv,yy] of [[r[1][0],y],[r[1][1],y+bh-h2]])if(isFinite(pv)){g.fillStyle='#fff';g.fillRect(xs(pv),yy-u,1.5*u,h2+2*u)}}else{bar(r[1],y,bh);val=r[1]}
   const red=r[2]==='int'?over:r[2]==='tp'?val>tp:r[2]==='pk'?val>-.3:val>t+1;g.font=mfnt(10.5*u,'500');g.fillStyle=red?FL.red:FL.val;g.textAlign='right';g.fillText(val>-90?f1(val):'—',W-6*u,y+bh*.85);g.textAlign='left'})}
 
@@ -3509,7 +3625,7 @@ function fHist(g,W,H,m,dt,T,u){fbg(g,W,H);const s=m.s,t=S.tgt,tr=E.kind==='track
  let arr,n,off=0;if(tr){arr=s.meas==='moment'?HI.trm:HI.tr;n=arr.length}else{arr=s.meas==='moment'?HI.livem:HI.live;n=(+s.win)*600;off=arr.length-n}
  const step=Math.max(1,Math.round(u)),pts=[];for(let x=0;x<W;x+=step){const a=Math.floor(x/W*n)+off,b=Math.max(a+1,Math.floor((x+step)/W*n)+off);let v=-Infinity;for(let i=Math.max(0,a);i<b&&i<arr.length;i++){const q=arr[i];if(q>v)v=q}pts.push(isFinite(v)&&v>=lo?v:null)}
  const gr=g.createLinearGradient(0,bot,0,top),st=v=>clamp((v-lo)/(hi-lo),0,1);gr.addColorStop(0,'#174a3c');gr.addColorStop(st(t-16),'#228b5b');gr.addColorStop(st(t-8),'#7fbd3e');gr.addColorStop(st(t-3),'#e2b52a');gr.addColorStop(st(t),'#ef6a2a');gr.addColorStop(st(t+2),FL.red);gr.addColorStop(1,FL.red);
- g.fillStyle=gr;g.beginPath();let pen=false,lx=0;pts.forEach((v,i)=>{const x=i*step;if(v===null){if(pen){g.lineTo(lx,bot);g.closePath();pen=false}return}if(!pen){g.moveTo(x,bot);pen=true}g.lineTo(x,y(v));lx=x+step});if(pen){g.lineTo(lx,bot);g.closePath()}g.fill();
+ g.fillStyle=gr;g.beginPath();let pen=false,lx=0;pts.forEach((v,i)=>{const x=i*step;if(v===null){if(pen){g.lineTo(lx,bot);g.closePath();pen=false}return}if(!pen){g.moveTo(x,bot);pen=true}g.lineTo(x,y(v));lx=x+step});if(pen){g.lineTo(lx,bot);g.closePath()}g.globalAlpha=.9;g.fill();g.globalAlpha=1;{g.beginPath();let pn=false;pts.forEach((v,i)=>{const x=i*step;if(v===null){pn=false;return}pn?g.lineTo(x,y(v)):g.moveTo(x,y(v));pn=true});g.strokeStyle=gr;g.lineJoin='round';g.globalAlpha=.3;g.lineWidth=5*u;g.stroke();g.globalAlpha=1;g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=Math.max(1,u);g.stroke()}
  {const tpa=tr?HI.trp:HI.livep;if(tpa)for(let x=0;x<W;x+=step){const a=Math.floor(x/W*n)+off,b=Math.max(a+1,Math.floor((x+step)/W*n)+off);let v=-Infinity;for(let i=Math.max(0,a);i<b&&i<tpa.length;i++){const q=tpa[i];if(q>v)v=q}if(!isFinite(v))continue;if(v>S.tp){g.fillStyle=FL.red;g.fillRect(x,top,step,3*u)}g.fillStyle=v>S.tp?FL.red:v>S.tp-3?FL.yellow:'rgba(255,255,255,.18)';g.fillRect(x,bot+1*u,step,2.5*u)}}
  if(isFinite(LM.i)){g.fillStyle='rgba(255,255,255,.85)';g.fillRect(0,y(LM.i),W,1.2*u);g.font=fnt(9.5*u);g.fillText('I '+f1(LM.i),5*u,y(LM.i)-3*u)}
  g.setLineDash([3*u,3*u]);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=u;g.beginPath();g.moveTo(0,y(t));g.lineTo(W,y(t));g.stroke();g.setLineDash([]);
@@ -3696,6 +3812,46 @@ function peakOf(a,bh,f0,f1){let v=-200,k=0;for(let i=Math.max(1,Math.floor(f0/bh
   if(s.mot==='scroll'){const secs=+s.secs,len=lie?W:H,st=secs>12?5:secs>5?2:1;g.font=mfnt(8.5*u);for(let t=st;t<secs;t+=st){const p=len-t/secs*len;g.fillStyle=light?'rgba(20,10,5,.45)':'rgba(255,255,255,.4)';if(lie){g.fillRect(p,0,1,5*u);g.fillText('−'+t+'s',p+2*u,11*u)}else{g.fillRect(W-5*u,H-p,5*u,1)}}}
   if(T.px!=null){const x=T.px*W,y=T.py*H,f=lie?fOfX(H-y,H,fm):fOfX(x,W,fm);cross(g,W,H,u,lie?null:x,lie?y:null);readout(g,W,H,u,[fmtHz(f),noteOf(f)],x,y)}}}
 MT.spec.sch.push({k:'pkm',l:'Piekmarkering',o:[[1,'Piek aanwijzen'],[0,'Geen piekmarkering']]});
+
+/* --- oscilloscoop: L/R-banen, kleur naar frequentie, drie tekenstijlen en een statusregel --- */
+const SPECTRAAL=[[255,52,24],[255,176,32],[157,255,58]];
+function fScope2(g,W,H,m,dt,T,u){fbg(g,W,H);const s=m.s,sr=E.sr,z=+s.zoom,kan=s.kan||'lr',tek=s.tek||'zacht',thrA=s.thr!=null?Math.pow(10,s.thr/20):0;
+ const lanes=kan==='lr'?[['L',TD.L],['R',TD.R]]:kan==='l'?[['L',TD.L]]:kan==='r'?[['R',TD.R]]:[['M',SC.m]],statH=14*u,LH=(H-statH)/lanes.length;
+ if(!E.active&&!T.seen){msg(g,W,H,u,'Wacht op geluid');return}T.seen=1;
+ const NL=lanes[0][1].length,win=Math.min(Math.round(+s.win/1000*sr),NL-2),Ns=SC.m.length;
+ let back=win;if(+s.win<=50){const d=SC.m,lim=Math.min(Math.round(sr/25),NL-win-2);for(let k=0;k<lim;k++){const i=Ns-win-k;if(d[i-1]<0&&d[i]>=0){back=win+k;break}}}
+ const pal=s.kl==='effen'?null:s.kl==='banden'?[hex(C.b1),hex(C.b2),hex(C.b3)]:SPECTRAAL,A=hex(C.acc),stp=Math.max(1,Math.round(u)),spp=win/W,stats=[];
+ lanes.forEach(([lab,d],li)=>{const N=d.length,top=li*LH,mid=top+LH/2,amp=LH*.46*z,st=N-back;
+  g.fillStyle='rgba(255,255,255,.035)';for(let x=0;x<W;x+=Math.max(8*u,W/16|0))g.fillRect(x,top,1,LH);
+  for(const db of [0,-6,-12]){const a=Math.pow(10,db/20)*amp;if(a>LH*.5)continue;g.fillStyle=db===0?rgba(FL.red,.35):'rgba(255,255,255,.05)';g.fillRect(0,mid-a,W,1);g.fillRect(0,mid+a,W,1)}
+  g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,mid,W,1);if(li)g.fillStyle='rgba(255,255,255,.1)',g.fillRect(0,top,W,1);
+  const ys0=[],ys1=[],cols=[];let pk=0,ss=0;
+  for(let x=0;x<W;x+=stp){const i0=st+Math.floor(x*spp),i1=Math.max(i0+1,st+Math.floor((x+stp)*spp));let mn=0,mx=0,el=0,em=0,eh=0;
+   for(let i=i0;i<i1&&i<N;i++){const v=d[i];if(v<mn)mn=v;if(v>mx)mx=v;ss+=v*v;const a=v<0?-v:v;if(a>pk)pk=a;if(pal){const j=Ns-(N-i);el+=SC.lo[j]*SC.lo[j];em+=SC.mi[j]*SC.mi[j];eh+=SC.hi[j]*SC.hi[j]}}
+   if(i1-i0<=1){const v=d[i0]||0;mn=Math.min(0,v);mx=Math.max(0,v)}
+   let c=A;if(pal){const a=el,b=em*3,cc=eh*10,t=a+b+cc+1e-12;c=[0,1,2].map(j=>(a*pal[0][j]+b*pal[1][j]+cc*pal[2][j])/t|0)}
+   if(mx>=1||mn<=-1||thrA&&(mx>=thrA||mn<=-thrA))c=hex(FL.red);ys0.push(clamp(mid-mx*amp,top,top+LH));ys1.push(clamp(mid-mn*amp,top,top+LH));cols.push(c)}
+  stats.push([lab,20*Math.log10(pk||1e-9),10*Math.log10(ss/win||1e-12)]);
+  const n=ys0.length;
+  for(let k=0;k<n;k++){const x=k*stp,c=cols[k],y0=ys0[k],y1=ys1[k];
+   if(tek==='zacht'){g.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},.13)`;g.fillRect(x,y0-5*u,stp,y1-y0+10*u)}
+   g.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${tek==='scherp'?.14:tek==='glad'?.55:.48})`;g.fillRect(x,y0,stp,y1-y0||1)}
+  const edge=(arr)=>{g.beginPath();for(let k=0;k<n;k++)k?g.lineTo(k*stp,arr[k]):g.moveTo(0,arr[k])};
+  const lw=tek==='scherp'?1.1*u:tek==='glad'?1.4*u:1.6*u;g.lineJoin='round';
+  for(const arr of [ys0,ys1]){const seg=Math.max(2,(4*u/stp)|0);
+   for(let k=0;k<n-1;k+=seg){const c=cols[k],e=Math.min(n-1,k+seg);g.beginPath();g.moveTo(k*stp,arr[k]);for(let j=k+1;j<=e;j++)g.lineTo(j*stp,arr[j]);
+    if(tek==='zacht'){g.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},.3)`;g.lineWidth=5*u;g.stroke()}g.strokeStyle=`rgb(${Math.min(255,c[0]+50)},${Math.min(255,c[1]+50)},${Math.min(255,c[2]+50)})`;g.lineWidth=lw;g.stroke()}}
+  g.font=fnt(9*u,'600');g.fillStyle='rgba(235,235,235,.6)';g.fillText(lab,6*u,top+13*u);
+  if(s.thr!=null){const a=thrA*amp;g.setLineDash([4*u,3*u]);g.strokeStyle=FL.red;g.lineWidth=u;g.beginPath();g.moveTo(0,mid-a);g.lineTo(W,mid-a);g.moveTo(0,mid+a);g.lineTo(W,mid+a);g.stroke();g.setLineDash([])}
+  if(T.py!=null){const y=T.py*H;if(y>=top&&y<top+LH){const v=Math.abs(mid-y)/amp,db=20*Math.log10(Math.max(v,1e-5));g.fillStyle='rgba(255,255,255,.5)';g.fillRect(0,y,W,1);g.fillStyle=FL.val;g.font=mfnt(9.5*u);g.fillText(f1(db)+' dB',W-60*u,y-4*u)}}});
+ const sy=H-4*u;g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,H-statH,W,statH);g.font=mfnt(8.5*u);g.fillStyle='rgba(225,225,225,.6)';
+ let bal='';if(stats.length===2){const d=stats[0][2]-stats[1][2];bal=Math.abs(d)<.5?'IN BALANS':(d>0?'L':'R')+' +'+f1(Math.abs(d))+' dB'}
+ const txt=`${s.win} ms · ×${z}${bal?' · '+bal:''}`+stats.map(([l,p,r])=>`   ${l} ${p>-90?f1(p):'—'} / ${r>-90?f1(r):'—'}`).join('');g.fillText(txt,6*u,sy);
+ g.textAlign='right';g.fillStyle='rgba(225,225,225,.4)';g.fillText('piek / rms',W-6*u,sy);g.textAlign='left'}
+{const prev=MT.scope.p;MT.scope.p=(g,W,H,m,dt,T,u)=>isFlat()?fScope2(g,W,H,m,dt,T,u):prev(g,W,H,m,dt,T,u)}
+MT.scope.sch.splice(1,1,{k:'kl',l:'Kleur',f:1,o:[['spectraal','Naar frequentie'],['banden','Themakleuren'],['effen','Effen']]});
+MT.scope.sch.push({k:'kan',l:'Kanalen',f:1,o:[['lr','L+R'],['m','Mono'],['l','L'],['r','R']]},{k:'tek',l:'Tekenstijl',f:1,o:[['zacht','Zacht'],['glad','Glad'],['scherp','Scherp']]});
+MT.scope.help+=' <b>Kanalen</b>: L en R onder elkaar, mono, of één kant. <b>Tekenstijl</b>: Zacht (met gloed), Glad of Scherp. Onderin zie je per kanaal piek en rms over het venster, en of links en rechts in balans zijn. <b>Naar frequentie</b>: rood is laag, oranje midden, groen hoog.';
 let ctxP=null;
 function ensureCtx(){if(!ctxP)ctxP=initCtx();return ctxP.then(()=>Promise.race([E.ctx.resume().catch(()=>{}),new Promise(r=>setTimeout(r,400))]))}
 
@@ -3808,19 +3964,23 @@ async function startNative(){await ensureCtx();let r;
  uiTab();toast('Peilbalk luistert nu mee met andere apps. Start je muziek in Spotify, YouTube of een andere app.',6000)}
 function stopNative(){clearInterval(E.natTimer);if(!E.nat)return;E.nat.forEach(h=>h&&h.remove&&h.remove());E.nat=null;NP.sa.stop().catch(()=>{})}
 function silenceCheck(){if(!E.nat)return;const quiet=performance.now()-E.natLast,i=$('liveInfo');
- if(quiet>6000){if(i)i.textContent='Stil: er komt geen geluid binnen';if(!E.natWarned){E.natWarned=true;openMenu($('srcSw'),`<div style="padding:.4rem .6rem;font-weight:600">Er komt geen geluid binnen</div><div class="small" style="padding:0 .6rem .5rem;max-width:21rem">Speelt de muziek? Sommige apps, zoals <b>SoundCloud</b> en veel betaalde streamingdiensten, blokkeren dat andere apps hun geluid opnemen. Android levert dan alleen stilte. Luister in dat geval mee via de microfoon, of open het bestand zelf.</div><button data-m>Via de microfoon meeluisteren</button><button data-f>Bestand kiezen</button><button data-x>Blijven wachten</button>`,mn=>{mn.querySelector('[data-m]').onclick=()=>{closeMenu();goExt()};mn.querySelector('[data-f]').onclick=()=>{closeMenu();$('fPhone').click()};mn.querySelector('[data-x]').onclick=closeMenu})}}
- else if(E.natWarned&&quiet<1000){E.natWarned=false;uiLive()}}
+ if(quiet>6000){if(i)i.textContent='Stil: er komt geen geluid binnen';if(!E.natWarned){E.natWarned=true;srcRender();toast('Er komt geen geluid binnen. Kijk bij Analyse › Bron wat je kunt doen.',6000)}}
+ else if(E.natWarned&&quiet<1000){E.natWarned=false;uiLive();srcRender()}}
 const b64of=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(b)});
-async function dlNative(blob,name){const CH=3<<20;let uri;toast('Opslaan: '+name+'…',20000);
+async function dlNative(blob,name){if(/^(video|audio)\//.test(blob.type||'')||/\.(mp4|webm|wav|m4a)$/i.test(name))return saveGallery(blob,name);const CH=3<<20;let uri;toast('Opslaan: '+name+'…',20000);
  try{if(!blob.size)uri=(await NP.fs.writeFile({path:name,data:'',directory:'CACHE'})).uri;
   for(let o=0;o<blob.size;o+=CH){const d=await b64of(blob.slice(o,o+CH));if(!o)uri=(await NP.fs.writeFile({path:name,data:d,directory:'CACHE'})).uri;else await NP.fs.appendFile({path:name,data:d,directory:'CACHE'})}}
  catch(e){toast('Opslaan lukte niet: '+(e&&e.message||e),7000);return}
  try{const r=await NP.sa.saveDownload({uri,name,mime:blob.type||'application/octet-stream'});toast('Opgeslagen in Downloads › Peilbalk: '+name,6000);return}catch(e){}
  try{await NP.sh.share({title:name,url:uri,dialogTitle:'Bewaar of deel '+name})}catch(e){}}
+async function nativeFile(blob,name){const CH=3<<20;let uri;if(!blob.size)uri=(await NP.fs.writeFile({path:name,data:'',directory:'CACHE'})).uri;
+ for(let o=0;o<blob.size;o+=CH){const d=await b64of(blob.slice(o,o+CH));if(!o)uri=(await NP.fs.writeFile({path:name,data:d,directory:'CACHE'})).uri;else await NP.fs.appendFile({path:name,data:d,directory:'CACHE'})}return uri}
+/* video's en opnames direct in de galerij (Films/Peilbalk) of Muziek/Peilbalk */
+async function saveGallery(blob,name){toast('Opslaan in je galerij…',20000);try{const uri=await nativeFile(blob,name);await NP.sa.saveMedia({uri,name,mime:blob.type||'video/mp4'});toast((/^audio|\.wav$/i.test(blob.type+name)?'Opgeslagen in Muziek › Peilbalk: ':'Opgeslagen in je galerij: ')+name,5000)}catch(e){toast('Opslaan in de galerij lukte niet, kies zelf een plek',5000);try{const uri=await nativeFile(blob,name);await NP.sh.share({title:name,url:uri})}catch(_){}}}
 async function openShared(r){if(!r||!r.path)return;try{const b=await(await fetch(Capacitor.convertFileSrc(r.path))).blob();await loadFile(new File([b],r.name||'Gedeeld bestand',{type:b.type}),false);toast('Geopend: '+(r.name||'gedeeld bestand')+'. Tik op ▶ om af te spelen.',6000)}catch(e){toast('Gedeeld bestand openen lukte niet',6000)}}
 const GH_REPO='bjansenqwic/peilbalk';
 async function checkUpdate(manual){if(!NATIVE)return;try{const me=await NP.sa.info(),r=await fetch('https://api.github.com/repos/'+GH_REPO+'/releases/latest',{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw 0;const j=await r.json(),m=/(\d+)$/.exec(j.tag_name||''),latest=m?+m[1]:0;
-  if(latest>(+me.versionCode||0)){const a=(j.assets||[]).find(a=>/\.apk$/.test(a.name));openMenu($('setBtn'),`<div style="padding:.4rem .6rem;font-weight:600">Nieuwe versie beschikbaar</div><div class="small" style="padding:0 .6rem .5rem;max-width:20rem">Je hebt versie ${me.versionName}, de nieuwste is ${j.tag_name}. Download de APK en tik erop om bij te werken; je instellingen blijven bewaard.</div><button data-u>Download update</button><button data-x>Later</button>`,mn=>{mn.querySelector('[data-u]').onclick=()=>{closeMenu();window.open(a?a.browser_download_url:j.html_url,'_system')};mn.querySelector('[data-x]').onclick=closeMenu})}
+  if(latest>(+me.versionCode||0)){const a=(j.assets||[]).find(a=>/\.apk$/.test(a.name)),u=$('updBox');u.hidden=false;u.innerHTML=`<div class="banner"><b>Nieuwe versie beschikbaar</b> · je hebt ${me.versionName}, de nieuwste is ${j.tag_name}. Download de APK en tik erop om bij te werken; je instellingen blijven bewaard.<div class="chips"><button class="chip big" data-u>Download update</button></div></div>`;u.querySelector('[data-u]').onclick=()=>window.open(a?a.browser_download_url:j.html_url,'_system');if(!isTab('set'))$('setDot').hidden=false;if(manual)setTab('set')}
   else if(manual)toast('Je hebt de nieuwste versie ('+me.versionName+')')}catch(e){if(manual)toast('Kon niet op updates controleren')}}
 if(NATIVE){document.documentElement.classList.add('native');document.addEventListener('pointerdown',e=>{if(e.target.closest('button,.b,.k,.srcsw')&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}},{passive:true});setTimeout(async()=>{try{openShared(await NP.sa.takeShared());NP.sa.addListener('shared',openShared)}catch(e){}checkUpdate(false)},900)}
 /* ===== bestanden opslaan (ook in de online versie) ===== */
@@ -3840,9 +4000,9 @@ function wav(L,R,sr,bits){const n=L.length,bps=bits/8,ab=new ArrayBuffer(44+n*2*
  ws(0,'RIFF');v.setUint32(4,36+n*2*bps,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2*bps,true);v.setUint16(32,2*bps,true);v.setUint16(34,bits,true);ws(36,'data');v.setUint32(40,n*2*bps,true);
  let o=44;for(let i=0;i<n;i++)for(const x of [L[i],R[i]]){const s=clamp(x,-1,1);if(bits===24){const q=Math.round(s*8388607);v.setUint8(o,q&255);v.setUint8(o+1,(q>>8)&255);v.setUint8(o+2,(q>>16)&255);o+=3}else{v.setInt16(o,Math.round(s*32767),true);o+=2}}
  return new Blob([ab],{type:'audio/wav'})}
-function addOut(blob,name,kind){$('outsS').hidden=false;const url=URL.createObjectURL(blob),d=document.createElement('div');d.className='oc';const el=document.createElement(kind==='video'?'video':'audio');el.src=url;el.controls=true;if(kind==='video')el.playsInline=true;
+function addOut(blob,name,kind){$('outsEmpty').hidden=true;if(!isTab('out'))$('outDot').hidden=false;const url=URL.createObjectURL(blob),d=document.createElement('div');d.className='oc';const el=document.createElement(kind==='video'?'video':'audio');el.src=url;el.controls=true;if(kind==='video')el.playsInline=true;
  const t=document.createElement('div');t.className='t';t.textContent=name+' · '+(blob.size/1048576).toFixed(1)+' MB';const a=document.createElement('button');a.className='b on';a.textContent='Download';a.onclick=()=>dl(blob,name);
- d.append(el,t,a);$('outs').prepend(d);if(kind==='video'){const o=$('vOut');o.hidden=false;o.innerHTML='';const v=document.createElement('video');v.src=url;v.controls=true;v.playsInline=true;const tt=document.createElement('div');tt.className='t';tt.textContent=name+' · '+(blob.size/1048576).toFixed(1)+' MB';const dlb=document.createElement('button');dlb.className='b on';dlb.textContent='⬇ Download video';dlb.onclick=()=>dl(blob,name);const nt=document.createElement('div');nt.className='t';nt.textContent='Ook bewaard onderaan de pagina.';o.append(v,tt,dlb,nt);if(!$('dVid').open){$('dVid').show();vMods();vUi()}}toast((kind==='video'?'Video klaar: '+name+($('dVid').open?'':' (onderaan de pagina)'):'Opname klaar: '+name+' (onderaan de pagina)'))}
+ if(NATIVE&&kind==='video')a.textContent='Opnieuw opslaan';d.append(el,t,a);$('outs').prepend(d);if(kind==='video'){const o=$('vOut');o.hidden=false;o.innerHTML='';const v=document.createElement('video');v.src=url;v.controls=true;v.playsInline=true;const tt=document.createElement('div');tt.className='t';tt.textContent=name+' · '+(blob.size/1048576).toFixed(1)+' MB';const dlb=document.createElement('button');dlb.className='b on';dlb.textContent='⬇ Download video';dlb.onclick=()=>dl(blob,name);const nt=document.createElement('div');nt.className='t';nt.textContent=NATIVE?'Staat in je galerij en onder Opnames.':'Ook bewaard onder Opnames.';o.append(v,tt,dlb,nt)}if(NATIVE&&kind==='video'){saveGallery(blob,name);return}toast((kind==='video'?'Video klaar: '+name+' (ook onder Opnames)':'Opname klaar: '+name+' (zie Opnames)'))}
 
 /* ===== takes met tape-speler ===== */
 const TPRE={uit:{wow:0,flutter:0,sat:0,hiss:0,age:0},licht:{wow:.2,flutter:.25,sat:.3,hiss:.15,age:.2},cassette:{wow:.45,flutter:.55,sat:.55,hiss:.45,age:.55},oud:{wow:.85,flutter:.8,sat:.75,hiss:.7,age:.85}};
@@ -3902,13 +4062,13 @@ const DESC={ch:'Welke kanalen je ziet: mono (som), links/rechts of mid/side.',ax
 const descOf=(t,k)=>DESC[t+'.'+k]||DESC[k]||'';
 let dragM=null,SELM=null;
 function renderRow(){const row=$('row');row.innerHTML='';row.className='row bar';for(const m of LAY)row.append(modEl(m));
- const add=document.createElement('button');add.className='add';add.textContent='+';add.title='Module of preset toevoegen';add.setAttribute('aria-label','Module toevoegen');add.onclick=e=>addMenu(e.currentTarget);row.append(add);if(SELM&&!LAY.includes(SELM))SELM=null;markSel();setStream();save();if($('dVid').open)vMods()}
+ const add=document.createElement('button');add.className='add';add.textContent='+';add.title='Module of preset toevoegen';add.setAttribute('aria-label','Module toevoegen');add.onclick=()=>goCard('addCard');row.append(add);if(SELM&&!LAY.includes(SELM))SELM=null;markSel();setStream();save();if(isTab('vid'))vMods();renderEd()}
 function markSel(){for(const m of LAY)if(m.el)m.el.classList.toggle('sel',m===SELM)}
-function selMod(m){SELM=m;markSel()}
+function selMod(m){SELM=m;markSel();renderEd()}
 function delMod(m){const i=LAY.indexOf(m);if(i<0)return;LAY.splice(i,1);SELM=LAY[Math.min(i,LAY.length-1)]||null;renderRow()}
 function dupMod(m){const i=LAY.indexOf(m),c=newMod(m.t,JSON.parse(JSON.stringify(m.s)),m.w,m.name?m.name+' kopie':'');LAY.splice(i+1,0,c);SELM=c;renderRow()}
 function renameMod(m){const b=m.el&&m.el.querySelector('.mh b');if(!b)return;selMod(m);b.contentEditable='true';b.focus();const r=document.createRange();r.selectNodeContents(b);const s=getSelection();s.removeAllRanges();s.addRange(r);
- const done=ok=>{b.contentEditable='false';if(ok){const v=b.textContent.trim();m.name=v&&v!==MT[m.t].n?v:''}b.textContent=mName(m);save();if($('dVid').open)vMods()};
+ const done=ok=>{b.contentEditable='false';if(ok){const v=b.textContent.trim();m.name=v&&v!==MT[m.t].n?v:''}b.textContent=mName(m);save();if(isTab('vid'))vMods();renderEd()};
  b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done(true);b.blur()}if(e.key==='Escape'){done(false);b.blur()}e.stopPropagation()};b.onblur=()=>{if(b.contentEditable==='true')done(true)}}
 function modEl(m){const d=MT[m.t],el=document.createElement('section');el.className='mod'+(d.hw?' hw':'');el.style.setProperty('--w',m.w+'px');el.setAttribute('aria-label',mName(m));m.el=el;
  const pp=['scope','sgram','hist'].includes(m.t)?'<button class="ib" data-pp title="Pauze / doorgaan">❚❚</button>':'';
@@ -3922,7 +4082,7 @@ function modEl(m){const d=MT[m.t],el=document.createElement('section');el.classN
  if(m.t==='rec'){const s=document.createElement('span');s.className='src';s.dataset.src='1';mf.append(s)}
  el.querySelector('.disp').addEventListener('click',()=>{if(matchMedia('(hover:none)').matches)selMod(SELM===m?null:m)});
  const mh=el.querySelector('.mh');mh.onclick=e=>{if(e.target.closest('button'))return;selMod(m)};mh.ondblclick=e=>{if(!e.target.closest('button'))renameMod(m)};
- el.querySelector('[data-g]').onclick=e=>{selMod(m);gearMenu(m,e.currentTarget)};
+ el.querySelector('[data-g]').onclick=()=>{selMod(m);goCard('edAnaCard')};
  const ppb=el.querySelector('[data-pp]');if(ppb)ppb.onclick=()=>{m.frz=!m.frz;refreshKeys()};
  mh.ondragstart=e=>{if(mh.querySelector('[contenteditable=true]')){e.preventDefault();return}dragM=m;el.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/x-pb','1')};
  mh.ondragend=()=>{el.classList.remove('drag');dragM=null;LAY=$$('.mod',$('row')).map(x=>LAY.find(m=>m.el===x)).filter(Boolean);save()};
@@ -3937,7 +4097,7 @@ function modEl(m){const d=MT[m.t],el=document.createElement('section');el.classN
 $('row').addEventListener('pointermove',e=>{const el=e.target.closest('.mod');for(const m of LAY)if(m.el&&m.el!==el)m.el.classList.remove('th');if(!el)return;const r=el.getBoundingClientRect();el.classList.toggle('th',e.clientY-r.top<34||!!e.target.closest('.mh'))});
 $('row').addEventListener('pointerleave',()=>{for(const m of LAY)if(m.el)m.el.classList.remove('th')});
 $('row').addEventListener('pointerdown',e=>{if(!e.target.closest('.mh'))selMod(null)});
-$('row').addEventListener('contextmenu',e=>{if(e.target.closest('.mod')&&!e.target.closest('.add'))return;e.preventDefault();presetMenu({getBoundingClientRect:()=>({left:e.clientX,right:e.clientX,top:e.clientY,bottom:e.clientY})})});
+$('row').addEventListener('contextmenu',e=>{if(e.target.closest('.mod')&&!e.target.closest('.add'))return;e.preventDefault();goCard('preCard')});
 function refreshKeys(){for(const m of LAY){if(!m.el)continue;for(const b of $$('[data-k]',m.el)){const x=MT[m.t].sch.find(x=>x.k===b.dataset.k);b.textContent=optLab(m,x)}
  for(const b of $$('[data-f],[data-pp]',m.el)){b.classList.toggle('on',m.frz);if(b.dataset.pp)b.textContent=m.frz?'▶':'❚❚'}
  const r=m.el.querySelector('[data-a=rec]');if(r){r.textContent=RC.on?'■ Stop':'● Opnemen';r.classList.toggle('red',RC.on)}const mo=m.el.querySelector('[data-a=mono]');if(mo)mo.classList.toggle('on',E.mono);
@@ -3981,7 +4141,6 @@ function presetMenu(anchor){const mk=()=>'<div class="sec">Ingebouwde presets</d
   $$('[data-rm]',mn).forEach(b=>b.onclick=()=>{delete UP[b.dataset.rm];save();mn.innerHTML=mk();bind(mn)});
   mn.querySelector('[data-sv]').onclick=e=>{const box=document.createElement('div');box.innerHTML='<input type="text" aria-label="Naam" placeholder="Naam van de preset">';e.currentTarget.replaceWith(box);const i=box.firstChild;i.focus();i.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'&&i.value.trim()){UP[i.value.trim()]=LAY.map(m=>({t:m.t,w:m.w,s:m.s,n:m.name}));save();mn.innerHTML=mk();bind(mn);toast('Preset bewaard')}}}};
  openMenu(anchor,mk(),bind)}
-$('presetBtn').onclick=e=>presetMenu(e.currentTarget);
 /* inklappen en hoogte slepen */
 function setFold(f){S.fold=!!f;$('barwrap').classList.toggle('folded',S.fold);$('foldBtn').textContent=S.fold?'▾':'▴';$('foldBtn').setAttribute('aria-label',S.fold?'Balk uitklappen':'Balk inklappen');save()}
 $('foldBtn').onclick=()=>setFold(!S.fold);$('edge').ondblclick=()=>setFold(!S.fold);
@@ -3992,28 +4151,21 @@ function setSide(side){S.side=side;const sw=$('srcSw');sw.dataset.side=side;$$('
 function selectTab(k){takeStop();if(k!=='track')stopTrack(true);if(k!=='in')stopIn();if(k!=='tab')stopTab();E.kind=k;if(k==='in'&&S.side!=='ext')setSide('ext');if(k==='tab'&&S.side!=='int')setSide('int');setMon();uiLive()}
 function uiLive(){const on=S.side==='ext'?!!E.inNode:!!E.tabNode,g=$('liveGo'),i=$('liveInfo');if(!g)return;g.textContent=on?'■ Stop':'▶ Luisteren';g.classList.toggle('on',on);
  if(S.side==='ext'){const lab=E.inStream&&E.inStream.getAudioTracks()[0]?E.inStream.getAudioTracks()[0].label:'';i.textContent=on?'Luistert naar: '+(lab||'microfoon'):'Microfoon of gekoppeld apparaat';i.title=i.textContent}
- else{const lab=E.tabStream&&E.tabStream.getVideoTracks()[0]?E.tabStream.getVideoTracks()[0].label:'';i.textContent=on?'Luistert naar: '+(lab||'intern geluid'):CAN_INT?(NATIVE?'Geluid van andere apps':'Geluid van deze computer'):'Bestand of microfoon';i.title=i.textContent}}
+ else{const lab=E.tabStream&&E.tabStream.getVideoTracks()[0]?E.tabStream.getVideoTracks()[0].label:'';i.textContent=on?'Luistert naar: '+(lab||'intern geluid'):CAN_INT?(NATIVE?'Geluid van andere apps':'Geluid van deze computer'):'Bestand of microfoon';i.title=i.textContent}if(isTab('ana'))srcRender()}
 const uiIn=uiLive,uiTab=uiLive;
 /* bestand gedeeld vanuit een andere app (Android, geïnstalleerde app) */
 (async()=>{if(!/[?&]shared=1/.test(location.search)||!('caches' in self))return;try{const c=await caches.open('pb-share'),r=await c.match('shared-file');if(!r)return;const name=decodeURIComponent(r.headers.get('x-name')||'Gedeeld bestand'),b=await r.blob();await c.delete('shared-file');history.replaceState(null,'',location.pathname);await loadFile(new File([b],name,{type:b.type}),false);toast('Gedeeld bestand geopend: '+name+'. Tik op ▶ om af te spelen.',7000)}catch(e){}})();
 const IS_ANDROID=/Android/i.test(navigator.userAgent),IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,IS_STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-function phoneIntMenu(){setSide('int');openMenu($('srcSw'),`<div style="padding:.35rem .6rem .1rem;font-weight:600">Intern geluid op je telefoon</div><div class="small" style="padding:0 .6rem .45rem;max-width:21rem">Telefoons laten een website het geluid van andere apps (Spotify, YouTube) niet opnemen. Dit kan wel:</div>
- <button data-pf><b style="font-weight:500">Muziek- of videobestand kiezen</b><small>Uit Bestanden, Downloads, opnames of je galerij: wordt meteen geanalyseerd</small></button>
- <button data-pm><b style="font-weight:500">Via de microfoon</b><small>Leg je telefoon bij de speaker; Peilbalk luistert mee</small></button>
- ${IS_ANDROID?`<div class="foot">${IS_STANDALONE?'Tip: tik in een andere app op <b>Delen</b> en kies <b>Peilbalk</b>, dan opent het bestand hier.':'Tip: installeer Peilbalk (menu ⋮ → <b>App installeren</b>). Daarna kun je in andere apps op <b>Delen</b> tikken en <b>Peilbalk</b> kiezen.'}</div>`:IS_IOS?`<div class="foot">Tip voor iPhone: sla een spraakmemo of audiobestand op in <b>Bestanden</b> en kies het hier. Muziek uit Apple Music of Spotify is beveiligd en kan geen enkele app analyseren.</div>`:''}`,
- mn=>{mn.querySelector('[data-pf]').onclick=()=>{closeMenu();$('fPhone').click()};mn.querySelector('[data-pm]').onclick=()=>{closeMenu();goExt()}})}
+function phoneIntMenu(){setSide('int');setTab('ana');srcRender()}
 async function goInt(){if(!CAN_INT){phoneIntMenu();return}setSide('int');selectTab('tab');await startTab();uiLive()}
 async function goExt(){setSide('ext');selectTab('in');await startIn();uiLive();extMenu()}
-async function extMenu(){const devs=await listDevs(),cur=E.inStream&&E.inStream.getAudioTracks()[0]?E.inStream.getAudioTracks()[0].getSettings().deviceId:'';const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
- const items=[{id:'',l:'Standaard (systeeminstelling)'}].concat(devs.map((d,i)=>({id:d.deviceId,l:d.label||'Ingang '+(i+1)})));
- openMenu($('srcSw'),'<div style="padding:.35rem .6rem .1rem;font-weight:600">Extern geluid</div><div class="small" style="padding:0 .6rem .35rem">Kies een microfoon of gekoppeld apparaat (audio-interface, USB, Bluetooth)</div>'+items.map(d=>`<label class="dev"><input type="radio" name="dev" value="${esc(d.id)}"${(S.dev===d.id||(!S.dev&&!d.id))?' checked':''}> <span>${esc(d.l)}${cur&&d.id===cur?' <small style="color:var(--acc)">● actief</small>':''}</span></label>`).join('')+'<hr><label class="dev"><input type="checkbox" id="mMon"'+(S.monIn?' checked':'')+'> <span>Meeluisteren <small style="color:var(--mut)">(gebruik een koptelefoon tegen rondzingen)</small></span></label>',
- mn=>{$$('input[name=dev]',mn).forEach(r=>r.onchange=async()=>{S.dev=r.value;save();await startIn();uiLive();closeMenu()});mn.querySelector('#mMon').onchange=e=>{S.monIn=e.target.checked;save();setMon()}})}
+async function extMenu(){if(isTab('ana'))srcRender()}
 $$('#srcSw button').forEach(b=>b.onclick=()=>{const s=b.dataset.side;if(s==='ext'){if(S.side==='ext'&&E.inNode)extMenu();else goExt()}else{if(S.side==='int'&&E.tabNode)return;goInt()}});
 $('srcSw').addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&S.side!=='ext')goExt();if(e.key==='ArrowLeft'&&S.side!=='int')goInt()});
 $('liveGo').onclick=()=>{if(S.side==='ext')E.inNode?stopIn():goExt();else E.tabNode?stopTab():goInt()};
 function uiTrack(){const has=!!E.track;$('play').disabled=!has;$('play').textContent=E.playing&&E.kind==='track'?'❚❚':'▶';$('play').setAttribute('aria-label',E.playing?'Pauzeren':'Afspelen');
  $('ab').disabled=!(E.ref&&E.track);$('ab').textContent=E.ab==='B'?'B · referentie':'A/B';$('ab').classList.toggle('on',E.ab==='B');$('loop').classList.toggle('on',E.loop);$('loop').setAttribute('aria-pressed',E.loop);
- $('refInfo').textContent=E.ref?'Ref: '+E.ref.name.slice(0,22)+(E.ref.an?' · '+f1(E.ref.an.lufs)+' LUFS':' · analyseren…'):'';ovCache=null;if($('dVid').open)vUi()}
+ $('refInfo').textContent=E.ref?'Ref: '+E.ref.name.slice(0,22)+(E.ref.an?' · '+f1(E.ref.an.lufs)+' LUFS':' · analyseren…'):'';ovCache=null;if(isTab('vid'))vUi()}
 $('play').onclick=togglePlay;$('loop').onclick=()=>{E.loop=!E.loop;if(E.playing&&E.kind==='track')playTrack(tpos());uiTrack()};$('ab').onclick=toggleAB;
 $('fTrack').onchange=e=>{loadFile(e.target.files[0],false);e.target.value=''};
 $('fPhone').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;await loadFile(f,false);if(E.track){playTrack(0).then(()=>{if(E.ctx.state!=='running')toast('Tik op ▶ om af te spelen en te analyseren',6000)})}};$('fRef').onchange=e=>{loadFile(e.target.files[0],true);e.target.value=''};
@@ -4026,7 +4178,7 @@ addEventListener('dragover',e=>{if(!dragM)e.preventDefault()});
 addEventListener('drop',e=>{if(dragM)return;e.preventDefault();const f=e.dataTransfer.files[0];if(f)loadFile(f,!!e.target.closest('#fRef,label[title^=Laad]'))});
 $('row').addEventListener('dragover',e=>{if(!dragM)return;e.preventDefault();const t=e.target.closest('.mod');if(!t||t===dragM.el)return;const r=t.getBoundingClientRect(),after=e.clientX>r.left+r.width/2;$('row').insertBefore(dragM.el,after?t.nextSibling:t)});
 document.addEventListener('keydown',e=>{const mod=e.metaKey||e.ctrlKey;if(e.target.matches('input,select,textarea')||e.target.isContentEditable)return;
- if(mod&&e.key===','){e.preventDefault();openSettings();return}
+ if(mod&&e.key===','){e.preventDefault();setTab('set');return}
  if(mod&&e.shiftKey&&(e.key==='F'||e.key==='f')||e.ctrlKey&&e.metaKey&&(e.key==='f'||e.key==='F')){e.preventDefault();$('fsBtn').click();return}
  if(SELM&&mod&&(e.key==='d'||e.key==='D')){e.preventDefault();dupMod(SELM);return}
  if(SELM&&mod&&(e.key==='r'||e.key==='R')){e.preventDefault();renameMod(SELM);return}
@@ -4045,8 +4197,7 @@ function applyS(){const r=document.documentElement,th=S.th==='systeem'?(darkMQ.m
  $('zV').textContent=Math.round(S.z*100)+'%';$('hV').textContent=S.barH+' px';$('mV').textContent=S.sm.toFixed(2);$('ctBox').hidden=S.th!=='eigen';ovCache=null;for(const m of LAY)m.T={}}
 function ctUI(){const g=$('ctg');S.ct=Object.assign({},CT_DEF,S.ct||{});g.innerHTML=Object.keys(CT_DEF).map(k=>`<label><input type="color" data-c="${k}" value="${S.ct[k]}"> ${CT_LAB[k]}</label>`).join('')+'<button class="b" id="ctRst" type="button">Terug naar standaard</button>';
  $$('[data-c]',g).forEach(i=>i.oninput=()=>{S.ct[i.dataset.c]=i.value;applyS();save()});$('ctRst').onclick=()=>{S.ct=Object.assign({},CT_DEF);ctUI();applyS();save()}}
-function openSettings(){$('sTh').value=S.th;$('sZ').value=S.z;$('sH').value=S.barH;$('sSm').value=S.sm;$('sFps').value=S.fps;$('sTp').value=S.tp;$('sAbm').value=S.abm;$('sPos').value=S.pos||'boven';$('sHints').value=S.hints?'1':'0';$('sLook').value=S.look||'plat';ctUI();applyS();if(!$('dSet').open)$('dSet').showModal()}
-$('setBtn').onclick=openSettings;
+function openSettings(){$('sTh').value=S.th;$('sZ').value=S.z;$('sH').value=S.barH;$('sSm').value=S.sm;$('sFps').value=S.fps;$('sTp').value=S.tp;$('sAbm').value=S.abm;$('sPos').value=S.pos||'boven';$('sHints').value=S.hints?'1':'0';$('sLook').value=S.look||'plat';ctUI();applyS()}
 $$('#dSet [data-tab]').forEach(b=>b.onclick=()=>{$$('#dSet [data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('#dSet [data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
 const bindS=(id,k,num,ev='change')=>$(id).addEventListener(ev,e=>{S[k]=num?+e.target.value:e.target.value;applyS();save()});
 bindS('sTh','th');bindS('sZ','z',1,'input');bindS('sH','barH',1,'input');bindS('sSm','sm',1,'input');bindS('sFps','fps',1);bindS('sTp','tp',1);bindS('sAbm','abm',1);bindS('sPos','pos');
@@ -4082,8 +4233,8 @@ function vDraw(dt){let sub='';if(E.kind==='track'&&E.track&&(E.playing||E.off||V
 function vUi(){const tr=V.on&&(V.kind==='track'||V.kind==='fast'),lv=V.on&&V.kind==='live';
  $('vTrack').textContent=tr?'■ Annuleren':FAST?'⚡ Video maken van hele track':'▶ Hele track opnemen';$('vTrack').disabled=!E.track||lv||!(FAST||vMime);$('vLive').textContent=lv?'■ Stoppen en opslaan':'● Live opnemen';$('vLive').disabled=tr||!vMime;
  ['vFmt','vRes'].forEach(id=>$(id).disabled=V.on);$$('#vMods input,#vMods button').forEach(c=>c.disabled=V.on);$('vFrame').disabled=V.on;$('vMon').parentElement.hidden=FAST;
- $('vNote').textContent=(E.track?(FAST?'Hele track: de video wordt sneller dan realtime berekend, je hoeft niets af te spelen. ':'Hele track: deze browser kan niet snel renderen, dus de track wordt in realtime afgespeeld en opgenomen. '):'Open een track om er direct een video van te maken. ')+'Live opnemen: kies eerst Intern of Extern bovenin.';
- $('vidBtn').innerHTML=V.on?'<span class="recdot"></span> Video '+(V.kind==='live'?'opnemen…':'maken…'):'Video maken'}
+ $('vNote').textContent=(E.track?(FAST?'Hele track: de video wordt sneller dan realtime berekend, je hoeft niets af te spelen. ':'Hele track: deze browser kan niet snel renderen, dus de track wordt in realtime afgespeeld en opgenomen. '):'Open een track om er direct een video van te maken. ')+'Live opnemen: kies eerst Intern of Extern bovenin. Filmen met je camera doe je in de tab Camera.';
+ const vt=document.querySelector('#tabbar [data-tab=vid]');if(vt)vt.classList.toggle('busy',V.on)}
 function vStart(kind){if(!vMime){toast('Deze browser kan geen video opnemen');return false}if(!V.cells.length){toast('Kies minstens één module voor in beeld');return false}
  const st=new MediaStream([...vcv.captureStream(30).getVideoTracks(),...E.recDest.stream.getAudioTracks()]);V.chunks=[];V.cancel=false;V.kind=kind;
  V.rec=new MediaRecorder(st,{mimeType:vMime,videoBitsPerSecond:vcv.width*vcv.height>1.5e6?10e6:6e6,audioBitsPerSecond:256000});
@@ -4159,7 +4310,6 @@ async function vRealtime(){await ensureCtx();selectTab('track');if(E.ab==='B'){E
 function vStop(){if(V.rec&&V.rec.state!=='inactive')V.rec.stop()}
 $('vFrame').checked=!!S.vFrame;$('vFrame').onchange=e=>{S.vFrame=e.target.checked;save();vLayout()};
 if(NATIVE){$('apkLink').hidden=true;$('updBtn').hidden=false;$('updBtn').onclick=()=>checkUpdate(true);$('appNote').textContent='Nieuwe versies verschijnen automatisch als melding. Je instellingen blijven bewaard bij bijwerken.'}
-$('vidBtn').onclick=()=>{if(!$('dVid').open){$('dVid').show();vMods();vUi()}else $('dVid').close()};
 $('vTrack').onclick=async()=>{if(!V.on)$('vOut').hidden=true;if(V.on){V.cancel=true;if(V.abort)V.abort();if(V.kind==='track'){stopTrack();vStop()}return}if(!E.track)return;PAR?vFastPar():FAST?vFast():vRealtime()};
 $('vLive').onclick=async()=>{if(V.on){vStop();return}$('vOut').hidden=true;await ensureCtx();if(!E.active)toast('De opname loopt. Start een bron (track, Intern of Extern) om geluid en beeld te krijgen.',6000);vLayout();vStart('live')};
 ['vFmt','vRes'].forEach(id=>$(id).onchange=vLayout);$('vTitle').oninput=()=>{delete $('vTitle').dataset.auto;vLayout()};$('vMon').onchange=setMon;
@@ -4172,7 +4322,7 @@ function frame(ts){requestAnimationFrame(frame);const raw=last?(ts-last)/1000:0;
  if(CAM.open){camDraw(dt);return}
  for(const m of LAY){if(!m.cv||m.frz||m.cv.clientHeight<24||m.cv.clientWidth<24)continue;fit(m.cv);const g=m.cv.getContext('2d');MT[m.t].p(g,m.cv.width,m.cv.height,m,dt,m.T,u)}
  takeTick();if(E.track){$('tTime').textContent=fmtT(tpos())+' / '+fmtT(tdur())}drawOv();
- if($('dVid').open){if(!E.off&&!(V.on&&V.kind==='fast'))vDraw(dt);if(V.on){$('vStat').textContent='● '+(V.kind==='fast'?'Video maken '+Math.round(V.prog*100)+'%'+(V.workers>1?' · '+V.workers+' kernen tegelijk':''):V.kind==='track'?'Video maken '+fmtT(tpos())+' / '+fmtT(tdur()):'Opnemen '+fmtT((performance.now()-V.t0)/1000))}else $('vStat').textContent=''}
+ if(isTab('vid')){if(!E.off&&!(V.on&&V.kind==='fast'))vDraw(dt);if(V.on){$('vStat').textContent='● '+(V.kind==='fast'?'Video maken '+Math.round(V.prog*100)+'%'+(V.workers>1?' · '+V.workers+' kernen tegelijk':''):V.kind==='track'?'Video maken '+fmtT(tpos())+' / '+fmtT(tdur()):'Opnemen '+fmtT((performance.now()-V.t0)/1000))}else $('vStat').textContent=''}
  if(frame.n=(frame.n||0)+1,frame.n%15===0)refreshKeys()}
 document.addEventListener('visibilitychange',()=>{document.title=document.hidden&&(V.on||RC.on)?'● Houd dit tabblad open':'Peilbalk'});
 
@@ -4184,6 +4334,78 @@ resetMeters();renderRow();setFold(!!S.fold);uiTrack();setMono(false);setSide(S.s
 (async()=>{try{if(S.side==='ext'&&navigator.permissions){const p=await navigator.permissions.query({name:'microphone'});if(p.state==='granted'){selectTab('in');await startIn();uiLive();if(E.ctx&&E.ctx.state!=='running')toast('Peilbalk luistert naar extern geluid. Klik ergens op de pagina als de meters nog stilstaan.',6000)}}}catch(e){}})();
 document.fonts&&document.fonts.ready.then(()=>{ovCache=null});
 requestAnimationFrame(frame);
+/* ===== tabbladen, module-editor, bron en presets (geen pop-ups) ===== */
+var TAB;
+function isTab(t){return TAB===t}
+function setTab(t){const prev=TAB;TAB=t;document.documentElement.dataset.tab=t;
+ $$('#tabbar [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$$('#ws .page').forEach(p=>p.hidden=p.dataset.page!==t);
+ if(t==='ana'){renderEd();addRender();preRender();srcRender()}
+ if(t==='vid'){vMods();vUi()}
+ if(t==='set'){openSettings();$('setDot').hidden=true}
+ if(t==='out')$('outDot').hidden=true;
+ if(t==='cam'){renderEd();camOpen()}else if(prev==='cam'&&!CAM.rec)camClose();
+ if(prev!==t)$('ws').scrollTop=0}
+$$('#tabbar [data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function goCard(id){setTab('ana');requestAnimationFrame(()=>{const c=$(id);if(c){c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}})}
+
+/* --- module-editor (ook gebruikt in de camera-tab) --- */
+var ZL={1:'Klein',2:'Normaal',3:'Groot'};
+function edRender(box,scope){if(!box)return;const m=SELM&&LAY.includes(SELM)?SELM:LAY[0]||null,cam=scope==='cam',sz=S.vSz||{};
+ if(cam&&!V.sel.size)vMods();
+ let h='<div class="chips modchips">'+LAY.map(x=>`<button class="chip${x===m?' cur':''}${cam&&!V.sel.has(x.id)?' off':''}" data-sel="${x.id}">${cam?`<i class="tick">${V.sel.has(x.id)?'✓':''}</i>`:''}${escH(mName(x))}</button>`).join('')+'</div>';
+ if(!m){box.innerHTML=h+'<p class="small">Er staan nog geen modules in de balk. Voeg er hieronder een toe.</p>';return}
+ const d=MT[m.t],groups={};for(const x of d.sch)(groups[secOf(m.t,x.k)]=groups[secOf(m.t,x.k)]||[]).push(x);
+ h+=`<div class="edhead"><input class="edname" data-rn value="${escH(mName(m))}" aria-label="Naam van de module"><span class="edtype">${escH(d.n)}</span></div>`;
+ if(cam)h+=`<div class="edsec"><div class="opt"><span class="ol">In de camerabalk</span><div class="seg"><button data-in="1" class="${V.sel.has(m.id)?'cur':''}">Aan</button><button data-in="0" class="${V.sel.has(m.id)?'':'cur'}">Uit</button></div></div><div class="opt"><span class="ol">Breedte in de balk</span><div class="seg">${[1,2,3].map(z=>`<button data-z="${z}" class="${(sz[m.id]||2)===z?'cur':''}">${ZL[z]}</button>`).join('')}</div></div></div>`;
+ for(const sec of ['Weergave','Schaal','Overlays'])if(groups[sec])h+=`<div class="edsec"><h4>${sec}</h4>`+groups[sec].map(x=>`<div class="opt"><span class="ol" title="${escH(descOf(m.t,x.k))}">${escH(x.l)}</span><div class="seg">${x.o.map(o=>`<button data-k="${x.k}" data-v="${escH(o[0])}" class="${String(o[0])===String(getV(m,x))?'cur':''}">${escH(o[1])}</button>`).join('')}</div></div>`).join('')+'</div>';
+ if(d.acts&&d.acts.length)h+='<div class="edsec"><h4>Acties</h4><div class="chips">'+d.acts.map(([a,l])=>`<button class="chip" data-a="${a}">${escH(l)}</button>`).join('')+'</div></div>';
+ const mp=(S.mp=S.mp||{})[m.t]=(S.mp[m.t]||{});
+ h+='<div class="edsec"><h4>Eigen instellingen</h4><div class="chips">'+Object.keys(mp).map(n=>`<span class="chip pre"><button data-ap="${escH(n)}">${escH(n)}</button><button class="x" data-rm="${escH(n)}" aria-label="Verwijderen">✕</button></span>`).join('')+`<span class="inl"><input type="text" data-pn placeholder="Naam" aria-label="Naam van de instellingen"><button class="chip" data-sp>Bewaren</button></span></div></div>`;
+ if(!cam)h+='<div class="edsec"><h4>Bewerken</h4><div class="chips"><button class="chip" data-e="dup">Dupliceren</button><button class="chip" data-e="w">Breedte terugzetten</button><button class="chip" data-e="left">← Naar links</button><button class="chip" data-e="right">Naar rechts →</button><button class="chip warn" data-e="del">Verwijderen</button></div></div>';
+ h+=`<details class="edhelp"><summary>Uitleg</summary><div>${d.help}</div></details>`;
+ box.innerHTML=h;
+ $$('[data-sel]',box).forEach(b=>b.onclick=()=>{const x=LAY.find(x=>String(x.id)===b.dataset.sel);if(cam&&x===m){V.sel.has(x.id)?V.sel.delete(x.id):V.sel.add(x.id);CAM.key='';vMods()}selMod(x)});
+ $$('[data-k]',box).forEach(b=>b.onclick=()=>{const x=d.sch.find(x=>x.k===b.dataset.k),o=x.o.find(o=>String(o[0])===b.dataset.v);setV(m,x,o[0]);if(x.k==='ref'||x.k==='ch')m.T={};refreshKeys();save();renderEd()});
+ $$('[data-a]',box).forEach(b=>b.onclick=()=>{act(m,b.dataset.a);setTimeout(renderEd,60)});
+ $$('[data-in]',box).forEach(b=>b.onclick=()=>{b.dataset.in==='1'?V.sel.add(m.id):V.sel.delete(m.id);CAM.key='';vMods();renderEd()});
+ $$('[data-z]',box).forEach(b=>b.onclick=()=>{S.vSz=S.vSz||{};S.vSz[m.id]=+b.dataset.z;save();CAM.key='';vMods();renderEd()});
+ const rn=box.querySelector('[data-rn]');rn.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')rn.blur()};rn.onchange=()=>{const v=rn.value.trim();m.name=v&&v!==d.n?v:'';if(m.el)m.el.querySelector('.mh b').textContent=mName(m);save();vMods();renderEd()};
+ $$('[data-ap]',box).forEach(b=>b.onclick=()=>{Object.assign(m.s,JSON.parse(JSON.stringify(mp[b.dataset.ap])));m.T={};refreshKeys();save();renderEd();toast('"'+b.dataset.ap+'" toegepast')});
+ $$('[data-rm]',box).forEach(b=>b.onclick=()=>{delete mp[b.dataset.rm];save();renderEd()});
+ const pn=box.querySelector('[data-pn]'),sp=()=>{const n=pn.value.trim();if(!n){pn.focus();return}mp[n]=JSON.parse(JSON.stringify(m.s));save();renderEd();toast('Instellingen "'+n+'" bewaard')};pn.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')sp()};box.querySelector('[data-sp]').onclick=sp;
+ $$('[data-e]',box).forEach(b=>b.onclick=()=>{const e=b.dataset.e,i=LAY.indexOf(m);
+  if(e==='dup')dupMod(m);else if(e==='del')delMod(m);else if(e==='w'){m.w=d.w;m.el&&m.el.style.setProperty('--w',m.w+'px');save()}
+  else if(e==='left'||e==='right'){const j=i+(e==='left'?-1:1);if(j<0||j>=LAY.length)return;[LAY[i],LAY[j]]=[LAY[j],LAY[i]];renderRow()}renderEd()})}
+function renderEd(){if(TAB==='ana')edRender($('edAna'),'ana');else if(TAB==='cam')edRender($('edCam'),'cam')}
+
+/* --- module toevoegen en balk-presets --- */
+function addRender(){const g=$('addGrid');if(!g||g.dataset.done)return;g.dataset.done=1;g.innerHTML=Object.entries(MT).map(([k,d])=>`<button class="addc" data-t="${k}"><b>${escH(d.n)}</b><small>${escH(d.help.replace(/<[^>]+>/g,'').split('. ')[0])}.</small></button>`).join('');
+ $$('[data-t]',g).forEach(b=>b.onclick=()=>{const m=newMod(b.dataset.t);LAY.push(m);SELM=m;renderRow();if(S.fold)setFold(false);m.el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});renderEd();$('edAnaCard').scrollIntoView({behavior:'smooth',block:'start'});toast(d0(b.dataset.t)+' toegevoegd')})}
+function d0(t){return MT[t].n}
+function preRender(){const box=$('preBox');if(!box)return;
+ box.innerHTML='<div class="chips">'+Object.keys(PRE).map(k=>`<button class="chip" data-b="${escH(k)}">${escH(k)}</button>`).join('')+Object.keys(UP).map(k=>`<span class="chip pre"><button data-u="${escH(k)}">${escH(k)}</button><button class="x" data-rm="${escH(k)}" aria-label="Verwijderen">✕</button></span>`).join('')+'<span class="inl"><input type="text" data-pn placeholder="Naam" aria-label="Naam van de preset"><button class="chip" data-sv>Huidige balk bewaren</button></span></div>';
+ $$('[data-b]',box).forEach(b=>b.onclick=()=>{LAY=PRE[b.dataset.b].map(t=>newMod(t));SELM=null;renderRow();renderEd();toast('Preset '+b.dataset.b)});
+ $$('[data-u]',box).forEach(b=>b.onclick=()=>{const p=UP[b.dataset.u];if(p){LAY=p.map(x=>newMod(x.t,x.s,x.w,x.n));SELM=null;renderRow();renderEd()}});
+ $$('[data-rm]',box).forEach(b=>b.onclick=()=>{delete UP[b.dataset.rm];save();preRender()});
+ const pn=box.querySelector('[data-pn]'),sv=()=>{const n=pn.value.trim();if(!n){pn.focus();return}UP[n]=LAY.map(m=>({t:m.t,w:m.w,s:m.s,n:m.name}));save();preRender();toast('Preset bewaard')};pn.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')sv()};box.querySelector('[data-sv]').onclick=sv}
+
+/* --- bron: ingangen, meeluisteren, intern geluid op telefoons --- */
+async function srcRender(){const box=$('srcPanel');if(!box)return;const st=$('srcState');
+ if(S.side==='ext'){const devs=await listDevs(),cur=E.inStream&&E.inStream.getAudioTracks()[0]?E.inStream.getAudioTracks()[0].getSettings().deviceId:'';
+  const items=[{id:'',l:'Standaard (systeeminstelling)'}].concat(devs.map((d,i)=>({id:d.deviceId,l:d.label||'Ingang '+(i+1)})));
+  st.textContent=E.inNode?'Extern · luistert':'Extern';
+  box.innerHTML='<div class="radios">'+items.map(d=>`<label class="radio${(S.dev===d.id||(!S.dev&&!d.id))?' cur':''}"><input type="radio" name="dev" value="${escH(d.id)}"${(S.dev===d.id||(!S.dev&&!d.id))?' checked':''}><span>${escH(d.l)}</span>${cur&&d.id===cur?'<em>actief</em>':''}</label>`).join('')+'</div>'+
+   `<label class="switch"><input type="checkbox" id="mMon"${S.monIn?' checked':''}><i></i><span>Meeluisteren <small>(gebruik een koptelefoon tegen rondzingen)</small></span></label>`;
+  $$('input[name=dev]',box).forEach(r=>r.onchange=async()=>{S.dev=r.value;save();await startIn();uiLive();srcRender()});$('mMon').onchange=e=>{S.monIn=e.target.checked;save();setMon()};return}
+ st.textContent=E.tabNode?'Intern · luistert':'Intern';
+ if(!CAN_INT){box.innerHTML=`<p class="small">Telefoons laten een website het geluid van andere apps niet opnemen. Dit kan wel:</p><div class="chips"><button class="chip big" data-pf>Muziek- of videobestand kiezen</button><button class="chip big" data-pm>Via de microfoon</button></div>`+(IS_ANDROID?`<p class="small">${IS_STANDALONE?'Tip: tik in een andere app op <b>Delen</b> en kies <b>Peilbalk</b>.':'Tip: met de Android-app (zie Instellingen) analyseer je ook het geluid van andere apps.'}</p>`:IS_IOS?'<p class="small">Tip voor iPhone: sla een audiobestand op in <b>Bestanden</b> en kies het hier.</p>':'');
+  box.querySelector('[data-pf]').onclick=()=>$('fPhone').click();box.querySelector('[data-pm]').onclick=goExt;return}
+ const warn=NATIVE&&E.natWarned;
+ box.innerHTML=(warn?`<div class="banner"><b>Er komt geen geluid binnen.</b> Speelt de muziek? Sommige apps, zoals SoundCloud, blokkeren dat andere apps hun geluid opnemen. Luister dan mee via de microfoon of open het bestand.<div class="chips"><button class="chip big" data-pm>Via de microfoon</button><button class="chip big" data-pf>Bestand kiezen</button></div></div>`:'')+
+  `<p class="small">${E.tabNode?(NATIVE?'Peilbalk luistert mee met het geluid van andere apps.':'Peilbalk analyseert het geluid van het gekozen tabblad of scherm.'):(NATIVE?'Tik op Luisteren om het geluid van andere apps (Spotify, YouTube) te analyseren.':'Tik op Luisteren en kies een tabblad of scherm met geluid aan.')}</p>`;
+ const pm=box.querySelector('[data-pm]');if(pm)pm.onclick=goExt;const pf=box.querySelector('[data-pf]');if(pf)pf.onclick=()=>$('fPhone').click()}
+
+setTab('ana');
 /* ===== Cameramodus: filmen met de analyzerbalk in beeld ===== */
 const CAM={open:false,stream:null,vid:null,cv:null,g:null,cells:[],key:'',rec:null,chunks:[],t0:0,drag:false,wake:null};
 const CAM_SZ={1:.17,2:.24,3:.33};
@@ -4200,36 +4422,36 @@ function camDraw(dt){const v=CAM.vid,cv=CAM.cv;if(!v||!v.videoWidth)return;let W
  if(CAM.rec)$('camTime').textContent='● '+fmtT((performance.now()-CAM.t0)/1000)}
 async function camStart(){const face=S.camFace||'environment';if(CAM.stream)CAM.stream.getTracks().forEach(t=>t.stop());
  try{CAM.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:face},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}})}
- catch(e){toast('Geen toegang tot de camera. Sta cameratoegang toe en probeer opnieuw.',7000);camClose();return false}
+ catch(e){toast('Geen toegang tot de camera. Sta cameratoegang toe en probeer opnieuw.',7000);CAM.open=false;return false}
  CAM.vid.srcObject=CAM.stream;try{await CAM.vid.play()}catch(e){}$('camFlip').hidden=false;return true}
 async function camAudio(){if(!E.inNode||E.kind!=='in'){selectTab('in');await startIn();uiLive()}camDevs()}
 async function camDevs(){const sel=$('camIn'),ds=await listDevs();sel.innerHTML='';const o0=document.createElement('option');o0.value='';o0.textContent='Standaard ingang';sel.append(o0);
  ds.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('Ingang '+(i+1));sel.append(o)});sel.value=S.dev||''}
 async function camOpen(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Deze browser geeft geen toegang tot de camera');return}
- if($('dVid').open)$('dVid').close();CAM.open=true;$('cam').hidden=false;document.documentElement.classList.add('camon');camUi();
+ if(CAM.open)return;CAM.open=true;document.documentElement.classList.add('camon');camUi();
  await ensureCtx();if(!(await camStart()))return;await camAudio();
  if(!E.inNode)toast('Kies onderin je geluidskaart als ingang',6000)}
-function camClose(){if(CAM.rec){CAM.cancel=true;camStopRec()}CAM.open=false;$('cam').hidden=true;document.documentElement.classList.remove('camon');if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}CAM.key=''}
+function camClose(){if(CAM.rec){CAM.cancel=true;camStopRec()}CAM.open=false;camFull(false);document.documentElement.classList.remove('camon');if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}CAM.key=''}
 function camRec(){if(CAM.rec){camStopRec();return}if(!vMime){toast('Deze browser kan geen video opnemen');return}if(!E.inNode)toast('Let op: er is geen ingang actief, de video krijgt geen geluid.',5000);
  const cv=CAM.cv,st=new MediaStream([...cv.captureStream(30).getVideoTracks(),...E.recDest.stream.getAudioTracks()]),px=cv.width*cv.height;CAM.chunks=[];CAM.cancel=false;
  CAM.rec=new MediaRecorder(st,{mimeType:vMime,videoBitsPerSecond:px>1.5e6?12e6:7e6,audioBitsPerSecond:256000});CAM.rec.ondataavailable=e=>{if(e.data&&e.data.size)CAM.chunks.push(e.data)};
- CAM.rec.onstop=()=>{st.getVideoTracks().forEach(t=>t.stop());const ok=!CAM.cancel&&CAM.chunks.length;if(ok){const b=new Blob(CAM.chunks,{type:vMime.split(';')[0]}),nm='Peilbalk camera '+stamp()+'.'+vExt;addOut(b,nm,'video');dl(b,nm)}CAM.rec=null;camUi();if(CAM.wake){CAM.wake.release().catch(()=>{});CAM.wake=null}};
+ CAM.rec.onstop=()=>{st.getVideoTracks().forEach(t=>t.stop());const ok=!CAM.cancel&&CAM.chunks.length;if(ok){const b=new Blob(CAM.chunks,{type:vMime.split(';')[0]}),nm='Peilbalk camera '+stamp()+'.'+vExt;addOut(b,nm,'video')}CAM.rec=null;camUi();if(CAM.wake){CAM.wake.release().catch(()=>{});CAM.wake=null}};
  CAM.rec.start(1000);CAM.t0=performance.now();camUi();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>CAM.wake=w).catch(()=>{})}catch(e){}}
 function camStopRec(){if(CAM.rec&&CAM.rec.state!=='inactive')CAM.rec.stop()}
-function camUi(){const r=!!CAM.rec;$('cam').classList.toggle('rec',r);$('camRec').classList.toggle('on',r);$('camRec').title=r?'Stoppen':'Opnemen';$('camTime').textContent=r?'● 0:00':'';
+function camUi(){const r=!!CAM.rec;$('cam').classList.toggle('rec',r);document.documentElement.classList.toggle('camrec',r);$('camRec').classList.toggle('on',r);$('camRec').title=r?'Stoppen':'Opnemen';$('camTime').textContent=r?'● 0:00':'';
  $$('#camPos button').forEach(b=>b.setAttribute('aria-pressed',Math.abs((S.camY??1)-(+b.dataset.y))<.01));$$('#camSz button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===(S.camSz||2)));
- ['camIn','camFlip','camModsBtn','camX'].forEach(id=>{const e=$(id);if(e)e.disabled=r})}
-function camModsMenu(){const ms=LAY;openMenu($('camModsBtn'),'<div style="padding:.35rem .6rem;font-weight:600">Modules in de balk</div>'+ms.map(m=>`<label class="dev"><input type="checkbox" data-id="${m.id}" ${V.sel.has(m.id)?'checked':''}> ${mName(m)}</label>`).join('')+'<div class="small" style="padding:.3rem .6rem;max-width:18rem">Volgorde en grootte stel je in bij Video maken.</div>',mn=>{mn.querySelectorAll('input').forEach(c=>c.onchange=()=>{const id=+c.dataset.id||c.dataset.id;const m=LAY.find(x=>String(x.id)===String(c.dataset.id));if(!m)return;c.checked?V.sel.add(m.id):V.sel.delete(m.id);CAM.key='';vMods()})})}
+ ['camIn','camFlip'].forEach(id=>{const e=$(id);if(e)e.disabled=r})}
+function camFull(on){const c=$('cam');if(on===undefined)on=!c.classList.contains('full');c.classList.toggle('full',on);document.documentElement.classList.toggle('camfull',on);$('camFull').textContent=on?'✕':'⛶';$('camFull').setAttribute('aria-label',on?'Volledig scherm sluiten':'Volledig scherm')}
 function camPointer(e){const cv=CAM.cv,rc=cv.getBoundingClientRect(),s=Math.min(rc.width/cv.width,rc.height/cv.height),oy=rc.top+(rc.height-cv.height*s)/2,y=(e.clientY-oy)/s,b=CAM.bar;if(!b)return null;return{y,b}}
 (function camInit(){CAM.vid=document.createElement('video');CAM.vid.muted=true;CAM.vid.playsInline=true;CAM.vid.setAttribute('playsinline','');CAM.cv=$('camCv');CAM.g=CAM.cv.getContext('2d');
- $('camBtn').onclick=camOpen;$('vCam').onclick=camOpen;$('camX').onclick=camClose;$('camRec').onclick=camRec;$('camModsBtn').onclick=camModsMenu;
+ $('camRec').onclick=camRec;$('camFull').onclick=()=>camFull();
  $('camFlip').onclick=async()=>{S.camFace=(S.camFace||'environment')==='environment'?'user':'environment';save();await camStart()};
  $('camIn').onchange=async e=>{S.dev=e.target.value;save();await startIn();uiLive()};
  $$('#camPos button').forEach(b=>b.onclick=()=>{S.camY=+b.dataset.y;save();CAM.key='';camUi()});$$('#camSz button').forEach(b=>b.onclick=()=>{S.camSz=+b.dataset.z;save();CAM.key='';camUi()});
  const cv=CAM.cv;cv.onpointerdown=e=>{const p=camPointer(e);if(!p)return;if(p.y>=p.b.y-30&&p.y<=p.b.y+p.b.h+30){CAM.drag=true;CAM.off=p.y-p.b.y;cv.setPointerCapture(e.pointerId)}};
  cv.onpointermove=e=>{if(!CAM.drag)return;const p=camPointer(e),H=cv.height;if(!p)return;S.camY=clamp((p.y-CAM.off)/Math.max(1,H-p.b.h),0,1);CAM.key='';camUi()};
  cv.onpointerup=cv.onpointercancel=()=>{if(CAM.drag){CAM.drag=false;save()}};
- document.addEventListener('keydown',e=>{if(CAM.open&&e.key==='Escape'&&!CAM.rec)camClose()})})();
+ document.addEventListener('keydown',e=>{if(CAM.open&&e.key==='Escape')camFull(false)})})();
 }
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"&&!window.Capacitor)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>

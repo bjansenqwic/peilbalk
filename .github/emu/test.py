@@ -92,15 +92,18 @@ def tap_any(labels, rounds=3):
                 x1, y1, x2, y2 = map(int, m.groups()); sh(f'adb shell input tap {(x1+x2)//2} {(y1+y2)//2}'); L('tap', label); time.sleep(2); hit = True; break
         if not hit: break
 ev("document.getElementById('liveGo').textContent.includes('Stop')&&document.getElementById('liveGo').click()"); drain(1)
-ev("document.getElementById('camBtn').click()"); time.sleep(3)
+ev("document.querySelector('#tabbar [data-tab=cam]').click()"); time.sleep(3)
 tap_any(['While using the app', 'Only this time', 'Allow', 'Toestaan'])
 drain(5); dump(); shot('6-camera')
-L('camera', ev("JSON.stringify({open:!document.getElementById('cam').hidden,w:document.getElementById('camCv').width,h:document.getElementById('camCv').height,inp:document.getElementById('camIn').options.length,toast:document.getElementById('toast').textContent})"))
+L('camera', ev("JSON.stringify({open:!document.querySelector('[data-page=cam]').hidden,w:document.getElementById('camCv').width,h:document.getElementById('camCv').height,inp:document.getElementById('camIn').options.length,toast:document.getElementById('toast').textContent})"))
 ev("document.querySelector('#camPos [data-y=\"0.5\"]').click()"); drain(1)
 ev("document.getElementById('camRec').click()"); drain(4); shot('7-cam-rec')
 ev("document.getElementById('camRec').click()"); drain(6); dump()
 L('camera opname', ev("document.getElementById('toast').textContent"))
-L('downloads', sh('adb shell ls -la /sdcard/Download/Peilbalk/'))
+time.sleep(3); L('galerij', sh('adb shell ls -la /sdcard/DCIM/Peilbalk/')); L('toast2', ev("document.getElementById('toast').textContent"))
+for t in ['ana','vid','out','set']:
+    ev(f"document.querySelector('#tabbar [data-tab={t}]').click()"); drain(1); shot('8-tab-'+t)
+dump()
 sh(f'adb logcat -d > {OUT}/logcat.txt')
 print('==== logcat (Capacitor/chromium/AndroidRuntime) ====')
 for l in open(f'{OUT}/logcat.txt', errors='ignore'):

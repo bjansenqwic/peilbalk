@@ -163,6 +163,43 @@ public class SystemAudioPlugin extends Plugin {
         }
     }
 
+    /** Zet een video in de galerij (DCIM/Peilbalk) of een audiobestand in Muziek/Peilbalk (Android 10+). */
+    @PluginMethod
+    public void saveMedia(PluginCall call) {
+        String uri = call.getString("uri"), name = call.getString("name"), mime = call.getString("mime", "video/mp4");
+        if (uri == null || name == null) { call.reject("uri en name nodig"); return; }
+        if (Build.VERSION.SDK_INT < 29) { call.reject("Niet beschikbaar", "UNSUPPORTED"); return; }
+        try {
+            boolean audio = mime.startsWith("audio/") || name.toLowerCase().endsWith(".wav");
+            if (!audio && !mime.startsWith("video/")) mime = name.toLowerCase().endsWith(".webm") ? "video/webm" : "video/mp4";
+            File src = new File(Uri.parse(uri).getPath());
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+            v.put(MediaStore.MediaColumns.MIME_TYPE, audio ? (name.toLowerCase().endsWith(".wav") ? "audio/wav" : mime) : mime);
+            v.put(MediaStore.MediaColumns.RELATIVE_PATH, audio ? "Music/Peilbalk" : "DCIM/Peilbalk");
+            v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+            ContentResolver cr = getContext().getContentResolver();
+            Uri col = audio ? MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) : MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+            Uri dst = cr.insert(col, v);
+            if (dst == null) throw new Exception("Kon geen plek in de galerij maken");
+            try (InputStream in = new FileInputStream(src); OutputStream out = cr.openOutputStream(dst)) {
+                byte[] b = new byte[1 << 16];
+                int n;
+                while ((n = in.read(b)) > 0) out.write(b, 0, n);
+            }
+            ContentValues done = new ContentValues();
+            done.put(MediaStore.MediaColumns.IS_PENDING, 0);
+            cr.update(dst, done, null, null);
+            src.delete();
+            JSObject r = new JSObject();
+            r.put("uri", dst.toString());
+            r.put("folder", audio ? "Music/Peilbalk" : "DCIM/Peilbalk");
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject(e.getMessage());
+        }
+    }
+
     /** Geeft een bestand terug dat via Delen of Openen met naar Peilbalk is gestuurd. */
     @PluginMethod
     public void takeShared(PluginCall call) {
