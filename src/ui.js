@@ -77,7 +77,7 @@ const DESC={ch:'Welke kanalen je ziet: mono (som), links/rechts of mid/side.',ax
 const descOf=(t,k)=>DESC[t+'.'+k]||DESC[k]||'';
 let dragM=null,SELM=null;
 function renderRow(){const row=$('row');row.innerHTML='';row.className='row bar';for(const m of LAY)row.append(modEl(m));
- const add=document.createElement('button');add.className='add';add.textContent='+';add.title='Module of preset toevoegen';add.setAttribute('aria-label','Module toevoegen');add.onclick=()=>goCard('addCard');row.append(add);if(SELM&&!LAY.includes(SELM))SELM=null;markSel();setStream();save();if(isTab('vid'))vMods();renderEd()}
+ const add=document.createElement('button');add.className='add';add.textContent='+';add.title='Module of preset toevoegen';add.setAttribute('aria-label','Module toevoegen');add.onclick=()=>goCard('addCard');row.append(add);if(SELM&&!LAY.includes(SELM))SELM=null;markSel();setStream();save();if(isTab('vid'))vMods();renderEd();jgAfterRender()}
 function markSel(){for(const m of LAY)if(m.el)m.el.classList.toggle('sel',m===SELM)}
 function selMod(m){SELM=m;markSel();renderEd()}
 function delMod(m){const i=LAY.indexOf(m);if(i<0)return;LAY.splice(i,1);SELM=LAY[Math.min(i,LAY.length-1)]||null;renderRow()}

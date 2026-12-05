@@ -330,6 +330,18 @@ html[data-tab=cam] .barwrap{display:none}
  .camstage .camctl{gap:.5rem;padding:.35rem .45rem}.camstage .seg button{padding:0 .55rem}
  #toast{bottom:calc(5.5rem + env(safe-area-inset-bottom))!important}
 }
+/* wiebelmodus */
+.row.bar .mod{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.row.bar .mod.press{transition:transform .45s ease-in;transform:scale(.97)}
+@keyframes jig{0%{rotate:-.45deg}50%{rotate:.45deg}100%{rotate:-.45deg}}
+.row.jiggle .mod{animation:jig .3s ease-in-out infinite;touch-action:none;cursor:grab}
+.row.jiggle .mod:nth-child(2n){animation-duration:.34s;animation-delay:-.12s}.row.jiggle .mod:nth-child(3n){animation-duration:.28s;animation-delay:-.2s}
+.row.jiggle .mod .disp{pointer-events:none}.row.jiggle .mod .mh,.row.jiggle .mod .mf,.row.jiggle .mod .rz{display:none!important}
+.row.jiggle .mod.lift{animation:none;z-index:5;cursor:grabbing;box-shadow:0 18px 40px -10px rgba(0,0,0,.8),0 0 0 2px var(--acc)}
+.row.jiggle .mod.bye{transition:transform .22s ease-in,opacity .22s;transform:scale(.6);opacity:0}
+.delb{position:absolute;top:6px;left:6px;z-index:6;width:26px;height:26px;border-radius:50%;border:0;background:rgba(40,40,44,.92);color:#fff;font-size:13px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.18) inset;animation:pbPop .18s ease-out}
+.delb:active{transform:scale(.88)}
+.jgdone{position:absolute;top:8px;right:10px;z-index:8;border:0;border-radius:999px;padding:.45rem 1rem;font-weight:600;background:var(--acc);color:#fff;box-shadow:0 6px 18px -6px var(--acc);cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -337,6 +349,7 @@ html[data-tab=cam] .barwrap{display:none}
 <div class="app" id="app">
 <div class="barwrap" id="barwrap">
   <main class="row bar" id="row" aria-label="Modules"></main>
+  <button class="jgdone" id="jgDone" type="button" hidden>Klaar</button>
   <div class="edge" id="edge" title="Sleep om de hoogte te wijzigen · dubbelklik om in te klappen"></div>
 </div>
 <header class="top strip" id="strip">
@@ -370,7 +383,7 @@ html[data-tab=cam] .barwrap{display:none}
 <div class="ws" id="ws">
 <section class="page" data-page="ana">
   <div class="card" id="srcCard"><div class="ch"><h3>Bron</h3><span class="small" id="srcState"></span></div><div id="srcPanel"></div></div>
-  <div class="card" id="edAnaCard"><div class="ch"><h3>Module</h3><span class="small">Tik op een module om hem in te stellen</span></div><div class="ed" id="edAna"></div></div>
+  <div class="card" id="edAnaCard"><div class="ch"><h3>Module</h3><span class="small">Tik op een module om hem in te stellen · houd hem ingedrukt om te verplaatsen of te verwijderen</span></div><div class="ed" id="edAna"></div></div>
   <div class="card" id="addCard"><div class="ch"><h3>Module toevoegen</h3></div><div class="addg" id="addGrid"></div></div>
   <div class="card" id="preCard"><div class="ch"><h3>Balk-presets</h3></div><div id="preBox"></div></div>
   <p class="empty" id="wsHint">Kies <b>Intern</b> om te analyseren wat er speelt, <b>Extern</b> voor een microfoon of geluidskaart, of open een track.</p>
