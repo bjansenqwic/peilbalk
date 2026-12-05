@@ -82,6 +82,26 @@ drain(5); dump(); shot('5-intern-na')
 L('intern', ev("document.getElementById('liveInfo').textContent+' | '+document.getElementById('liveGo').textContent+' | '+document.getElementById('toast').textContent"))
 L('service', sh('adb shell dumpsys activity services nl.peilbalk.app | head -20'))
 sh(f'adb logcat -d > {OUT}/logcat.txt')
+# ---- cameramodus ----
+def tap_any(labels, rounds=3):
+    for _ in range(rounds):
+        x = sh('adb shell uiautomator dump /sdcard/u.xml >/dev/null && adb shell cat /sdcard/u.xml'); hit = False
+        for label in labels:
+            m = re.search(r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % label, x)
+            if m:
+                x1, y1, x2, y2 = map(int, m.groups()); sh(f'adb shell input tap {(x1+x2)//2} {(y1+y2)//2}'); L('tap', label); time.sleep(2); hit = True; break
+        if not hit: break
+ev("document.getElementById('liveGo').textContent.includes('Stop')&&document.getElementById('liveGo').click()"); drain(1)
+ev("document.getElementById('camBtn').click()"); time.sleep(3)
+tap_any(['While using the app', 'Only this time', 'Allow', 'Toestaan'])
+drain(5); dump(); shot('6-camera')
+L('camera', ev("JSON.stringify({open:!document.getElementById('cam').hidden,w:document.getElementById('camCv').width,h:document.getElementById('camCv').height,inp:document.getElementById('camIn').options.length,toast:document.getElementById('toast').textContent})"))
+ev("document.querySelector('#camPos [data-y=\"0.5\"]').click()"); drain(1)
+ev("document.getElementById('camRec').click()"); drain(4); shot('7-cam-rec')
+ev("document.getElementById('camRec').click()"); drain(6); dump()
+L('camera opname', ev("document.getElementById('toast').textContent"))
+L('downloads', sh('adb shell ls -la /sdcard/Download/Peilbalk/'))
+sh(f'adb logcat -d > {OUT}/logcat.txt')
 print('==== logcat (Capacitor/chromium/AndroidRuntime) ====')
 for l in open(f'{OUT}/logcat.txt', errors='ignore'):
     if any(k in l for k in ('Capacitor', 'chromium', 'AndroidRuntime', 'peilbalk', 'CaptureService', 'MediaProjection', 'AudioRecord')): print(l.rstrip()[:400])

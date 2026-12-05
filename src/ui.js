@@ -342,8 +342,9 @@ $('vLive').onclick=async()=>{if(V.on){vStop();return}$('vOut').hidden=true;await
 /* ===== hoofdlus ===== */
 function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1,w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;return true}return false}
 let last=0;
-function frame(ts){requestAnimationFrame(frame);const raw=last?(ts-last)/1000:0;if(!V.on&&last&&raw<1/S.fps-.003)return;last=ts;const dt=Math.min(.1,raw);
+function frame(ts){requestAnimationFrame(frame);const raw=last?(ts-last)/1000:0;if(!V.on&&!(CAM.open)&&last&&raw<1/S.fps-.003)return;last=ts;const dt=Math.min(.1,raw);
  if(!E.off)grab(dt);const u=(devicePixelRatio||1)*S.z;
+ if(CAM.open){camDraw(dt);return}
  for(const m of LAY){if(!m.cv||m.frz||m.cv.clientHeight<24||m.cv.clientWidth<24)continue;fit(m.cv);const g=m.cv.getContext('2d');MT[m.t].p(g,m.cv.width,m.cv.height,m,dt,m.T,u)}
  takeTick();if(E.track){$('tTime').textContent=fmtT(tpos())+' / '+fmtT(tdur())}drawOv();
  if($('dVid').open){if(!E.off&&!(V.on&&V.kind==='fast'))vDraw(dt);if(V.on){$('vStat').textContent='● '+(V.kind==='fast'?'Video maken '+Math.round(V.prog*100)+'%'+(V.workers>1?' · '+V.workers+' kernen tegelijk':''):V.kind==='track'?'Video maken '+fmtT(tpos())+' / '+fmtT(tdur()):'Opnemen '+fmtT((performance.now()-V.t0)/1000))}else $('vStat').textContent=''}

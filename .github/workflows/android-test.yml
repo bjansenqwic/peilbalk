@@ -29,7 +29,7 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back emulated
           script: python3 .github/emu/test.py
       - uses: actions/upload-artifact@v4
         if: always()

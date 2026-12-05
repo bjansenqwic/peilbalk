@@ -254,6 +254,22 @@ button,.b,.k,select,summary,.ovw,.srcsw button,.seg button{touch-action:manipula
 dialog[open]{animation:pbPop .2s cubic-bezier(.2,.9,.3,1.05)}
 #toast{transition:transform .28s cubic-bezier(.2,.9,.3,1.1),opacity .2s ease}
 @keyframes pbPop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+#cam{position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center}#cam[hidden]{display:none}
+#camCv{max-width:100%;max-height:100%;width:auto;height:auto;touch-action:none;cursor:ns-resize}
+#cam .camtop{position:absolute;top:max(.6rem,env(safe-area-inset-top));left:.6rem;right:.6rem;display:flex;align-items:center;gap:.6rem;justify-content:space-between}
+#camTime{color:#ff4a3d;font:600 1rem ui-monospace,monospace;text-shadow:0 1px 3px #000}
+#cam .camctl{position:absolute;left:50%;bottom:max(.8rem,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem .7rem;padding:.55rem .7rem;border-radius:1.2rem;background:rgba(20,20,22,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:calc(100% - 1.2rem)}
+#cam .seg{display:inline-flex;background:rgba(255,255,255,.08);border-radius:.7rem;padding:2px}
+#cam .seg button{border:0;background:transparent;color:#ddd;padding:.45rem .65rem;border-radius:.55rem;font-size:.85rem;min-height:2.2rem}
+#cam .seg button[aria-pressed=true]{background:var(--acc,#ec8a5c);color:#111}
+#cam .b{background:rgba(255,255,255,.12);color:#eee;border-color:transparent}
+#camIn{max-width:11rem}
+#camRec{width:3.6rem;height:3.6rem;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle,#ff3b30 58%,transparent 60%);cursor:pointer;transition:transform .15s,background .2s}
+#camRec:active{transform:scale(.92)}#camRec.on{background:radial-gradient(circle,#ff3b30 0,#ff3b30 34%,transparent 36%);animation:camPulse 1.2s ease-in-out infinite}
+@keyframes camPulse{50%{box-shadow:0 0 0 8px rgba(255,59,48,.25)}}
+#cam .camhint{position:absolute;top:max(3.6rem,calc(env(safe-area-inset-top) + 3rem));left:50%;transform:translateX(-50%);color:rgba(255,255,255,.6);font-size:.8rem;pointer-events:none}
+html.camon #menu{z-index:80}
+#cam.rec .camctl>:not(#camRec),#cam.rec .camhint{display:none}#cam.rec .camctl{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -287,7 +303,7 @@ dialog[open]{animation:pbPop .2s cubic-bezier(.2,.9,.3,1.05)}
   </div>
   <div class="sp right">
     <button class="b" id="mono" aria-pressed="false" title="Mono-check (toets M)">Mono</button>
-    <button class="b" id="vidBtn">Video maken</button>
+    <button class="b" id="camBtn" title="Filmen met de camera, met de analyzerbalk in beeld">📷 Camera</button><button class="b" id="vidBtn">Video maken</button>
     <button class="b" id="presetBtn" aria-haspopup="menu">Presets ▾</button>
     <button class="b" id="fsBtn" title="Volledig scherm (Ctrl+Shift+F)" aria-label="Volledig scherm">⛶</button>
     <button class="b" id="setBtn" aria-label="Instellingen" title="Instellingen">⚙</button>
@@ -298,6 +314,18 @@ dialog[open]{animation:pbPop .2s cubic-bezier(.2,.9,.3,1.05)}
 
 <p class="empty" id="wsHint">Kies <b>Intern</b> om te analyseren wat er op deze computer speelt, <b>Extern</b> voor een microfoon of gekoppeld apparaat, of open een track. Ga met de muis naar de bovenrand van een module voor de titelbalk, en eroverheen voor de toetsen.</p>
 </div>
+</div>
+<div id="cam" hidden>
+ <canvas id="camCv"></canvas>
+ <div class="camtop"><button class="b" id="camX" aria-label="Sluiten">✕</button><span id="camTime"></span><button class="b" id="camFlip" hidden title="Voor- of achtercamera">⟲ Draai camera</button></div>
+ <div class="camctl">
+  <div class="seg" id="camPos" title="Plek van de balk (of sleep de balk)"><button data-y="0">Boven</button><button data-y="0.5">Midden</button><button data-y="1">Onder</button></div>
+  <div class="seg" id="camSz" title="Hoogte van de balk"><button data-z="1">Klein</button><button data-z="2">Normaal</button><button data-z="3">Groot</button></div>
+  <button id="camRec" aria-label="Opnemen"></button>
+  <select class="b" id="camIn" title="Geluidsingang (bijv. je geluidskaart)"></select>
+  <button class="b" id="camModsBtn">Modules</button>
+ </div>
+ <div class="camhint">Sleep de balk om hem te verplaatsen</div>
 </div>
 <div id="toast" role="status"></div>
 <div class="menu" id="menu" hidden></div>
@@ -341,7 +369,7 @@ dialog[open]{animation:pbPop .2s cubic-bezier(.2,.9,.3,1.05)}
       </div>
       <label class="small" style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" id="vMon" checked> Meeluisteren tijdens het maken</label>
       <button class="b on" id="vTrack">▶ Hele track opnemen</button>
-      <button class="b rec" id="vLive">● Live opnemen</button>
+      <button class="b rec" id="vLive">● Live opnemen</button><button class="b" id="vCam">📷 Filmen met camera en balk</button>
       <div class="num small" id="vStat" aria-live="polite"></div>
       <div id="vOut" hidden></div>
       <p class="small" id="vNote" style="margin:0"></p>

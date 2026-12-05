@@ -254,6 +254,22 @@ button,.b,.k,select,summary,.ovw,.srcsw button,.seg button{touch-action:manipula
 dialog[open]{animation:pbPop .2s cubic-bezier(.2,.9,.3,1.05)}
 #toast{transition:transform .28s cubic-bezier(.2,.9,.3,1.1),opacity .2s ease}
 @keyframes pbPop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+#cam{position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center}#cam[hidden]{display:none}
+#camCv{max-width:100%;max-height:100%;width:auto;height:auto;touch-action:none;cursor:ns-resize}
+#cam .camtop{position:absolute;top:max(.6rem,env(safe-area-inset-top));left:.6rem;right:.6rem;display:flex;align-items:center;gap:.6rem;justify-content:space-between}
+#camTime{color:#ff4a3d;font:600 1rem ui-monospace,monospace;text-shadow:0 1px 3px #000}
+#cam .camctl{position:absolute;left:50%;bottom:max(.8rem,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem .7rem;padding:.55rem .7rem;border-radius:1.2rem;background:rgba(20,20,22,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:calc(100% - 1.2rem)}
+#cam .seg{display:inline-flex;background:rgba(255,255,255,.08);border-radius:.7rem;padding:2px}
+#cam .seg button{border:0;background:transparent;color:#ddd;padding:.45rem .65rem;border-radius:.55rem;font-size:.85rem;min-height:2.2rem}
+#cam .seg button[aria-pressed=true]{background:var(--acc,#ec8a5c);color:#111}
+#cam .b{background:rgba(255,255,255,.12);color:#eee;border-color:transparent}
+#camIn{max-width:11rem}
+#camRec{width:3.6rem;height:3.6rem;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle,#ff3b30 58%,transparent 60%);cursor:pointer;transition:transform .15s,background .2s}
+#camRec:active{transform:scale(.92)}#camRec.on{background:radial-gradient(circle,#ff3b30 0,#ff3b30 34%,transparent 36%);animation:camPulse 1.2s ease-in-out infinite}
+@keyframes camPulse{50%{box-shadow:0 0 0 8px rgba(255,59,48,.25)}}
+#cam .camhint{position:absolute;top:max(3.6rem,calc(env(safe-area-inset-top) + 3rem));left:50%;transform:translateX(-50%);color:rgba(255,255,255,.6);font-size:.8rem;pointer-events:none}
+html.camon #menu{z-index:80}
+#cam.rec .camctl>:not(#camRec),#cam.rec .camhint{display:none}#cam.rec .camctl{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -287,7 +303,7 @@ dialog[open]{animation:pbPop .2s cubic-bezier(.2,.9,.3,1.05)}
   </div>
   <div class="sp right">
     <button class="b" id="mono" aria-pressed="false" title="Mono-check (toets M)">Mono</button>
-    <button class="b" id="vidBtn">Video maken</button>
+    <button class="b" id="camBtn" title="Filmen met de camera, met de analyzerbalk in beeld">📷 Camera</button><button class="b" id="vidBtn">Video maken</button>
     <button class="b" id="presetBtn" aria-haspopup="menu">Presets ▾</button>
     <button class="b" id="fsBtn" title="Volledig scherm (Ctrl+Shift+F)" aria-label="Volledig scherm">⛶</button>
     <button class="b" id="setBtn" aria-label="Instellingen" title="Instellingen">⚙</button>
@@ -298,6 +314,18 @@ dialog[open]{animation:pbPop .2s cubic-bezier(.2,.9,.3,1.05)}
 
 <p class="empty" id="wsHint">Kies <b>Intern</b> om te analyseren wat er op deze computer speelt, <b>Extern</b> voor een microfoon of gekoppeld apparaat, of open een track. Ga met de muis naar de bovenrand van een module voor de titelbalk, en eroverheen voor de toetsen.</p>
 </div>
+</div>
+<div id="cam" hidden>
+ <canvas id="camCv"></canvas>
+ <div class="camtop"><button class="b" id="camX" aria-label="Sluiten">✕</button><span id="camTime"></span><button class="b" id="camFlip" hidden title="Voor- of achtercamera">⟲ Draai camera</button></div>
+ <div class="camctl">
+  <div class="seg" id="camPos" title="Plek van de balk (of sleep de balk)"><button data-y="0">Boven</button><button data-y="0.5">Midden</button><button data-y="1">Onder</button></div>
+  <div class="seg" id="camSz" title="Hoogte van de balk"><button data-z="1">Klein</button><button data-z="2">Normaal</button><button data-z="3">Groot</button></div>
+  <button id="camRec" aria-label="Opnemen"></button>
+  <select class="b" id="camIn" title="Geluidsingang (bijv. je geluidskaart)"></select>
+  <button class="b" id="camModsBtn">Modules</button>
+ </div>
+ <div class="camhint">Sleep de balk om hem te verplaatsen</div>
 </div>
 <div id="toast" role="status"></div>
 <div class="menu" id="menu" hidden></div>
@@ -341,7 +369,7 @@ dialog[open]{animation:pbPop .2s cubic-bezier(.2,.9,.3,1.05)}
       </div>
       <label class="small" style="display:flex;gap:.4rem;align-items:center"><input type="checkbox" id="vMon" checked> Meeluisteren tijdens het maken</label>
       <button class="b on" id="vTrack">▶ Hele track opnemen</button>
-      <button class="b rec" id="vLive">● Live opnemen</button>
+      <button class="b rec" id="vLive">● Live opnemen</button><button class="b" id="vCam">📷 Filmen met camera en balk</button>
       <div class="num small" id="vStat" aria-live="polite"></div>
       <div id="vOut" hidden></div>
       <p class="small" id="vNote" style="margin:0"></p>
@@ -4139,8 +4167,9 @@ $('vLive').onclick=async()=>{if(V.on){vStop();return}$('vOut').hidden=true;await
 /* ===== hoofdlus ===== */
 function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1,w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;return true}return false}
 let last=0;
-function frame(ts){requestAnimationFrame(frame);const raw=last?(ts-last)/1000:0;if(!V.on&&last&&raw<1/S.fps-.003)return;last=ts;const dt=Math.min(.1,raw);
+function frame(ts){requestAnimationFrame(frame);const raw=last?(ts-last)/1000:0;if(!V.on&&!(CAM.open)&&last&&raw<1/S.fps-.003)return;last=ts;const dt=Math.min(.1,raw);
  if(!E.off)grab(dt);const u=(devicePixelRatio||1)*S.z;
+ if(CAM.open){camDraw(dt);return}
  for(const m of LAY){if(!m.cv||m.frz||m.cv.clientHeight<24||m.cv.clientWidth<24)continue;fit(m.cv);const g=m.cv.getContext('2d');MT[m.t].p(g,m.cv.width,m.cv.height,m,dt,m.T,u)}
  takeTick();if(E.track){$('tTime').textContent=fmtT(tpos())+' / '+fmtT(tdur())}drawOv();
  if($('dVid').open){if(!E.off&&!(V.on&&V.kind==='fast'))vDraw(dt);if(V.on){$('vStat').textContent='● '+(V.kind==='fast'?'Video maken '+Math.round(V.prog*100)+'%'+(V.workers>1?' · '+V.workers+' kernen tegelijk':''):V.kind==='track'?'Video maken '+fmtT(tpos())+' / '+fmtT(tdur()):'Opnemen '+fmtT((performance.now()-V.t0)/1000))}else $('vStat').textContent=''}
@@ -4155,6 +4184,52 @@ resetMeters();renderRow();setFold(!!S.fold);uiTrack();setMono(false);setSide(S.s
 (async()=>{try{if(S.side==='ext'&&navigator.permissions){const p=await navigator.permissions.query({name:'microphone'});if(p.state==='granted'){selectTab('in');await startIn();uiLive();if(E.ctx&&E.ctx.state!=='running')toast('Peilbalk luistert naar extern geluid. Klik ergens op de pagina als de meters nog stilstaan.',6000)}}}catch(e){}})();
 document.fonts&&document.fonts.ready.then(()=>{ovCache=null});
 requestAnimationFrame(frame);
+/* ===== Cameramodus: filmen met de analyzerbalk in beeld ===== */
+const CAM={open:false,stream:null,vid:null,cv:null,g:null,cells:[],key:'',rec:null,chunks:[],t0:0,drag:false,wake:null};
+const CAM_SZ={1:.17,2:.24,3:.33};
+function camMods(){if(!V.sel.size)vMods();return vSelMods()}
+function camBarRect(W,H){const port=H>W,f=CAM_SZ[S.camSz||2]*(port?.72:1),bh=Math.round(H*f),y=Math.round(clamp(S.camY??1,0,1)*(H-bh));return{x:0,y,w:W,h:bh}}
+function camLayout(W,H){const mods=camMods(),r=camBarRect(W,H),key=W+'x'+H+'|'+r.y+'|'+r.h+'|'+mods.map(m=>m.id+':'+m.vsz).join(',');if(key===CAM.key)return;CAM.key=key;
+ const U=Math.min(W,H)/1080,pad=Math.round(14*U),gap=Math.round(8*U),tot=r.w-2*pad-gap*Math.max(0,mods.length-1),sz=mods.reduce((s,m)=>s+(WT[m.t]||1)*VSZ[m.vsz||2],0)||1;let x=pad;
+ CAM.cells=mods.map(m=>{const w=Math.round(tot*(WT[m.t]||1)*VSZ[m.vsz||2]/sz),old=CAM.cells.find(c=>c.m.id===m.id),c={m,x,y:r.y+pad,w,h:r.h-2*pad,ix:x,iy:r.y+pad,iw:w,ih:r.h-2*pad,T:old?old.T:{}};x+=w+gap;return c});CAM.bar=r}
+function camDraw(dt){const v=CAM.vid,cv=CAM.cv;if(!v||!v.videoWidth)return;let W=v.videoWidth,H=v.videoHeight;const k=Math.min(1,1920/Math.max(W,H));W=Math.round(W*k/2)*2;H=Math.round(H*k/2)*2;
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;CAM.key=''}const g=CAM.g;g.drawImage(v,0,0,W,H);camLayout(W,H);
+ const r=CAM.bar,U=Math.min(W,H)/1080;g.fillStyle='rgba(12,12,14,.55)';g.fillRect(r.x,r.y,r.w,r.h);
+ for(const c of CAM.cells){g.save();g.beginPath();rrect(g,c.ix,c.iy,c.iw,c.ih,6*U);g.clip();cellPaint(c,dt,g);g.restore()}
+ if(CAM.drag){g.strokeStyle='rgba(255,255,255,.8)';g.setLineDash([10*U,8*U]);g.lineWidth=2*U;g.strokeRect(r.x+1,r.y+1,r.w-2,r.h-2);g.setLineDash([])}
+ if(CAM.rec)$('camTime').textContent='● '+fmtT((performance.now()-CAM.t0)/1000)}
+async function camStart(){const face=S.camFace||'environment';if(CAM.stream)CAM.stream.getTracks().forEach(t=>t.stop());
+ try{CAM.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:face},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}})}
+ catch(e){toast('Geen toegang tot de camera. Sta cameratoegang toe en probeer opnieuw.',7000);camClose();return false}
+ CAM.vid.srcObject=CAM.stream;try{await CAM.vid.play()}catch(e){}$('camFlip').hidden=false;return true}
+async function camAudio(){if(!E.inNode||E.kind!=='in'){selectTab('in');await startIn();uiLive()}camDevs()}
+async function camDevs(){const sel=$('camIn'),ds=await listDevs();sel.innerHTML='';const o0=document.createElement('option');o0.value='';o0.textContent='Standaard ingang';sel.append(o0);
+ ds.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('Ingang '+(i+1));sel.append(o)});sel.value=S.dev||''}
+async function camOpen(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Deze browser geeft geen toegang tot de camera');return}
+ if($('dVid').open)$('dVid').close();CAM.open=true;$('cam').hidden=false;document.documentElement.classList.add('camon');camUi();
+ await ensureCtx();if(!(await camStart()))return;await camAudio();
+ if(!E.inNode)toast('Kies onderin je geluidskaart als ingang',6000)}
+function camClose(){if(CAM.rec){CAM.cancel=true;camStopRec()}CAM.open=false;$('cam').hidden=true;document.documentElement.classList.remove('camon');if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}CAM.key=''}
+function camRec(){if(CAM.rec){camStopRec();return}if(!vMime){toast('Deze browser kan geen video opnemen');return}if(!E.inNode)toast('Let op: er is geen ingang actief, de video krijgt geen geluid.',5000);
+ const cv=CAM.cv,st=new MediaStream([...cv.captureStream(30).getVideoTracks(),...E.recDest.stream.getAudioTracks()]),px=cv.width*cv.height;CAM.chunks=[];CAM.cancel=false;
+ CAM.rec=new MediaRecorder(st,{mimeType:vMime,videoBitsPerSecond:px>1.5e6?12e6:7e6,audioBitsPerSecond:256000});CAM.rec.ondataavailable=e=>{if(e.data&&e.data.size)CAM.chunks.push(e.data)};
+ CAM.rec.onstop=()=>{st.getVideoTracks().forEach(t=>t.stop());const ok=!CAM.cancel&&CAM.chunks.length;if(ok){const b=new Blob(CAM.chunks,{type:vMime.split(';')[0]}),nm='Peilbalk camera '+stamp()+'.'+vExt;addOut(b,nm,'video');dl(b,nm)}CAM.rec=null;camUi();if(CAM.wake){CAM.wake.release().catch(()=>{});CAM.wake=null}};
+ CAM.rec.start(1000);CAM.t0=performance.now();camUi();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>CAM.wake=w).catch(()=>{})}catch(e){}}
+function camStopRec(){if(CAM.rec&&CAM.rec.state!=='inactive')CAM.rec.stop()}
+function camUi(){const r=!!CAM.rec;$('cam').classList.toggle('rec',r);$('camRec').classList.toggle('on',r);$('camRec').title=r?'Stoppen':'Opnemen';$('camTime').textContent=r?'● 0:00':'';
+ $$('#camPos button').forEach(b=>b.setAttribute('aria-pressed',Math.abs((S.camY??1)-(+b.dataset.y))<.01));$$('#camSz button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===(S.camSz||2)));
+ ['camIn','camFlip','camModsBtn','camX'].forEach(id=>{const e=$(id);if(e)e.disabled=r})}
+function camModsMenu(){const ms=LAY;openMenu($('camModsBtn'),'<div style="padding:.35rem .6rem;font-weight:600">Modules in de balk</div>'+ms.map(m=>`<label class="dev"><input type="checkbox" data-id="${m.id}" ${V.sel.has(m.id)?'checked':''}> ${mName(m)}</label>`).join('')+'<div class="small" style="padding:.3rem .6rem;max-width:18rem">Volgorde en grootte stel je in bij Video maken.</div>',mn=>{mn.querySelectorAll('input').forEach(c=>c.onchange=()=>{const id=+c.dataset.id||c.dataset.id;const m=LAY.find(x=>String(x.id)===String(c.dataset.id));if(!m)return;c.checked?V.sel.add(m.id):V.sel.delete(m.id);CAM.key='';vMods()})})}
+function camPointer(e){const cv=CAM.cv,rc=cv.getBoundingClientRect(),s=Math.min(rc.width/cv.width,rc.height/cv.height),oy=rc.top+(rc.height-cv.height*s)/2,y=(e.clientY-oy)/s,b=CAM.bar;if(!b)return null;return{y,b}}
+(function camInit(){CAM.vid=document.createElement('video');CAM.vid.muted=true;CAM.vid.playsInline=true;CAM.vid.setAttribute('playsinline','');CAM.cv=$('camCv');CAM.g=CAM.cv.getContext('2d');
+ $('camBtn').onclick=camOpen;$('vCam').onclick=camOpen;$('camX').onclick=camClose;$('camRec').onclick=camRec;$('camModsBtn').onclick=camModsMenu;
+ $('camFlip').onclick=async()=>{S.camFace=(S.camFace||'environment')==='environment'?'user':'environment';save();await camStart()};
+ $('camIn').onchange=async e=>{S.dev=e.target.value;save();await startIn();uiLive()};
+ $$('#camPos button').forEach(b=>b.onclick=()=>{S.camY=+b.dataset.y;save();CAM.key='';camUi()});$$('#camSz button').forEach(b=>b.onclick=()=>{S.camSz=+b.dataset.z;save();CAM.key='';camUi()});
+ const cv=CAM.cv;cv.onpointerdown=e=>{const p=camPointer(e);if(!p)return;if(p.y>=p.b.y-30&&p.y<=p.b.y+p.b.h+30){CAM.drag=true;CAM.off=p.y-p.b.y;cv.setPointerCapture(e.pointerId)}};
+ cv.onpointermove=e=>{if(!CAM.drag)return;const p=camPointer(e),H=cv.height;if(!p)return;S.camY=clamp((p.y-CAM.off)/Math.max(1,H-p.b.h),0,1);CAM.key='';camUi()};
+ cv.onpointerup=cv.onpointercancel=()=>{if(CAM.drag){CAM.drag=false;save()}};
+ document.addEventListener('keydown',e=>{if(CAM.open&&e.key==='Escape'&&!CAM.rec)camClose()})})();
 }
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"&&!window.Capacitor)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
