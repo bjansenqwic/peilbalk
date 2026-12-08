@@ -59,3 +59,7 @@ Alle APK's worden met dezelfde sleutel ondertekend, zodat updates over de vorige
 2. Ga op GitHub naar *Settings › Secrets and variables › Actions* en voeg toe: `KEYSTORE_BASE64` (uitvoer van `base64 -w0 mijn.keystore`), `KEYSTORE_PASSWORD`, en eventueel `KEY_ALIAS` en `KEY_PASSWORD`.
 
 Let op: na het wisselen van sleutel moet je de app één keer verwijderen en opnieuw installeren.
+
+### Bibliotheken
+- [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT) voor het schrijven van MP4-video's.
+- [mp4box.js](https://github.com/gpac/mp4box.js) (BSD-3-Clause, `lib/mp4box.LICENSE`) voor het snel uitpakken van eigen video's bij *Eigen video + balk*.

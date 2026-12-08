@@ -180,7 +180,7 @@ html[data-th=zand]{--bg:#ece5d8;--pan:#f6f1e7;--ink:#2a2219;--mut:#6f6455;--line
 @media(max-width:1480px){#liveInfo{display:none}}
 .strip #pTrack>*{flex:none}
 .strip .ovw{flex:1 1 160px!important;width:auto;min-width:120px;max-width:420px}
-@media(max-width:760px){.strip{flex-wrap:wrap;padding:.45rem .6rem;gap:.45rem}.strip .brand{font-size:0;gap:0}.strip .live{flex:1 1 auto;display:flex;gap:.45rem}.strip #liveInfo{display:none}.strip #pTrack{order:4;flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none}.strip .b{padding:0 .65rem}.strip #pTrack::-webkit-scrollbar{display:none}.strip .right{order:3;margin-left:0;flex:none}.strip #fsBtn{display:none}.strip .ovw{min-width:90px!important}}
+@media(max-width:760px){.strip{flex-wrap:wrap;padding:.45rem .6rem;gap:.45rem}.strip .brand{font-size:0;gap:0}.strip .live{flex:1 1 auto;display:flex;gap:.45rem}.strip #liveInfo{display:none}.strip #pTrack{order:4;flex:1 1 calc(100% - 5rem);min-width:0;overflow-x:auto;scrollbar-width:none}.strip .b{padding:0 .65rem}.strip #pTrack::-webkit-scrollbar{display:none}.strip .right{order:5;margin-left:0;flex:none}.strip #fsBtn{display:none}.strip .ovw{min-width:90px!important}}
 .ws{padding:0 1rem 2rem}
 .empty{color:var(--mut);max-width:70ch;margin:1.2rem 0}
 .row.bar .mod{flex:0 0 var(--w);min-width:140px;height:100%;border:0;border-radius:0;background:var(--well);box-shadow:none;overflow:hidden}
@@ -342,6 +342,14 @@ html[data-tab=cam] .barwrap{display:none}
 .delb{position:absolute;top:6px;left:6px;z-index:6;width:26px;height:26px;border-radius:50%;border:0;background:rgba(40,40,44,.92);color:#fff;font-size:13px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.18) inset;animation:pbPop .18s ease-out}
 .delb:active{transform:scale(.88)}
 .jgdone{position:absolute;top:8px;right:10px;z-index:8;border:0;border-radius:999px;padding:.45rem 1rem;font-weight:600;background:var(--acc);color:#fff;box-shadow:0 6px 18px -6px var(--acc);cursor:pointer}
+/* eigen video + balk */
+.ovstage{position:relative;background:#000;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;max-height:62vh}
+#ovCv{max-width:100%;max-height:62vh;touch-action:none;cursor:ns-resize}
+.ovstage .camhint{position:absolute;top:.6rem;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.7);font-size:.8rem;pointer-events:none;text-shadow:0 1px 3px #000}
+#ovT{width:100%;accent-color:var(--acc)}
+.ovctl{justify-self:center;background:var(--bg);border-color:var(--line)}
+.ovctl .seg{background:var(--pan)}.ovctl .seg button{color:var(--mut)}.ovctl .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+#ovBox{display:grid;gap:.7rem}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -389,6 +397,20 @@ html[data-tab=cam] .barwrap{display:none}
   <p class="empty" id="wsHint">Kies <b>Intern</b> om te analyseren wat er speelt, <b>Extern</b> voor een microfoon of geluidskaart, of open een track.</p>
 </section>
 <section class="page" data-page="vid" hidden>
+  <div class="card" id="ovCard"><div class="ch"><h3>Eigen video + balk</h3><span class="small">Kies een video (bijv. uit je camera-app). Peilbalk analyseert het geluid en zet de balk over het beeld.</span></div>
+   <div class="chips"><button class="chip big cur" id="ovPick">🎞 Video kiezen</button><span class="chips" id="ovLast"></span><span class="small" id="ovName"></span></div>
+   <input type="file" id="fOwn" accept="video/*,.mp4,.mov,.webm,.m4v" hidden>
+   <div id="ovBox" hidden>
+    <div class="ovstage"><canvas id="ovCv" width="1280" height="720"></canvas><div class="camhint">Sleep de balk naar elke plek</div></div>
+    <input type="range" id="ovT" min="0" max="1000" value="250" aria-label="Moment in de video voor de voorvertoning">
+    <div class="camctl ovctl">
+     <div class="seg" id="ovPos" title="Plek van de balk (of sleep de balk)"><button data-y="0">Boven</button><button data-y="0.5">Midden</button><button data-y="1">Onder</button></div>
+     <div class="seg" id="ovSz" title="Hoogte van de balk"><button data-z="1">S</button><button data-z="2">M</button><button data-z="3">L</button></div>
+    </div>
+    <div class="chips"><button class="chip big cur" id="ovGo">Video maken</button><span class="num small" id="ovStat" aria-live="polite"></span></div>
+    <p class="small">Welke modules in de balk staan, en in welke volgorde en grootte, kies je hieronder bij <b>Modules in beeld</b>.</p>
+   </div>
+  </div>
   <div class="card"><div class="ch"><h3>Video maken</h3><span class="small">Van een hele track of live, met de modules die je kiest</span></div><div class="vgrid">
     <div class="vprev"><canvas id="vcv" width="1920" height="1080"></canvas></div>
     <div style="display:grid;gap:.75rem;align-content:start">

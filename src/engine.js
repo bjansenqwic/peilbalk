@@ -76,7 +76,7 @@ async function startTab(){if(NATIVE)return startNative();await ensureCtx();
  st.getAudioTracks()[0].onended=()=>stopTab();uiTab()}
 function stopTab(){if(NATIVE)stopNative();if(E.tabNode){E.tabNode.disconnect();E.tabNode=null}if(E.tabStream){E.tabStream.getTracks().forEach(t=>t.stop());E.tabStream=null}uiTab()}
 
-async function loadFile(f,isRef){if(!f)return;await ensureCtx();toast((isRef?'Referentie':'Track')+' inlezen: '+f.name,9000);let buf;
+async function loadFile(f,isRef){if(!f)return;if(!isRef&&/^video\//.test(f.type||'')&&typeof ovRemember==='function')ovRemember(f);await ensureCtx();toast((isRef?'Referentie':'Track')+' inlezen: '+f.name,9000);let buf;
  try{buf=await E.ctx.decodeAudioData(await f.arrayBuffer())}catch(e){toast('Kon '+f.name+' niet lezen. Probeer wav, mp3, flac, ogg of m4a.');return}
  const o={buf,name:f.name.replace(/\.[^.]+$/,''),an:null};
  if(isRef){const wasB=E.ab==='B';E.ref=o;if(wasB&&E.playing){E.ab='A';toggleAB()}}

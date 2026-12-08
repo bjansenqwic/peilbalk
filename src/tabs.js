@@ -4,7 +4,7 @@ function isTab(t){return TAB===t}
 function setTab(t){const prev=TAB;TAB=t;document.documentElement.dataset.tab=t;
  $$('#tabbar [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$$('#ws .page').forEach(p=>p.hidden=p.dataset.page!==t);
  if(t==='ana'){renderEd();addRender();preRender();srcRender()}
- if(t==='vid'){vMods();vUi()}
+ if(t==='vid'){vMods();vUi();if(OV&&OV.A&&!OV.busy){OV.key='';ovPreview()}}
  if(t==='set'){openSettings();$('setDot').hidden=true}
  if(t==='out')$('outDot').hidden=true;
  if(t==='cam'){renderEd();camOpen()}else if(prev==='cam'&&!CAM.rec)camClose();
