@@ -96,6 +96,18 @@ for _ in range(60):
 drain(4); dump(); L('eigen video klaar', st, '|', ev("document.getElementById('toast').textContent"))
 time.sleep(3); L('galerij2', sh('adb shell ls -la /sdcard/DCIM/Peilbalk/'))
 sh(f'adb logcat -d > {OUT}/logcat.txt')
+try:
+    for t in ['ana','vid','out','set']:
+        L('tab', t)
+        ev(f"document.querySelector('#tabbar [data-tab={t}]').click()"); drain(1); shot('8-tab-'+t)
+    dump()
+except Exception as e:
+    L('FOUT bij tabwissel', repr(e)); time.sleep(2)
+    lines = open(f'{OUT}/logcat-live.txt', errors='ignore').read().splitlines()
+    print('==== laatste logcat-regels ====')
+    for l in lines[-150:]:
+        if any(k in l for k in ('F/','E/','W/chromium','AndroidRuntime','libc','DEBUG','crash','Crash','died','Kill','lowmemory','Camera','chromium')): print(l[:300])
+    raise
 # ---- cameramodus ----
 def tap_any(labels, rounds=3):
     for _ in range(rounds):
@@ -115,18 +127,7 @@ ev("document.getElementById('camRec').click()"); drain(4); shot('7-cam-rec')
 ev("document.getElementById('camRec').click()"); drain(6); dump()
 L('camera opname', ev("document.getElementById('toast').textContent"))
 time.sleep(3); L('galerij', sh('adb shell ls -la /sdcard/DCIM/Peilbalk/')); L('toast2', ev("document.getElementById('toast').textContent"))
-try:
-    for t in ['ana','vid','out','set']:
-        L('tab', t)
-        ev(f"document.querySelector('#tabbar [data-tab={t}]').click()"); drain(1); shot('8-tab-'+t)
-    dump()
-except Exception as e:
-    L('FOUT bij tabwissel', repr(e)); time.sleep(2)
-    lines = open(f'{OUT}/logcat-live.txt', errors='ignore').read().splitlines()
-    print('==== laatste logcat-regels ====')
-    for l in lines[-150:]:
-        if any(k in l for k in ('F/','E/','W/chromium','AndroidRuntime','libc','DEBUG','crash','Crash','died','Kill','lowmemory','Camera','chromium')): print(l[:300])
-    raise
+
 sh(f'adb logcat -d > {OUT}/logcat.txt')
 print('==== logcat (Capacitor/chromium/AndroidRuntime) ====')
 for l in open(f'{OUT}/logcat.txt', errors='ignore'):
