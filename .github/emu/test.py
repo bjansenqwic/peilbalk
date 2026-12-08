@@ -82,6 +82,19 @@ drain(5); dump(); shot('5-intern-na')
 L('intern', ev("document.getElementById('liveInfo').textContent+' | '+document.getElementById('liveGo').textContent+' | '+document.getElementById('toast').textContent"))
 L('service', sh('adb shell dumpsys activity services nl.peilbalk.app | head -20'))
 sh(f'adb logcat -d > {OUT}/logcat.txt')
+# ---- eigen video + balk ----
+import base64
+b64 = base64.b64encode(open('.github/emu/test.mp4','rb').read()).decode()
+ev("document.querySelector('#tabbar [data-tab=vid]').click()"); drain(1)
+ev("(()=>{const s=atob('%s'),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);const f=new File([a],'test.mp4',{type:'video/mp4'}),dt=new DataTransfer();dt.items.add(f);const inp=document.getElementById('fOwn');inp.files=dt.files;inp.dispatchEvent(new Event('change'));return 1})()" % b64)
+time.sleep(6); L('eigen video', ev("document.getElementById('ovStat').textContent")); shot('9-eigen-video')
+ev("document.getElementById('ovGo').click()")
+for _ in range(60):
+    time.sleep(2); st = ev("document.getElementById('ovStat').textContent")
+    if 'Klaar' in str(st) or 'Mislukt' in str(st): break
+drain(4); dump(); L('eigen video klaar', st, '|', ev("document.getElementById('toast').textContent"))
+time.sleep(3); L('galerij2', sh('adb shell ls -la /sdcard/DCIM/Peilbalk/'))
+sh(f'adb logcat -d > {OUT}/logcat.txt')
 # ---- cameramodus ----
 def tap_any(labels, rounds=3):
     for _ in range(rounds):
@@ -105,18 +118,6 @@ for t in ['ana','vid','out','set']:
     ev(f"document.querySelector('#tabbar [data-tab={t}]').click()"); drain(1); shot('8-tab-'+t)
 dump()
 sh(f'adb logcat -d > {OUT}/logcat.txt')
-# ---- eigen video + balk ----
-import base64
-b64 = base64.b64encode(open('.github/emu/test.mp4','rb').read()).decode()
-ev("document.querySelector('#tabbar [data-tab=vid]').click()"); drain(1)
-ev("(()=>{const s=atob('%s'),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);const f=new File([a],'test.mp4',{type:'video/mp4'}),dt=new DataTransfer();dt.items.add(f);const inp=document.getElementById('fOwn');inp.files=dt.files;inp.dispatchEvent(new Event('change'));return 1})()" % b64)
-time.sleep(6); L('eigen video', ev("document.getElementById('ovStat').textContent")); shot('9-eigen-video')
-ev("document.getElementById('ovGo').click()")
-for _ in range(60):
-    time.sleep(2); st = ev("document.getElementById('ovStat').textContent")
-    if 'Klaar' in str(st) or 'Mislukt' in str(st): break
-drain(4); dump(); L('eigen video klaar', st, '|', ev("document.getElementById('toast').textContent"))
-time.sleep(3); L('galerij2', sh('adb shell ls -la /sdcard/DCIM/Peilbalk/'))
 print('==== logcat (Capacitor/chromium/AndroidRuntime) ====')
 for l in open(f'{OUT}/logcat.txt', errors='ignore'):
     if any(k in l for k in ('Capacitor', 'chromium', 'AndroidRuntime', 'peilbalk', 'CaptureService', 'MediaProjection', 'AudioRecord')): print(l.rstrip()[:400])
