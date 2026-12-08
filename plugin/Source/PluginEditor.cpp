@@ -1,6 +1,12 @@
 #include "PluginEditor.h"
 #include "BinaryData.h"
 
+static void stLog (const juce::String& msg)
+{
+    const auto out = juce::SystemStats::getEnvironmentVariable ("PEILBALK_SELFTEST", {});
+    if (out.isNotEmpty()) juce::File (out).appendText (juce::Time::getCurrentTime().toString (false, true, true, true) + " " + msg + "\n");
+}
+
 const juce::StringArray PeilbalkEditor::paramIds { "on", "wow", "flutter", "sat", "hiss", "age", "mix", "out" };
 
 PeilbalkEditor::PeilbalkEditor (PeilbalkProcessor& p) : AudioProcessorEditor (p), proc (p)
@@ -21,6 +27,7 @@ PeilbalkEditor::PeilbalkEditor (PeilbalkProcessor& p) : AudioProcessorEditor (p)
     setResizeLimits (720, 420, 2600, 1600);
     setSize (1180, 680);
     web->goToURL (WBC::getResourceProviderRoot());
+    stLog ("editor gemaakt, laadt " + WBC::getResourceProviderRoot());
     startTimerHz (30);
 }
 
@@ -35,6 +42,7 @@ void PeilbalkEditor::resized() { if (web) web->setBounds (getLocalBounds()); }
 std::optional<juce::WebBrowserComponent::Resource> PeilbalkEditor::getResource (const juce::String& url)
 {
     const auto path = url.fromFirstOccurrenceOf (juce::WebBrowserComponent::getResourceProviderRoot(), false, false);
+    stLog ("resource gevraagd: " + url);
     if (path.isEmpty() || path == "/" || path.startsWith ("index.html") || path.startsWith ("/index.html"))
     {
         std::vector<std::byte> data ((size_t) BinaryData::index_htmlSize);
@@ -47,7 +55,7 @@ std::optional<juce::WebBrowserComponent::Resource> PeilbalkEditor::getResource (
 void PeilbalkEditor::onWebEvent (const juce::var& v)
 {
     const auto type = v["type"].toString();
-    if (type == "ready") { ready = true; paramsDirty = true; return; }
+    if (type == "ready") { ready = true; paramsDirty = true; selfTestTicks = 0; stLog ("webinterface klaar"); return; }
     if (type == "state") { proc.setUiState (v["s"].toString()); return; }
     if (type == "set")
     {
@@ -72,6 +80,9 @@ void PeilbalkEditor::sendParams()
 
 void PeilbalkEditor::timerCallback()
 {
+    if (! ready && web != nullptr && ++selfTestTicks == 90) // 3 s zonder 'klaar': kijk wat de pagina doet
+        web->evaluateJavascript ("JSON.stringify({url:location.href,juce:typeof window.__JUCE__,init:window.__JUCE__&&JSON.stringify(window.__JUCE__.initialisationData).slice(0,80),state:window.__pbState?window.__pbState():'geen',body:document.body?document.body.innerText.slice(0,80):'geen body'})",
+                                 [] (juce::WebBrowserComponent::EvaluationResult r) { if (auto* v = r.getResult()) stLog ("na 3 s zonder klaar: " + v->toString()); else if (auto* e = r.getError()) stLog ("na 3 s, fout: " + e->message); });
     if (! ready || web == nullptr) { // niets ophopen zolang de pagina nog laadt
         bl.resize (8192); br.resize (8192); while (proc.readAnalysis (bl.data(), br.data(), 8192) > 0) {}
         return;
@@ -90,7 +101,7 @@ void PeilbalkEditor::timerCallback()
                                          juce::String txt;
                                          if (auto* v = r.getResult()) txt = v->toString();
                                          else if (auto* e = r.getError()) txt = "FOUT: " + e->message;
-                                         juce::File (out).replaceWithText (txt);
+                                         juce::File (out).appendText ("staat: " + txt + "\n");
                                      });
     }
 
