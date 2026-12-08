@@ -10,6 +10,15 @@ def L(*a): print(*a); print(*a, file=log); log.flush()
 print(sh('adb install -r Peilbalk.apk'))
 sh('adb logcat -c')
 LOGP = subprocess.Popen('adb logcat -v time > emu-out/logcat-live.txt', shell=True)
+def _hook(t, v, tb):
+    import traceback; traceback.print_exception(t, v, tb)
+    try:
+        lines = open('emu-out/logcat-live.txt', errors='ignore').read().splitlines()
+        print('==== laatste logcat-regels (fout) ====')
+        for l in lines[-400:]:
+            if any(k in l for k in ('F/','E/AndroidRuntime','libc','DEBUG','Fatal','died','Kill','peilbalk','CaptureService','AudioRecord')): print(l[:300])
+    except Exception as e: print('geen logcat', e)
+sys.excepthook = _hook
 sh('adb shell pm grant nl.peilbalk.app android.permission.POST_NOTIFICATIONS')
 sh('adb shell am start -n nl.peilbalk.app/.MainActivity')
 sock = None

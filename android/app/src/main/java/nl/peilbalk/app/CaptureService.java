@@ -93,9 +93,11 @@ public class CaptureService extends Service {
             final int frames = SR / 40; // 25 ms
             short[] buf = new short[frames * 2];
             byte[] bytes = new byte[frames * 4];
-            while (running) {
-                int n = ar.read(buf, 0, buf.length);
-                if (n <= 0) continue;
+            AudioRecord rec = ar;
+            while (running && rec != null) {
+                int n;
+                try { n = rec.read(buf, 0, buf.length); } catch (Exception e) { break; }
+                if (n <= 0) { if (!running) break; continue; }
                 for (int i = 0; i < n; i++) { bytes[i * 2] = (byte) buf[i]; bytes[i * 2 + 1] = (byte) (buf[i] >> 8); }
                 SystemAudioPlugin p = SystemAudioPlugin.inst;
                 if (p != null) p.emitPcm(Base64.encodeToString(bytes, 0, n * 2, Base64.NO_WRAP));
@@ -107,8 +109,12 @@ public class CaptureService extends Service {
     @Override
     public void onDestroy() {
         running = false;
-        try { if (th != null) th.join(300); } catch (InterruptedException ignored) {}
-        if (ar != null) { try { ar.stop(); } catch (Exception ignored) {} ar.release(); ar = null; }
+        // eerst stoppen (dat maakt een wachtende read() los), dan op de leesdraad wachten, pas daarna vrijgeven
+        AudioRecord rec = ar;
+        if (rec != null) { try { rec.stop(); } catch (Exception ignored) {} }
+        try { if (th != null) th.join(1500); } catch (InterruptedException ignored) {}
+        if (rec != null && (th == null || !th.isAlive())) { rec.release(); }
+        ar = null;
         if (mp != null) { try { mp.stop(); } catch (Exception ignored) {} mp = null; }
         if (SystemAudioPlugin.inst != null) SystemAudioPlugin.inst.emitState("stopped", null);
         stopForeground(true);
