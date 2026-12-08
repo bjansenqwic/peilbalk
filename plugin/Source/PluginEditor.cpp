@@ -108,7 +108,13 @@ void PeilbalkEditor::timerCallback()
 
     const int maxFrames = 16384;
     if ((int) bl.size() < maxFrames) { bl.resize ((size_t) maxFrames); br.resize ((size_t) maxFrames); }
-    const int n = proc.readAnalysis (bl.data(), br.data(), maxFrames);
+    int n = proc.readAnalysis (bl.data(), br.data(), maxFrames);
+    if (n <= 0 && juce::SystemStats::getEnvironmentVariable ("PEILBALK_SELFTEST", {}).isNotEmpty())
+    {   // zelftest zonder audio van de host: zelf een toon van 440 Hz sturen
+        const double sr = proc.getSampleRateForUi() > 0 ? proc.getSampleRateForUi() : 48000.0;
+        n = (int) (sr / 30.0);
+        for (int i = 0; i < n; ++i) { const float v = 0.5f * (float) std::sin (selfPhase); bl[(size_t) i] = br[(size_t) i] = v; selfPhase += 2.0 * juce::MathConstants<double>::pi * 440.0 / sr; }
+    }
     if (n <= 0) return;
     pcm.setSize ((size_t) n * 4, false);
     auto* d = static_cast<uint8_t*> (pcm.getData());

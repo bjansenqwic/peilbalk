@@ -22,7 +22,7 @@ private:
     PeilbalkProcessor& proc;
     std::unique_ptr<juce::WebBrowserComponent> web;
     bool ready = false;
-    int selfTestTicks = 0; bool selfTestDone = false;
+    int selfTestTicks = 0; bool selfTestDone = false; double selfPhase = 0;
     std::atomic<bool> paramsDirty { true };
     std::vector<float> bl, br;
     juce::MemoryBlock pcm;
