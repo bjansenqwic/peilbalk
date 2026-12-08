@@ -4084,7 +4084,7 @@ function plInit(){document.documentElement.classList.add('plugin');
  const st=document.createElement('button');st.id='plStart';st.className='chip big cur plstart';st.hidden=true;st.textContent='Klik om de meters te starten';st.onclick=async()=>{try{await E.ctx.resume()}catch(e){}st.hidden=E.ctx.state==='running'};document.body.append(st);
  document.addEventListener('pointerdown',()=>{if(E.ctx&&E.ctx.state!=='running')E.ctx.resume().then(()=>{st.hidden=E.ctx.state==='running'}).catch(()=>{})},{capture:true});
  const be=window.__JUCE__.backend;
- be.addEventListener('pcm',async e=>{if(!e||!e.d)return;if(!PL.node||Math.abs(e.sr-PL.sr)>1){if(PL.busy)return;PL.busy=true;try{await plFeed(e.sr||48000)}finally{PL.busy=false}}PL.node.push(e.d)});
+ be.addEventListener('pcm',async e=>{if(!e||!e.d)return;if(!PL.node||Math.abs(e.sr-PL.sr)>1){if(PL.busy)return;PL.busy=true;try{await plFeed(e.sr||48000)}finally{PL.busy=false}}PL.node.push(e.d);if(!PL.diag){PL.diag=1;setTimeout(()=>{try{be.emitEvent('pb',{type:'diag',s:window.__pbState()})}catch(_){}} ,600)}});
  be.addEventListener('params',plParams);
  setTab('ana');setTimeout(()=>be.emitEvent('pb',{type:'ready'}),50)}
 window.__pbState=()=>JSON.stringify({plugin:PLUGIN,mods:document.querySelectorAll('#row .mod').length,tabs:[...document.querySelectorAll('#tabbar button')].filter(b=>b.offsetParent).map(b=>b.dataset.tab),ctx:E.ctx?E.ctx.state:'geen',feed:!!PL.node,sr:PL.sr,active:E.active,kort:isFinite(LM.s)?+LM.s.toFixed(1):null,piek:isFinite(LM.tpMax)?+LM.tpMax.toFixed(1):null,worklet:E.feedOk===1});

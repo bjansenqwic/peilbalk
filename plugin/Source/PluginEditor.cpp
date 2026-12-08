@@ -57,6 +57,7 @@ void PeilbalkEditor::onWebEvent (const juce::var& v)
     const auto type = v["type"].toString();
     if (type == "ready") { ready = true; paramsDirty = true; selfTestTicks = 0; stLog ("webinterface klaar"); return; }
     if (type == "state") { proc.setUiState (v["s"].toString()); return; }
+    if (type == "diag") { stLog ("staat na eerste audio: " + v["s"].toString()); return; }
     if (type == "set")
     {
         if (auto* prm = proc.apvts.getParameter (v["id"].toString()))
