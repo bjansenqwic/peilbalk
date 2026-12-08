@@ -351,8 +351,14 @@ html[data-tab=cam] .barwrap{display:none}
 .ovctl .seg{background:var(--pan)}.ovctl .seg button{color:var(--mut)}.ovctl .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
 #ovBox{display:grid;gap:.7rem}
 /* balk alleen in Analyse */
-html[data-tab]:not([data-tab=ana]) .barwrap{display:none}
+html[data-tab]:not([data-tab=ana]):not([data-tab=tape]) .barwrap{display:none}
 html[data-tab=cam] .strip,html[data-tab=out] .strip,html[data-tab=set] .strip{display:none}
+/* plugin-modus */
+html.plugin #tabbar [data-tab=vid],html.plugin #tabbar [data-tab=cam],html.plugin #tabbar [data-tab=out]{display:none}
+html.plugin .strip .live,html.plugin .strip #pTrack,html.plugin #fsBtn,html.plugin #srcCard,html.plugin #wsHint{display:none!important}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.9rem 1.4rem}
+.tsl{display:grid;gap:.25rem}.tsl .tl{display:flex;justify-content:space-between;font-weight:500}.tsl b{font:500 .85rem "Geist Mono",ui-monospace,monospace;color:var(--acc)}.tsl input{width:100%;accent-color:var(--acc)}.tsl small{color:var(--mut);font-size:.78rem}
+.plstart{position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:90;box-shadow:0 10px 30px -8px rgba(0,0,0,.7)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -499,9 +505,11 @@ const sleep0=()=>new Promise(r=>setTimeout(r));
 
 const DEF={th:'systeem',acc:'',z:1,fps:60,view:'rows',barH:340,sm:.6,tgt:-14,tp:-1,abm:1,lay:null,side:'int',dev:'',monIn:false,pos:'boven',hints:false,look:'plat',fold:false,ct:null,mp:{}};
 let S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('pb.s')||'{}'))}catch(e){}
+const PB_PLUGIN=typeof window!=='undefined'&&!!(window.__JUCE__&&window.__JUCE__.initialisationData&&window.__JUCE__.initialisationData.pbPlugin);
+if(PB_PLUGIN){try{const st=window.__JUCE__.initialisationData.pbState,v=st&&st[0];if(v)S=Object.assign({},DEF,JSON.parse(v))}catch(e){}}
 let UP={};try{UP=JSON.parse(localStorage.getItem('pb.p')||'{}')}catch(e){}
 let LAY=[],uid=0,saveT;
-const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{S.lay=LAY.map(m=>({t:m.t,w:m.w,s:m.s,n:m.name}));localStorage.setItem('pb.s',JSON.stringify(S));localStorage.setItem('pb.p',JSON.stringify(UP))}catch(e){}},300)};
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{S.lay=LAY.map(m=>({t:m.t,w:m.w,s:m.s,n:m.name}));localStorage.setItem('pb.s',JSON.stringify(S));localStorage.setItem('pb.p',JSON.stringify(UP))}catch(e){}if(PB_PLUGIN)try{window.__JUCE__.backend.emitEvent('pb',{type:'state',s:JSON.stringify(S)})}catch(e){}},300)};
 
 const TAPE_SRC=`
 class TapeCore{constructor(sr){this.sr=sr;this.N=1<<Math.ceil(Math.log2(sr*.12));this.b=[new Float32Array(this.N),new Float32Array(this.N)];this.w=0;this.t=0;this.walk=0;this.lp=[0,0];this.hn=[0,0];this.p={wow:0,flutter:0,sat:0,hiss:0,age:0};this.seed=987654321}
@@ -3183,9 +3191,11 @@ const sleep0=()=>new Promise(r=>setTimeout(r));
 
 const DEF={th:'systeem',acc:'',z:1,fps:60,view:'rows',barH:340,sm:.6,tgt:-14,tp:-1,abm:1,lay:null,side:'int',dev:'',monIn:false,pos:'boven',hints:false,look:'plat',fold:false,ct:null,mp:{}};
 let S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('pb.s')||'{}'))}catch(e){}
+const PB_PLUGIN=typeof window!=='undefined'&&!!(window.__JUCE__&&window.__JUCE__.initialisationData&&window.__JUCE__.initialisationData.pbPlugin);
+if(PB_PLUGIN){try{const st=window.__JUCE__.initialisationData.pbState,v=st&&st[0];if(v)S=Object.assign({},DEF,JSON.parse(v))}catch(e){}}
 let UP={};try{UP=JSON.parse(localStorage.getItem('pb.p')||'{}')}catch(e){}
 let LAY=[],uid=0,saveT;
-const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{S.lay=LAY.map(m=>({t:m.t,w:m.w,s:m.s,n:m.name}));localStorage.setItem('pb.s',JSON.stringify(S));localStorage.setItem('pb.p',JSON.stringify(UP))}catch(e){}},300)};
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{S.lay=LAY.map(m=>({t:m.t,w:m.w,s:m.s,n:m.name}));localStorage.setItem('pb.s',JSON.stringify(S));localStorage.setItem('pb.p',JSON.stringify(UP))}catch(e){}if(PB_PLUGIN)try{window.__JUCE__.backend.emitEvent('pb',{type:'state',s:JSON.stringify(S)})}catch(e){}},300)};
 
 const TAPE_SRC=`
 class TapeCore{constructor(sr){this.sr=sr;this.N=1<<Math.ceil(Math.log2(sr*.12));this.b=[new Float32Array(this.N),new Float32Array(this.N)];this.w=0;this.t=0;this.walk=0;this.lp=[0,0];this.hn=[0,0];this.p={wow:0,flutter:0,sat:0,hiss:0,age:0};this.seed=987654321}
@@ -4013,7 +4023,13 @@ const FEED_SRC=`class PBFeed extends AudioWorkletProcessor{constructor(o){super(
   for(let k=0;k<n;k++){const p=this.rd+k*r,i=Math.floor(p),f=p-i,a=i%N,b=(i+1)%N;L[k]=this.L[a]+(this.L[b]-this.L[a])*f;R[k]=this.R[a]+(this.R[b]-this.R[a])*f}
   this.rd+=n*r;return true}}
 registerProcessor('pbfeed',PBFeed);`;
-async function feedNode(sr){const ctx=E.ctx;if(!E.feedOk){try{await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([FEED_SRC],{type:'text/javascript'})))}catch(e){await ctx.audioWorklet.addModule('data:text/javascript;base64,'+btoa(FEED_SRC))}E.feedOk=1}
+/* zonder AudioWorklet (bijv. in een plugin-webview): dezelfde ringbuffer in een ScriptProcessor */
+function feedSP(sr){const ctx=E.ctx,N=1<<17,Lb=new Float32Array(N),Rb=new Float32Array(N),r=sr/ctx.sampleRate;let w=0,rd=0,prime=true;const n=ctx.createScriptProcessor(1024,1,2);
+ n.onaudioprocess=e=>{const L=e.outputBuffer.getChannelData(0),R=e.outputBuffer.getChannelData(1),k=L.length;let av=w-rd;if(prime){if(av<4800){L.fill(0);R.fill(0);return}prime=false}if(av<k*r+2){L.fill(0);R.fill(0);prime=true;return}if(av>24000)rd=w-4800;
+  for(let j=0;j<k;j++){const p=rd+j*r,i=Math.floor(p),f=p-i,a=i%N,b=(i+1)%N;L[j]=Lb[a]+(Lb[b]-Lb[a])*f;R[j]=Rb[a]+(Rb[b]-Rb[a])*f}rd+=k*r};
+ n.push=b64=>{const s=atob(b64),len=s.length>>2;let pk=0;for(let i=0,j=0;i<len;i++,j+=4){let a=s.charCodeAt(j)|s.charCodeAt(j+1)<<8,b=s.charCodeAt(j+2)|s.charCodeAt(j+3)<<8;if(a&32768)a-=65536;if(b&32768)b-=65536;const q=w%N;Lb[q]=a/32768;Rb[q]=b/32768;w++;const m=Math.max(a<0?-a:a,b<0?-b:b);if(m>pk)pk=m}return pk};
+ const z=ctx.createGain();z.gain.value=0;const c=ctx.createConstantSource?ctx.createConstantSource():null;if(c){c.connect(n);c.start()}n.connect(z);z.connect(ctx.destination);n._keep=[z,c];return n}
+async function feedNode(sr){const ctx=E.ctx;if(!ctx.audioWorklet||E.feedOk===-1)return feedSP(sr);if(!E.feedOk){try{try{await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([FEED_SRC],{type:'text/javascript'})))}catch(e){await ctx.audioWorklet.addModule('data:text/javascript;base64,'+btoa(FEED_SRC))}E.feedOk=1}catch(e){E.feedOk=-1;return feedSP(sr)}}
  const n=new AudioWorkletNode(ctx,'pbfeed',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{ratio:sr/ctx.sampleRate}});
  n.push=b64=>{const s=atob(b64),len=s.length>>1,f=new Float32Array(len);let pk=0;for(let i=0,j=0;i<len;i++,j+=2){let v=s.charCodeAt(j)|s.charCodeAt(j+1)<<8;if(v&32768)v-=65536;f[i]=v/32768;if(v>pk)pk=v;else if(-v>pk)pk=-v}n.port.postMessage(f,[f.buffer]);return pk};return n}
 async function startNative(){await ensureCtx();let r;
@@ -4044,6 +4060,34 @@ async function checkUpdate(manual){if(!NATIVE)return;try{const me=await NP.sa.in
   if(latest>(+me.versionCode||0)){const a=(j.assets||[]).find(a=>/\.apk$/.test(a.name)),u=$('updBox');u.hidden=false;u.innerHTML=`<div class="banner"><b>Nieuwe versie beschikbaar</b> · je hebt ${me.versionName}, de nieuwste is ${j.tag_name}. Download de APK en tik erop om bij te werken; je instellingen blijven bewaard.<div class="chips"><button class="chip big" data-u>Download update</button></div></div>`;u.querySelector('[data-u]').onclick=()=>window.open(a?a.browser_download_url:j.html_url,'_system');if(!isTab('set'))$('setDot').hidden=false;if(manual)setTab('set')}
   else if(manual)toast('Je hebt de nieuwste versie ('+me.versionName+')')}catch(e){if(manual)toast('Kon niet op updates controleren')}}
 if(NATIVE){document.documentElement.classList.add('native');document.addEventListener('pointerdown',e=>{if(e.target.closest('button,.b,.k,.srcsw')&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}},{passive:true});setTimeout(async()=>{try{openShared(await NP.sa.takeShared());NP.sa.addListener('shared',openShared)}catch(e){}checkUpdate(false)},900)}
+
+if(window.pbDesktop){document.documentElement.classList.add('desktop');pbDesktop.onSaved(i=>toast(i.state==='completed'?'Opgeslagen in '+i.folder+': '+i.path.split('/').pop():'Opslaan lukte niet',6000))}
+/* ===== plugin-modus (VST3/AU in Ableton): audio van het spoor, tape-instellingen, geen bronkeuze ===== */
+const PLUGIN=PB_PLUGIN;
+const PL={node:null,sr:0,drag:false};
+const TP=[['wow','Wow','Langzame toonhoogtezwaai, zoals een rekkende band'],['flutter','Flutter','Snelle, fijne zwaai'],['sat','Saturatie','Warme, licht asymmetrische vervorming'],['hiss','Ruis','Bandruis'],['age','Slijtage','Minder hoog, zoals een oude band'],['mix','Mix','Verhouding tussen droog en tape'],['out','Uitgang','Volume na de plugin']];
+async function plFeed(sr){await ensureCtx();if(PL.node){try{PL.node.disconnect()}catch(e){}}const node=await feedNode(sr);PL.node=node;PL.sr=sr;E.tabNode=node;E.tabStream=null;node.connect(E.inp);E.kind='tab';E.active=true;setMon();resetMeters();
+ if(E.ctx.state!=='running')$('plStart').hidden=false}
+function plSet(id,v){try{window.__JUCE__.backend.emitEvent('pb',{type:'set',id,v})}catch(e){}}
+function plParams(p){for(const[k] of TP){const el=$('pt_'+k);if(!el||PL.drag===k||p[k]==null)continue;el.value=p[k];plLabel(k,+p[k])}const on=$('pt_on');if(on&&p.on!=null)on.checked=p.on>.5;$('plTapeState').textContent=p.on>.5?'Tape staat aan':'Tape staat uit (geluid gaat ongewijzigd door)'}
+function plLabel(k,v){const o=$('pv_'+k);if(o)o.textContent=k==='out'?(v>0?'+':'')+v.toFixed(1)+' dB':Math.round(v*100)+' %'}
+function plInit(){document.documentElement.classList.add('plugin');
+ const tb=$('tabbar'),b=document.createElement('button');b.setAttribute('role','tab');b.dataset.tab='tape';b.setAttribute('aria-selected','false');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/><path d="M7 16h10"/></svg><span>Tape</span>';tb.insertBefore(b,tb.querySelector('[data-tab=set]'));b.onclick=()=>setTab('tape');
+ const pg=document.createElement('section');pg.className='page';pg.dataset.page='tape';pg.hidden=true;
+ pg.innerHTML=`<div class="card"><div class="ch"><h3>Tape-effect</h3><span class="small" id="plTapeState"></span></div>
+  <label class="switch"><input type="checkbox" id="pt_on"><i></i><span>Tape aan</span></label>
+  <div class="tgrid">${TP.map(([k,l,d])=>`<label class="tsl"><span class="tl">${l} <b id="pv_${k}"></b></span><input type="range" id="pt_${k}" min="${k==='out'?-24:0}" max="${k==='out'?12:1}" step="${k==='out'?.1:.01}"><small>${d}</small></label>`).join('')}</div>
+  <p class="small">Alle knoppen zijn ook in Ableton te automatiseren. De analyzers laten zien wat er uit de plugin komt.</p></div>`;
+ $('ws').append(pg);
+ $('pt_on').onchange=e=>plSet('on',e.target.checked?1:0);
+ for(const[k] of TP){const el=$('pt_'+k);el.onpointerdown=()=>PL.drag=k;el.onpointerup=el.onpointercancel=()=>PL.drag=false;el.oninput=()=>{plLabel(k,+el.value);plSet(k,+el.value)}}
+ const st=document.createElement('button');st.id='plStart';st.className='chip big cur plstart';st.hidden=true;st.textContent='Klik om de meters te starten';st.onclick=async()=>{try{await E.ctx.resume()}catch(e){}st.hidden=E.ctx.state==='running'};document.body.append(st);
+ document.addEventListener('pointerdown',()=>{if(E.ctx&&E.ctx.state!=='running')E.ctx.resume().then(()=>{st.hidden=E.ctx.state==='running'}).catch(()=>{})},{capture:true});
+ const be=window.__JUCE__.backend;
+ be.addEventListener('pcm',async e=>{if(!e||!e.d)return;if(!PL.node||Math.abs(e.sr-PL.sr)>1){if(PL.busy)return;PL.busy=true;try{await plFeed(e.sr||48000)}finally{PL.busy=false}}PL.node.push(e.d)});
+ be.addEventListener('params',plParams);
+ setTab('ana');setTimeout(()=>be.emitEvent('pb',{type:'ready'}),50)}
+if(PLUGIN)setTimeout(plInit,0);
 /* ===== bestanden opslaan (ook in de online versie) ===== */
 let DLN=null;setTimeout(async()=>{try{if(window.claude&&claude.use)DLN=await claude.use('downloads')}catch(e){}},0);
 async function dl(blob,name){if(NATIVE)return dlNative(blob,name);if(DLN){try{await DLN.save({filename:name,data:blob});toast('Opgeslagen: '+name)}catch(e){const c=e&&e.code;if(c==='declined')return;
@@ -4063,7 +4107,7 @@ function wav(L,R,sr,bits){const n=L.length,bps=bits/8,ab=new ArrayBuffer(44+n*2*
  return new Blob([ab],{type:'audio/wav'})}
 function addOut(blob,name,kind){$('outsEmpty').hidden=true;if(!isTab('out'))$('outDot').hidden=false;const url=URL.createObjectURL(blob),d=document.createElement('div');d.className='oc';const el=document.createElement(kind==='video'?'video':'audio');el.src=url;el.controls=true;if(kind==='video')el.playsInline=true;
  const t=document.createElement('div');t.className='t';t.textContent=name+' · '+(blob.size/1048576).toFixed(1)+' MB';const a=document.createElement('button');a.className='b on';a.textContent='Download';a.onclick=()=>dl(blob,name);
- if(NATIVE&&kind==='video')a.textContent='Opnieuw opslaan';d.append(el,t,a);$('outs').prepend(d);if(kind==='video'){const o=$('vOut');o.hidden=false;o.innerHTML='';const v=document.createElement('video');v.src=url;v.controls=true;v.playsInline=true;const tt=document.createElement('div');tt.className='t';tt.textContent=name+' · '+(blob.size/1048576).toFixed(1)+' MB';const dlb=document.createElement('button');dlb.className='b on';dlb.textContent='⬇ Download video';dlb.onclick=()=>dl(blob,name);const nt=document.createElement('div');nt.className='t';nt.textContent=NATIVE?'Staat in je galerij en onder Opnames.':'Ook bewaard onder Opnames.';o.append(v,tt,dlb,nt)}if(NATIVE&&kind==='video'){saveGallery(blob,name);return}toast((kind==='video'?'Video klaar: '+name+' (ook onder Opnames)':'Opname klaar: '+name+' (zie Opnames)'))}
+ if(NATIVE&&kind==='video')a.textContent='Opnieuw opslaan';d.append(el,t,a);$('outs').prepend(d);if(kind==='video'){const o=$('vOut');o.hidden=false;o.innerHTML='';const v=document.createElement('video');v.src=url;v.controls=true;v.playsInline=true;const tt=document.createElement('div');tt.className='t';tt.textContent=name+' · '+(blob.size/1048576).toFixed(1)+' MB';const dlb=document.createElement('button');dlb.className='b on';dlb.textContent='⬇ Download video';dlb.onclick=()=>dl(blob,name);const nt=document.createElement('div');nt.className='t';nt.textContent=NATIVE?'Staat in je galerij en onder Opnames.':'Ook bewaard onder Opnames.';o.append(v,tt,dlb,nt)}if(NATIVE&&kind==='video'){saveGallery(blob,name);return}if(window.pbDesktop&&kind==='video'){dl(blob,name);return}toast((kind==='video'?'Video klaar: '+name+' (ook onder Opnames)':'Opname klaar: '+name+' (zie Opnames)'))}
 
 /* ===== takes met tape-speler ===== */
 const TPRE={uit:{wow:0,flutter:0,sat:0,hiss:0,age:0},licht:{wow:.2,flutter:.25,sat:.3,hiss:.15,age:.2},cassette:{wow:.45,flutter:.55,sat:.55,hiss:.45,age:.55},oud:{wow:.85,flutter:.8,sat:.75,hiss:.7,age:.85}};
@@ -4381,7 +4425,7 @@ let last=0;
 function frame(ts){requestAnimationFrame(frame);const raw=last?(ts-last)/1000:0;if(!V.on&&!(CAM.open)&&last&&raw<1/S.fps-.003)return;last=ts;const dt=Math.min(.1,raw);
  if(!E.off)grab(dt);const u=Math.min(2,devicePixelRatio||1)*S.z;
  if(CAM.open){camDraw(dt);return}
- if(isTab('ana'))for(const m of LAY){if(!m.cv||m.frz||m.cv.clientHeight<24||m.cv.clientWidth<24)continue;fit(m.cv);const g=m.cv.getContext('2d');MT[m.t].p(g,m.cv.width,m.cv.height,m,dt,m.T,u)}
+ if(isTab('ana')||isTab('tape'))for(const m of LAY){if(!m.cv||m.frz||m.cv.clientHeight<24||m.cv.clientWidth<24)continue;fit(m.cv);const g=m.cv.getContext('2d');MT[m.t].p(g,m.cv.width,m.cv.height,m,dt,m.T,u)}
  takeTick();if(E.track){$('tTime').textContent=fmtT(tpos())+' / '+fmtT(tdur())}drawOv();
  if(isTab('vid')){if(!E.off&&!(V.on&&V.kind==='fast'))vDraw(dt);if(V.on){$('vStat').textContent='● '+(V.kind==='fast'?'Video maken '+Math.round(V.prog*100)+'%'+(V.workers>1?' · '+V.workers+' kernen tegelijk':''):V.kind==='track'?'Video maken '+fmtT(tpos())+' / '+fmtT(tdur()):'Opnemen '+fmtT((performance.now()-V.t0)/1000))}else $('vStat').textContent=''}
  if(frame.n=(frame.n||0)+1,frame.n%15===0)refreshKeys()}

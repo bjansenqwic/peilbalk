@@ -1,0 +1,101 @@
+#include "PluginEditor.h"
+#include "BinaryData.h"
+
+const juce::StringArray PeilbalkEditor::paramIds { "on", "wow", "flutter", "sat", "hiss", "age", "mix", "out" };
+
+PeilbalkEditor::PeilbalkEditor (PeilbalkProcessor& p) : AudioProcessorEditor (p), proc (p)
+{
+    using WBC = juce::WebBrowserComponent;
+    auto opts = WBC::Options{}
+                    .withNativeIntegrationEnabled()
+                    .withKeepPageLoadedWhenBrowserIsHidden()
+                    .withInitialisationData ("pbPlugin", true)
+                    .withInitialisationData ("pbState", proc.getUiState())
+                    .withEventListener ("pb", [this] (const juce::var& v) { onWebEvent (v); })
+                    .withResourceProvider ([this] (const juce::String& url) { return getResource (url); });
+    web = std::make_unique<WBC> (opts);
+    addAndMakeVisible (*web);
+    for (auto& id : paramIds) proc.apvts.addParameterListener (id, this);
+
+    setResizable (true, true);
+    setResizeLimits (720, 420, 2600, 1600);
+    setSize (1180, 680);
+    web->goToURL (WBC::getResourceProviderRoot());
+    startTimerHz (30);
+}
+
+PeilbalkEditor::~PeilbalkEditor()
+{
+    stopTimer();
+    for (auto& id : paramIds) proc.apvts.removeParameterListener (id, this);
+}
+
+void PeilbalkEditor::resized() { if (web) web->setBounds (getLocalBounds()); }
+
+std::optional<juce::WebBrowserComponent::Resource> PeilbalkEditor::getResource (const juce::String& url)
+{
+    const auto path = url.fromFirstOccurrenceOf (juce::WebBrowserComponent::getResourceProviderRoot(), false, false);
+    if (path.isEmpty() || path == "/" || path.startsWith ("index.html") || path.startsWith ("/index.html"))
+    {
+        std::vector<std::byte> data ((size_t) BinaryData::index_htmlSize);
+        std::memcpy (data.data(), BinaryData::index_html, data.size());
+        return juce::WebBrowserComponent::Resource { std::move (data), juce::String ("text/html") };
+    }
+    return std::nullopt;
+}
+
+void PeilbalkEditor::onWebEvent (const juce::var& v)
+{
+    const auto type = v["type"].toString();
+    if (type == "ready") { ready = true; paramsDirty = true; return; }
+    if (type == "state") { proc.setUiState (v["s"].toString()); return; }
+    if (type == "set")
+    {
+        if (auto* prm = proc.apvts.getParameter (v["id"].toString()))
+        {
+            const float val = (float) v["v"];
+            prm->beginChangeGesture();
+            prm->setValueNotifyingHost (prm->convertTo0to1 (val));
+            prm->endChangeGesture();
+        }
+    }
+}
+
+void PeilbalkEditor::parameterChanged (const juce::String&, float) { paramsDirty = true; }
+
+void PeilbalkEditor::sendParams()
+{
+    auto* o = new juce::DynamicObject();
+    for (auto& id : paramIds) o->setProperty (id, proc.apvts.getRawParameterValue (id)->load());
+    web->emitEventIfBrowserIsVisible ("params", juce::var (o));
+}
+
+void PeilbalkEditor::timerCallback()
+{
+    if (! ready || web == nullptr) { // niets ophopen zolang de pagina nog laadt
+        bl.resize (8192); br.resize (8192); while (proc.readAnalysis (bl.data(), br.data(), 8192) > 0) {}
+        return;
+    }
+    if (paramsDirty.exchange (false)) sendParams();
+
+    const int maxFrames = 16384;
+    if ((int) bl.size() < maxFrames) { bl.resize ((size_t) maxFrames); br.resize ((size_t) maxFrames); }
+    const int n = proc.readAnalysis (bl.data(), br.data(), maxFrames);
+    if (n <= 0) return;
+    pcm.setSize ((size_t) n * 4, false);
+    auto* d = static_cast<uint8_t*> (pcm.getData());
+    for (int i = 0; i < n; ++i)
+    {
+        for (int c = 0; c < 2; ++c)
+        {
+            const float x = juce::jlimit (-1.0f, 1.0f, c == 0 ? bl[(size_t) i] : br[(size_t) i]);
+            const auto s = (int16_t) juce::roundToInt (x * 32767.0f);
+            d[i * 4 + c * 2] = (uint8_t) (s & 0xff);
+            d[i * 4 + c * 2 + 1] = (uint8_t) ((s >> 8) & 0xff);
+        }
+    }
+    auto* o = new juce::DynamicObject();
+    o->setProperty ("d", juce::Base64::toBase64 (pcm.getData(), pcm.getSize()));
+    o->setProperty ("sr", proc.getSampleRateForUi());
+    web->emitEventIfBrowserIsVisible ("pcm", juce::var (o));
+}

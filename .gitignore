@@ -11,3 +11,8 @@ android/app/src/main/assets/capacitor.config.json
 android/app/src/main/assets/capacitor.plugins.json
 android/capacitor-cordova-android-plugins/
 *.apk
+plugin/build/
+plugin/web/index.html
+desktop/node_modules/
+desktop/dist/
+desktop/app/

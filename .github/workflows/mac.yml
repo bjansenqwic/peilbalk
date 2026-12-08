@@ -1,0 +1,118 @@
+name: Mac-app en plugin
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mac
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Webcode bouwen
+        run: |
+          ./build.sh
+          mkdir -p desktop/app
+          cp index.html manifest.webmanifest icon-192.png icon-512.png desktop/app/
+      - name: App bouwen (universal, ad-hoc ondertekend)
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm ci
+          npx electron-builder --mac --universal --publish never
+          ls -la dist
+      - name: Controleren
+        working-directory: desktop
+        run: |
+          APP=$(ls -d dist/mac*/Peilbalk.app | head -1); echo "$APP"
+          codesign -dv "$APP" 2>&1 | head -5 || true
+          lipo -archs "$APP/Contents/MacOS/Peilbalk"
+          PB_SMOKE_OUT=$PWD/smoke.json "$APP/Contents/MacOS/Peilbalk" --smoke || true
+          echo "==== rooktest ===="; cat smoke.json
+          node -e "const r=require('./smoke.json');if(!r.info||!r.info.mods)process.exit(1);if(r.errs.some(e=>!/fonts|favicon|ERR_NAME|net::/.test(e)))process.exit(2)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-app
+          path: |
+            desktop/dist/Peilbalk-mac.dmg
+            desktop/dist/Peilbalk-mac.zip
+
+  plugin:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Webcode bouwen
+        run: |
+          ./build.sh
+          mkdir -p plugin/web && cp index.html plugin/web/index.html
+      - name: JUCE-plugin bouwen (VST3 + AU, universal)
+        working-directory: plugin
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release -j 4
+          find build -maxdepth 4 -name "*.vst3" -o -maxdepth 4 -name "*.component"
+      - name: Ondertekenen (ad-hoc) en inpakken
+        working-directory: plugin
+        run: |
+          ART=build/Peilbalk_artefacts/Release
+          codesign --force --deep -s - "$ART/VST3/Peilbalk.vst3"
+          codesign --force --deep -s - "$ART/AU/Peilbalk.component"
+          lipo -archs "$ART/VST3/Peilbalk.vst3/Contents/MacOS/Peilbalk"
+          mkdir -p pkg/Peilbalk-plugin
+          cp -R "$ART/VST3/Peilbalk.vst3" "$ART/AU/Peilbalk.component" pkg/Peilbalk-plugin/
+          cp dist/LEESMIJ.txt "dist/Installeer Peilbalk-plugin.command" pkg/Peilbalk-plugin/
+          chmod +x "pkg/Peilbalk-plugin/Installeer Peilbalk-plugin.command"
+          (cd pkg && ditto -c -k --sequesterRsrc --keepParent Peilbalk-plugin ../Peilbalk-plugin-mac.zip)
+      - name: AU-validatie (auval)
+        working-directory: plugin
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R build/Peilbalk_artefacts/Release/AU/Peilbalk.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          sleep 2
+          auval -v aufx Pbk1 Pblk
+      - name: Plugin-validatie (pluginval)
+        working-directory: plugin
+        run: |
+          curl -sL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip
+          unzip -q pv.zip
+          ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --timeout-ms 600000 --output-dir pv-log build/Peilbalk_artefacts/Release/VST3/Peilbalk.vst3 || { cat pv-log/* 2>/dev/null | tail -80; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-plugin
+          path: plugin/Peilbalk-plugin-mac.zip
+
+  release:
+    needs: [app, plugin]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - run: find out -type f
+      - name: Release bijwerken
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mac-latest
+          name: Peilbalk voor Mac (app en plugin)
+          make_latest: false
+          body: |
+            Nieuwste Mac-versie van Peilbalk, gebouwd uit ${{ github.sha }} (run ${{ github.run_number }}).
+            - **Peilbalk-mac.dmg**: de app (Apple Silicon en Intel).
+            - **Peilbalk-plugin-mac.zip**: de plugin voor Ableton (VST3 en AU), met installatiescript.
+          files: |
+            out/mac-app/Peilbalk-mac.dmg
+            out/mac-app/Peilbalk-mac.zip
+            out/mac-plugin/Peilbalk-plugin-mac.zip

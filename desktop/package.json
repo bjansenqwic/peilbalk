@@ -1,0 +1,39 @@
+{
+  "name": "peilbalk-desktop",
+  "productName": "Peilbalk",
+  "version": "1.0.0",
+  "description": "Peilbalk audio-analyzer voor de Mac",
+  "main": "main.js",
+  "private": true,
+  "author": "Peilbalk",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac --universal"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "nl.peilbalk.desktop",
+    "productName": "Peilbalk",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "app/**"],
+    "artifactName": "Peilbalk-mac.${ext}",
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "target": [{ "target": "dmg", "arch": ["universal"] }, { "target": "zip", "arch": ["universal"] }],
+      "extendInfo": {
+        "NSAudioCaptureUsageDescription": "Peilbalk analyseert het geluid dat je Mac afspeelt.",
+        "NSMicrophoneUsageDescription": "Peilbalk analyseert het geluid van je microfoon of geluidskaart.",
+        "NSCameraUsageDescription": "Peilbalk gebruikt de camera om te filmen met de analyzers in beeld.",
+        "NSScreenCaptureUsageDescription": "Nodig om het systeemgeluid van je Mac op te nemen."
+      }
+    },
+    "dmg": { "title": "Peilbalk" }
+  }
+}

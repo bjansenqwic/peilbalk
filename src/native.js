@@ -11,7 +11,13 @@ const FEED_SRC=`class PBFeed extends AudioWorkletProcessor{constructor(o){super(
   for(let k=0;k<n;k++){const p=this.rd+k*r,i=Math.floor(p),f=p-i,a=i%N,b=(i+1)%N;L[k]=this.L[a]+(this.L[b]-this.L[a])*f;R[k]=this.R[a]+(this.R[b]-this.R[a])*f}
   this.rd+=n*r;return true}}
 registerProcessor('pbfeed',PBFeed);`;
-async function feedNode(sr){const ctx=E.ctx;if(!E.feedOk){try{await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([FEED_SRC],{type:'text/javascript'})))}catch(e){await ctx.audioWorklet.addModule('data:text/javascript;base64,'+btoa(FEED_SRC))}E.feedOk=1}
+/* zonder AudioWorklet (bijv. in een plugin-webview): dezelfde ringbuffer in een ScriptProcessor */
+function feedSP(sr){const ctx=E.ctx,N=1<<17,Lb=new Float32Array(N),Rb=new Float32Array(N),r=sr/ctx.sampleRate;let w=0,rd=0,prime=true;const n=ctx.createScriptProcessor(1024,1,2);
+ n.onaudioprocess=e=>{const L=e.outputBuffer.getChannelData(0),R=e.outputBuffer.getChannelData(1),k=L.length;let av=w-rd;if(prime){if(av<4800){L.fill(0);R.fill(0);return}prime=false}if(av<k*r+2){L.fill(0);R.fill(0);prime=true;return}if(av>24000)rd=w-4800;
+  for(let j=0;j<k;j++){const p=rd+j*r,i=Math.floor(p),f=p-i,a=i%N,b=(i+1)%N;L[j]=Lb[a]+(Lb[b]-Lb[a])*f;R[j]=Rb[a]+(Rb[b]-Rb[a])*f}rd+=k*r};
+ n.push=b64=>{const s=atob(b64),len=s.length>>2;let pk=0;for(let i=0,j=0;i<len;i++,j+=4){let a=s.charCodeAt(j)|s.charCodeAt(j+1)<<8,b=s.charCodeAt(j+2)|s.charCodeAt(j+3)<<8;if(a&32768)a-=65536;if(b&32768)b-=65536;const q=w%N;Lb[q]=a/32768;Rb[q]=b/32768;w++;const m=Math.max(a<0?-a:a,b<0?-b:b);if(m>pk)pk=m}return pk};
+ const z=ctx.createGain();z.gain.value=0;const c=ctx.createConstantSource?ctx.createConstantSource():null;if(c){c.connect(n);c.start()}n.connect(z);z.connect(ctx.destination);n._keep=[z,c];return n}
+async function feedNode(sr){const ctx=E.ctx;if(!ctx.audioWorklet||E.feedOk===-1)return feedSP(sr);if(!E.feedOk){try{try{await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([FEED_SRC],{type:'text/javascript'})))}catch(e){await ctx.audioWorklet.addModule('data:text/javascript;base64,'+btoa(FEED_SRC))}E.feedOk=1}catch(e){E.feedOk=-1;return feedSP(sr)}}
  const n=new AudioWorkletNode(ctx,'pbfeed',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{ratio:sr/ctx.sampleRate}});
  n.push=b64=>{const s=atob(b64),len=s.length>>1,f=new Float32Array(len);let pk=0;for(let i=0,j=0;i<len;i++,j+=2){let v=s.charCodeAt(j)|s.charCodeAt(j+1)<<8;if(v&32768)v-=65536;f[i]=v/32768;if(v>pk)pk=v;else if(-v>pk)pk=-v}n.port.postMessage(f,[f.buffer]);return pk};return n}
 async function startNative(){await ensureCtx();let r;
@@ -42,3 +48,5 @@ async function checkUpdate(manual){if(!NATIVE)return;try{const me=await NP.sa.in
   if(latest>(+me.versionCode||0)){const a=(j.assets||[]).find(a=>/\.apk$/.test(a.name)),u=$('updBox');u.hidden=false;u.innerHTML=`<div class="banner"><b>Nieuwe versie beschikbaar</b> · je hebt ${me.versionName}, de nieuwste is ${j.tag_name}. Download de APK en tik erop om bij te werken; je instellingen blijven bewaard.<div class="chips"><button class="chip big" data-u>Download update</button></div></div>`;u.querySelector('[data-u]').onclick=()=>window.open(a?a.browser_download_url:j.html_url,'_system');if(!isTab('set'))$('setDot').hidden=false;if(manual)setTab('set')}
   else if(manual)toast('Je hebt de nieuwste versie ('+me.versionName+')')}catch(e){if(manual)toast('Kon niet op updates controleren')}}
 if(NATIVE){document.documentElement.classList.add('native');document.addEventListener('pointerdown',e=>{if(e.target.closest('button,.b,.k,.srcsw')&&navigator.vibrate)try{navigator.vibrate(8)}catch(_){}},{passive:true});setTimeout(async()=>{try{openShared(await NP.sa.takeShared());NP.sa.addListener('shared',openShared)}catch(e){}checkUpdate(false)},900)}
+
+if(window.pbDesktop){document.documentElement.classList.add('desktop');pbDesktop.onSaved(i=>toast(i.state==='completed'?'Opgeslagen in '+i.folder+': '+i.path.split('/').pop():'Opslaan lukte niet',6000))}

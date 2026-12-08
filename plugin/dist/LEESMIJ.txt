@@ -1,0 +1,19 @@
+Peilbalk-plugin voor Ableton (Mac)
+==================================
+
+Installeren
+1. Dubbelklik "Installeer Peilbalk-plugin.command".
+   Zegt je Mac dat hij het niet kan openen? Ga naar Systeeminstellingen > Privacy en beveiliging,
+   scrol naar beneden en klik bij "Installeer Peilbalk-plugin" op "Open toch". Dubbelklik daarna opnieuw.
+   Of plak dit in Terminal (in deze map):  bash "Installeer Peilbalk-plugin.command"
+2. Start Ableton opnieuw. Zet in Instellingen > Plug-ins "Use Audio Units" en/of
+   "Use VST3 Plug-In System Folders" aan en klik op Rescan.
+3. Sleep "Peilbalk" (Plug-ins > Peilbalk) op een spoor of op de master.
+
+Gebruik
+- Analyse: alle Peilbalk-modules van het geluid dat uit de plugin komt.
+- Tape: het tape-effect (wow, flutter, saturatie, ruis, slijtage, mix, uitgang). Standaard staat het uit,
+  dan gaat het geluid ongewijzigd door. Alle knoppen zijn in Ableton te automatiseren.
+- De indeling van de balk wordt per plugin-instantie in je Ableton-set bewaard.
+
+De plugin is niet ondertekend door Apple (geen Developer-account); daarom die eenmalige stap bij installeren.

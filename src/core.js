@@ -12,9 +12,11 @@ const sleep0=()=>new Promise(r=>setTimeout(r));
 
 const DEF={th:'systeem',acc:'',z:1,fps:60,view:'rows',barH:340,sm:.6,tgt:-14,tp:-1,abm:1,lay:null,side:'int',dev:'',monIn:false,pos:'boven',hints:false,look:'plat',fold:false,ct:null,mp:{}};
 let S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('pb.s')||'{}'))}catch(e){}
+const PB_PLUGIN=typeof window!=='undefined'&&!!(window.__JUCE__&&window.__JUCE__.initialisationData&&window.__JUCE__.initialisationData.pbPlugin);
+if(PB_PLUGIN){try{const st=window.__JUCE__.initialisationData.pbState,v=st&&st[0];if(v)S=Object.assign({},DEF,JSON.parse(v))}catch(e){}}
 let UP={};try{UP=JSON.parse(localStorage.getItem('pb.p')||'{}')}catch(e){}
 let LAY=[],uid=0,saveT;
-const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{S.lay=LAY.map(m=>({t:m.t,w:m.w,s:m.s,n:m.name}));localStorage.setItem('pb.s',JSON.stringify(S));localStorage.setItem('pb.p',JSON.stringify(UP))}catch(e){}},300)};
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{S.lay=LAY.map(m=>({t:m.t,w:m.w,s:m.s,n:m.name}));localStorage.setItem('pb.s',JSON.stringify(S));localStorage.setItem('pb.p',JSON.stringify(UP))}catch(e){}if(PB_PLUGIN)try{window.__JUCE__.backend.emitEvent('pb',{type:'state',s:JSON.stringify(S)})}catch(e){}},300)};
 
 const TAPE_SRC=`
 class TapeCore{constructor(sr){this.sr=sr;this.N=1<<Math.ceil(Math.log2(sr*.12));this.b=[new Float32Array(this.N),new Float32Array(this.N)];this.w=0;this.t=0;this.walk=0;this.lp=[0,0];this.hn=[0,0];this.p={wow:0,flutter:0,sat:0,hiss:0,age:0};this.seed=987654321}

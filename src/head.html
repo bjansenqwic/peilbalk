@@ -351,8 +351,14 @@ html[data-tab=cam] .barwrap{display:none}
 .ovctl .seg{background:var(--pan)}.ovctl .seg button{color:var(--mut)}.ovctl .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
 #ovBox{display:grid;gap:.7rem}
 /* balk alleen in Analyse */
-html[data-tab]:not([data-tab=ana]) .barwrap{display:none}
+html[data-tab]:not([data-tab=ana]):not([data-tab=tape]) .barwrap{display:none}
 html[data-tab=cam] .strip,html[data-tab=out] .strip,html[data-tab=set] .strip{display:none}
+/* plugin-modus */
+html.plugin #tabbar [data-tab=vid],html.plugin #tabbar [data-tab=cam],html.plugin #tabbar [data-tab=out]{display:none}
+html.plugin .strip .live,html.plugin .strip #pTrack,html.plugin #fsBtn,html.plugin #srcCard,html.plugin #wsHint{display:none!important}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.9rem 1.4rem}
+.tsl{display:grid;gap:.25rem}.tsl .tl{display:flex;justify-content:space-between;font-weight:500}.tsl b{font:500 .85rem "Geist Mono",ui-monospace,monospace;color:var(--acc)}.tsl input{width:100%;accent-color:var(--acc)}.tsl small{color:var(--mut);font-size:.78rem}
+.plstart{position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:90;box-shadow:0 10px 30px -8px rgba(0,0,0,.7)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
