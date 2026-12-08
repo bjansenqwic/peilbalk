@@ -9,16 +9,26 @@ async function ovDemux(ab){if(!window.MP4Box||!window.VideoDecoder)return null;t
  let ok=false;try{ok=(await VideoDecoder.isConfigSupported(cfg)).supported}catch(e){}if(!ok){delete cfg.hardwareAcceleration;try{ok=(await VideoDecoder.isConfigSupported(cfg)).supported}catch(e){}}if(!ok)return null;
  samples.sort((a,b)=>a.dts-b.dts);const t0=Math.min(...samples.slice(0,64).map(x=>x.cts));return{cfg,samples,rot:[0,90,180,270].includes(rot)?rot:0,t0,ts:vt.timescale}}catch(e){return null}}
 function ovRemember(f){OV.last=f;const b=$('ovLast');if(b){b.innerHTML=`<button class="chip" id="ovUseLast">Gebruik ${escH(f.name)}</button>`;$('ovUseLast').onclick=()=>ovOpen(f)}}
+/* overlay-indeling voor camera en eigen video */
+function overlayLayout(W,H,mods,pos,prev){const port=H>W,col=S.vInd==='onder',U=Math.min(W,H)/1080,pad=Math.round(12*U),gap=Math.round(8*U),z=pos.sz||2;let r;
+ if(!col){const f={1:.17,2:.24,3:.33}[z]*(port?.72:1),bh=Math.round(H*f);r={x:0,y:Math.round(clamp(pos.y??1,0,1)*(H-bh)),w:W,h:bh}}
+ else{const cw=Math.round(W*({1:.26,2:.34,3:.44}[z])*(port?1.65:1)),ws=mods.map(m=>(WT[m.t]||1)*VSZ[m.vsz||2]),ch=ws.map(w=>Math.round((cw-2*pad)*.56*w));let bh=ch.reduce((a,b)=>a+b,0)+gap*Math.max(0,mods.length-1)+2*pad;if(bh>H){const k=(H-2*pad-gap*Math.max(0,mods.length-1))/(bh-2*pad-gap*Math.max(0,mods.length-1));for(let i=0;i<ch.length;i++)ch[i]=Math.round(ch[i]*k);bh=H}
+  r={x:Math.round(clamp(pos.x??0,0,1)*(W-Math.min(cw,W))),y:Math.round(clamp(pos.y??1,0,1)*(H-bh)),w:Math.min(cw,W),h:bh,ch}}
+ let cells;if(!col){const tot=r.w-2*pad-gap*Math.max(0,mods.length-1),sz=mods.reduce((s,m)=>s+(WT[m.t]||1)*VSZ[m.vsz||2],0)||1;let x=r.x+pad;
+  cells=mods.map(m=>{const w=Math.round(tot*(WT[m.t]||1)*VSZ[m.vsz||2]/sz),old=prev.find(c=>c.m.id===m.id),c={m,x,y:r.y+pad,w,h:r.h-2*pad,ix:x,iy:r.y+pad,iw:w,ih:r.h-2*pad,T:old?old.T:{}};x+=w+gap;return c})}
+ else{let y=r.y+pad;cells=mods.map((m,i)=>{const h=r.ch[i],old=prev.find(c=>c.m.id===m.id),c={m,x:r.x+pad,y,w:r.w-2*pad,h,ix:r.x+pad,iy:y,iw:r.w-2*pad,ih:h,T:old?old.T:{}};y+=h+gap;return c})}
+ cells.need=needOf(mods);return{cells,bar:r}}
+function overlayPaint(g,W,H,cells,r,dt){const U=Math.min(W,H)/1080,op=+(S.vOp||1);g.fillStyle=`rgba(12,12,14,${(.55*op).toFixed(3)})`;g.beginPath();rrect(g,r.x,r.y,r.w,r.h,S.vInd==='onder'?14*U:0);g.fill();g.globalAlpha=op;
+ for(const c of cells){g.save();g.beginPath();rrect(g,c.ix,c.iy,c.iw,c.ih,6*U);g.clip();cellPaint(c,dt,g);g.restore()}g.globalAlpha=1;vFilter(g,r.x,r.y,r.w,r.h)}
 function ovSize(){const v=OV.vid;let W=v.videoWidth||1280,H=v.videoHeight||720;const k=Math.min(1,1920/Math.max(W,H));return[Math.round(W*k/2)*2,Math.round(H*k/2)*2]}
 function ovBar(W,H){const port=H>W,f=OV_SZ[S.ovSz||2]*(port?.72:1),bh=Math.round(H*f),y=Math.round(clamp(S.ovY??1,0,1)*(H-bh));return{x:0,y,w:W,h:bh}}
-function ovLayout(W,H){const mods=vSelMods(),r=ovBar(W,H),key=W+'x'+H+'|'+r.y+'|'+r.h+'|'+mods.map(m=>m.id+':'+m.vsz).join(',');if(key===OV.key)return;OV.key=key;
+function ovLayout(W,H){const mods=vSelMods(),key=W+'x'+H+'|'+S.ovY+'|'+S.ovX+'|'+S.ovSz+'|'+S.vInd+'|'+mods.map(m=>m.id+':'+m.vsz).join(',');if(key===OV.key)return;OV.key=key;const L=overlayLayout(W,H,mods,{y:S.ovY,x:S.ovX,sz:S.ovSz},OV.cells);OV.cells=L.cells;OV.bar=L.bar;return;
  const U=Math.min(W,H)/1080,pad=Math.round(14*U),gap=Math.round(8*U),tot=r.w-2*pad-gap*Math.max(0,mods.length-1),sz=mods.reduce((s,m)=>s+(WT[m.t]||1)*VSZ[m.vsz||2],0)||1;let x=pad;
  OV.cells=mods.map(m=>{const w=Math.round(tot*(WT[m.t]||1)*VSZ[m.vsz||2]/sz),old=OV.cells.find(c=>c.m.id===m.id),c={m,x,y:r.y+pad,w,h:r.h-2*pad,ix:x,iy:r.y+pad,iw:w,ih:r.h-2*pad,T:old?old.T:{}};x+=w+gap;return c});OV.cells.need=needOf(mods);OV.bar=r}
 function ovDraw(g,W,H,src){const rot=src===OV.vid?0:(OV.dm?OV.dm.rot:0);if(!rot){g.drawImage(src,0,0,W,H);return}g.save();g.translate(W/2,H/2);g.rotate(rot*Math.PI/180);const sw=rot%180?H:W,sh=rot%180?W:H;g.drawImage(src,-sw/2,-sh/2,sw,sh);g.restore()}
-function ovCompose(g,W,H,dt,src){ovDraw(g,W,H,src||OV.vid);ovLayout(W,H);const r=OV.bar,U=Math.min(W,H)/1080;g.fillStyle='rgba(12,12,14,.55)';g.fillRect(r.x,r.y,r.w,r.h);
- for(const c of OV.cells){g.save();g.beginPath();rrect(g,c.ix,c.iy,c.iw,c.ih,6*U);g.clip();cellPaint(c,dt,g);g.restore()}}
+function ovCompose(g,W,H,dt,src){ovDraw(g,W,H,src||OV.vid);ovLayout(W,H);overlayPaint(g,W,H,OV.cells,OV.bar,dt)}
 function ovSeek(t){const v=OV.vid;return new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;v.removeEventListener('seeked',fin);res()};v.addEventListener('seeked',fin);v.currentTime=Math.max(0,Math.min(t,(v.duration||0)-.01));setTimeout(fin,1500)})}
-function ovAnaAt(t){/* meters even laten inlopen tot moment t */const A=OV.A,sr0=E.sr;E.sr=OV.buf.sampleRate;resetMeters();for(const c of OV.cells)c.T={};E.off=true;E.active=true;const fps=30,t0=Math.max(0,t-1.2);for(let q=t0;q<=t;q+=1/fps){E.offT=q;A.frame(q,1/fps,OV.cells.need)}E.sr=sr0;return 1/fps}
+function ovAnaAt(t){/* meters even laten inlopen tot moment t */const A=OV.A,sr0=E.sr;E.sr=OV.buf.sampleRate;resetMeters();for(const c of OV.cells)c.T={};E.off=true;E.active=true;const fps=30,t0=Math.max(0,t-3);for(let q=t0;q<=t;q+=1/fps){E.offT=q;A.frame(q,1/fps,OV.cells.need)}E.sr=sr0;return 1/fps}
 async function ovPreview(){if(!OV.vid||!OV.A||OV.busy)return;const v=OV.vid,t=(+$('ovT').value/1000)*(v.duration||0);await ovSeek(t);const[W,H]=ovSize(),cv=$('ovCv');if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;OV.key=''}ovLayout(W,H);
  const dt=ovAnaAt(t),sr0=E.sr;E.sr=OV.buf.sampleRate;ovCompose(cv.getContext('2d'),W,H,dt);E.sr=sr0;E.off=false;E.active=false;ovClean();ovUi()}
 function ovClean(){/* voorvertoning mag de live balk niet vervuilen */resetMeters();for(const k in FD)if(FD[k]&&FD[k].fill)FD[k].fill(-200);for(const k in SC)if(SC[k]&&SC[k].fill)SC[k].fill(0);for(const k in TD)if(TD[k]&&TD[k].fill)TD[k].fill(0)}
@@ -64,7 +74,8 @@ async function ovMake(){if(OV.busy){OV.cancel=true;return}if(!OV.vid||!OV.A)retu
  let tq=0;$('ovT').oninput=()=>{clearTimeout(tq);tq=setTimeout(ovPreview,60)};
  $$('#ovPos button').forEach(b=>b.onclick=()=>{S.ovY=+b.dataset.y;save();OV.key='';ovPreview()});$$('#ovSz button').forEach(b=>b.onclick=()=>{S.ovSz=+b.dataset.z;save();OV.key='';ovPreview()});
  const cv=$('ovCv'),pos=e=>{const rc=cv.getBoundingClientRect(),s=Math.min(rc.width/cv.width,rc.height/cv.height),oy=rc.top+(rc.height-cv.height*s)/2;return(e.clientY-oy)/s};
- cv.onpointerdown=e=>{if(!OV.bar||OV.busy)return;const y=pos(e);if(y>=OV.bar.y-30&&y<=OV.bar.y+OV.bar.h+30){OV.drag=true;OV.off=y-OV.bar.y;cv.setPointerCapture(e.pointerId)}};
- let mq=0;cv.onpointermove=e=>{if(!OV.drag)return;const y=pos(e);S.ovY=clamp((y-OV.off)/Math.max(1,cv.height-OV.bar.h),0,1);OV.key='';const g=cv.getContext('2d');ovLayout(cv.width,cv.height);
-  if(!mq)mq=requestAnimationFrame(()=>{mq=0;const sr0=E.sr;E.sr=OV.buf.sampleRate;E.off=true;E.active=true;g.drawImage(OV.vid,0,0,cv.width,cv.height);const r=OV.bar;g.fillStyle='rgba(12,12,14,.55)';g.fillRect(r.x,r.y,r.w,r.h);for(const c of OV.cells){g.save();g.beginPath();rrect(g,c.ix,c.iy,c.iw,c.ih,6);g.clip();cellPaint(c,0,g);g.restore()}E.off=false;E.active=false;E.sr=sr0})};
+ const posX=e=>{const rc=cv.getBoundingClientRect(),s=Math.min(rc.width/cv.width,rc.height/cv.height),ox=rc.left+(rc.width-cv.width*s)/2;return(e.clientX-ox)/s};
+ cv.onpointerdown=e=>{if(!OV.bar||OV.busy)return;const y=pos(e),x=posX(e),b=OV.bar;if(y>=b.y-30&&y<=b.y+b.h+30&&x>=b.x-30&&x<=b.x+b.w+30){OV.drag=true;OV.off=y-b.y;OV.offX=x-b.x;cv.setPointerCapture(e.pointerId)}};
+ let mq=0;cv.onpointermove=e=>{if(!OV.drag)return;const y=pos(e);S.ovY=clamp((y-OV.off)/Math.max(1,cv.height-OV.bar.h),0,1);if(S.vInd==='onder')S.ovX=clamp((posX(e)-OV.offX)/Math.max(1,cv.width-OV.bar.w),0,1);OV.key='';const g=cv.getContext('2d');ovLayout(cv.width,cv.height);
+  if(!mq)mq=requestAnimationFrame(()=>{mq=0;const sr0=E.sr;E.sr=OV.buf.sampleRate;E.off=true;E.active=true;g.drawImage(OV.vid,0,0,cv.width,cv.height);overlayPaint(g,cv.width,cv.height,OV.cells,OV.bar,0);E.off=false;E.active=false;E.sr=sr0})};
  cv.onpointerup=cv.onpointercancel=()=>{if(OV.drag){OV.drag=false;save();ovPreview()}}})();

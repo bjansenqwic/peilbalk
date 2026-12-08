@@ -191,7 +191,7 @@ html[data-th=zand]{--bg:#ece5d8;--pan:#f6f1e7;--ink:#2a2219;--mut:#6f6455;--line
 .row.bar .mod .mh b[contenteditable=true]{outline:1px solid var(--acc);padding:0 .3rem;border-radius:3px;background:var(--well)}
 .row.bar .mod .mf{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:.25rem;gap:2px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.82) 40%);opacity:0;transition:opacity .14s ease;pointer-events:none}
 .row.bar .mod:hover .mf,.row.bar .mod.sel .mf,.row.bar .mod .mf:focus-within{opacity:1;pointer-events:auto}
-@media (hover:none){.row.bar .mod.sel .mf{opacity:1;pointer-events:auto}.row.bar .mod:not(.sel) .mf{opacity:0!important;pointer-events:none}.row.bar .mod .mh{display:none}}
+@media (hover:none){.row.bar .mod.sel .mf{opacity:1;pointer-events:auto}.row.bar .mod:not(.sel) .mf{opacity:0!important;pointer-events:none}.row.bar .mod:not(.sel) .mh{display:none}.row.bar .mod.sel .mh{transform:none;opacity:1}}
 .row.bar .mod .k{min-height:1.7rem;font-size:.74rem;padding:0 .45rem;background:rgba(30,32,37,.92);color:#e6e9ee}
 .row.bar .mod .k.on{color:#fff}
 .row.bar .mod.sel{outline:2px solid var(--acc);outline-offset:-2px;box-shadow:0 0 0 1px var(--acc),0 0 22px -6px var(--acc)}
@@ -350,6 +350,9 @@ html[data-tab=cam] .barwrap{display:none}
 .ovctl{justify-self:center;background:var(--bg);border-color:var(--line)}
 .ovctl .seg{background:var(--pan)}.ovctl .seg button{color:var(--mut)}.ovctl .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
 #ovBox{display:grid;gap:.7rem}
+/* balk alleen in Analyse */
+html[data-tab]:not([data-tab=ana]) .barwrap{display:none}
+html[data-tab=cam] .strip,html[data-tab=out] .strip,html[data-tab=set] .strip{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -390,13 +393,14 @@ html[data-tab=cam] .barwrap{display:none}
 <nav class="tabbar" id="tabbar" role="tablist" aria-label="Functies"><button role="tab" data-tab="ana" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M9 20V4M14 20v-7M19 20V8"/></svg><span>Analyse</span></button><button role="tab" data-tab="vid" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg><span>Video</span></button><button role="tab" data-tab="cam" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10.5H4z"/><circle cx="12" cy="13.5" r="3.4"/></svg><span>Camera</span></button><button role="tab" data-tab="out" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 13l2 2 4-4"/></svg><span>Opnames</span><i class="dot" id="outDot" hidden></i></button><button role="tab" data-tab="set" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span>Instellingen</span><i class="dot" id="setDot" hidden></i></button></nav>
 <div class="ws" id="ws">
 <section class="page" data-page="ana">
-  <div class="card" id="srcCard"><div class="ch"><h3>Bron</h3><span class="small" id="srcState"></span></div><div id="srcPanel"></div></div>
   <div class="card" id="edAnaCard"><div class="ch"><h3>Module</h3><span class="small">Tik op een module om hem in te stellen · houd hem ingedrukt om te verplaatsen of te verwijderen</span></div><div class="ed" id="edAna"></div></div>
+  <div class="card" id="srcCard"><div class="ch"><h3>Bron</h3><span class="small" id="srcState"></span></div><div id="srcPanel"></div></div>
   <div class="card" id="addCard"><div class="ch"><h3>Module toevoegen</h3></div><div class="addg" id="addGrid"></div></div>
   <div class="card" id="preCard"><div class="ch"><h3>Balk-presets</h3></div><div id="preBox"></div></div>
   <p class="empty" id="wsHint">Kies <b>Intern</b> om te analyseren wat er speelt, <b>Extern</b> voor een microfoon of geluidskaart, of open een track.</p>
 </section>
 <section class="page" data-page="vid" hidden>
+  <div class="card opmaak" data-opm><div class="ch"><h3>Opmaak van de modules in video's</h3><span class="small">Geldt voor Video maken, Eigen video + balk en de camera</span></div><div class="ed opmbox"></div></div>
   <div class="card" id="ovCard"><div class="ch"><h3>Eigen video + balk</h3><span class="small">Kies een video (bijv. uit je camera-app). Peilbalk analyseert het geluid en zet de balk over het beeld.</span></div>
    <div class="chips"><button class="chip big cur" id="ovPick">🎞 Video kiezen</button><span class="chips" id="ovLast"></span><span class="small" id="ovName"></span></div>
    <input type="file" id="fOwn" accept="video/*,.mp4,.mov,.webm,.m4v" hidden>
@@ -441,6 +445,7 @@ html[data-tab=cam] .barwrap{display:none}
     <button id="camRec" aria-label="Opnemen"></button>
     <div class="seg" id="camSz" title="Hoogte van de balk"><button data-z="1">S</button><button data-z="2">M</button><button data-z="3">L</button></div>
    </div>
+  <div class="card opmaak" data-opm><div class="ch"><h3>Opmaak van de modules in video's</h3><span class="small">Geldt voor Video maken, Eigen video + balk en de camera</span></div><div class="ed opmbox"></div></div>
   <div class="card"><div class="ch"><h3>Geluidsingang</h3></div><select class="b wide" id="camIn" title="Geluidsingang (bijv. je geluidskaart)"></select></div>
   <div class="card"><div class="ch"><h3>Modules in de camerabalk</h3></div><div class="ed" id="edCam"></div></div>
 </section>

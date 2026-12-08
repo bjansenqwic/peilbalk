@@ -40,6 +40,7 @@ function edRender(box,scope){if(!box)return;const m=SELM&&LAY.includes(SELM)?SEL
  $$('[data-e]',box).forEach(b=>b.onclick=()=>{const e=b.dataset.e,i=LAY.indexOf(m);
   if(e==='dup')dupMod(m);else if(e==='del')delMod(m);else if(e==='w'){m.w=d.w;m.el&&m.el.style.setProperty('--w',m.w+'px');save()}
   else if(e==='left'||e==='right'){const j=i+(e==='left'?-1:1);if(j<0||j>=LAY.length)return;[LAY[i],LAY[j]]=[LAY[j],LAY[i]];renderRow()}renderEd()})}
+function showEd(){if(TAB!=='ana')return;const c=$('edAnaCard'),ws=$('ws');if(c&&ws&&ws.scrollTop>c.offsetTop-8)ws.scrollTo({top:Math.max(0,c.offsetTop-8),behavior:'smooth'})}
 function renderEd(){if(TAB==='ana')edRender($('edAna'),'ana');else if(TAB==='cam')edRender($('edCam'),'cam')}
 
 /* --- module toevoegen en balk-presets --- */
@@ -70,3 +71,11 @@ async function srcRender(){const box=$('srcPanel');if(!box)return;const st=$('sr
  const pm=box.querySelector('[data-pm]');if(pm)pm.onclick=goExt;const pf=box.querySelector('[data-pf]');if(pf)pf.onclick=()=>$('fPhone').click()}
 
 setTab('ana');
+
+/* --- opmaak van modules in video's: indeling, kleurfilter, doorzichtigheid --- */
+var OPM=[{k:'vInd',l:'Indeling',o:[['auto','Automatisch'],['naast','Naast elkaar'],['onder','Onder elkaar']],d:'auto'},
+ {k:'vFlt',l:'Kleurfilter',o:[['geen','Geen'],['warm','Warm'],['ijs','IJs'],['neon','Neon'],['synth','Synth'],['vintage','Vintage'],['zw','Zwart-wit']],d:'geen'},
+ {k:'vOp',l:'Doorzichtig (over beeld)',o:[['1','Nee'],['0.85','Iets'],['0.7','Meer']],d:'1'}];
+function opmRender(){$$('[data-opm] .opmbox').forEach(box=>{box.innerHTML=OPM.map(x=>`<div class="opt"><span class="ol">${x.l}</span><div class="seg">${x.o.map(o=>`<button data-ok="${x.k}" data-ov="${o[0]}" class="${String(S[x.k]??x.d)===o[0]?'cur':''}">${o[1]}</button>`).join('')}</div></div>`).join('')+'<p class="small">Bij <b>Onder elkaar</b> over een video of camerabeeld sleep je het blok naar elke plek, ook naar links of rechts.</p>';
+ $$('[data-ok]',box).forEach(b=>b.onclick=()=>{const k=b.dataset.ok;S[k]=k==='vOp'?+b.dataset.ov:b.dataset.ov;save();opmRender();if(typeof vLayout==='function')vLayout();OV.key='';CAM.key='';if(OV.A&&!OV.busy)ovPreview()})})}
+opmRender();

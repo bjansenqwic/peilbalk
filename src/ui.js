@@ -79,7 +79,7 @@ let dragM=null,SELM=null;
 function renderRow(){const row=$('row');row.innerHTML='';row.className='row bar';for(const m of LAY)row.append(modEl(m));
  const add=document.createElement('button');add.className='add';add.textContent='+';add.title='Module of preset toevoegen';add.setAttribute('aria-label','Module toevoegen');add.onclick=()=>goCard('addCard');row.append(add);if(SELM&&!LAY.includes(SELM))SELM=null;markSel();setStream();save();if(isTab('vid'))vMods();renderEd();jgAfterRender()}
 function markSel(){for(const m of LAY)if(m.el)m.el.classList.toggle('sel',m===SELM)}
-function selMod(m){SELM=m;markSel();renderEd()}
+function selMod(m){SELM=m;markSel();renderEd();if(m)showEd()}
 function delMod(m){const i=LAY.indexOf(m);if(i<0)return;LAY.splice(i,1);SELM=LAY[Math.min(i,LAY.length-1)]||null;renderRow()}
 function dupMod(m){const i=LAY.indexOf(m),c=newMod(m.t,JSON.parse(JSON.stringify(m.s)),m.w,m.name?m.name+' kopie':'');LAY.splice(i+1,0,c);SELM=c;renderRow()}
 function renameMod(m){const b=m.el&&m.el.querySelector('.mh b');if(!b)return;selMod(m);b.contentEditable='true';b.focus();const r=document.createRange();r.selectNodeContents(b);const s=getSelection();s.removeAllRanges();s.addRange(r);
@@ -330,12 +330,12 @@ $('vLive').onclick=async()=>{if(V.on){vStop();return}$('vOut').hidden=true;await
 ['vFmt','vRes'].forEach(id=>$(id).onchange=vLayout);$('vTitle').oninput=()=>{delete $('vTitle').dataset.auto;vLayout()};$('vMon').onchange=setMon;
 
 /* ===== hoofdlus ===== */
-function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1,w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;return true}return false}
+function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h;return true}return false}
 let last=0;
 function frame(ts){requestAnimationFrame(frame);const raw=last?(ts-last)/1000:0;if(!V.on&&!(CAM.open)&&last&&raw<1/S.fps-.003)return;last=ts;const dt=Math.min(.1,raw);
- if(!E.off)grab(dt);const u=(devicePixelRatio||1)*S.z;
+ if(!E.off)grab(dt);const u=Math.min(2,devicePixelRatio||1)*S.z;
  if(CAM.open){camDraw(dt);return}
- for(const m of LAY){if(!m.cv||m.frz||m.cv.clientHeight<24||m.cv.clientWidth<24)continue;fit(m.cv);const g=m.cv.getContext('2d');MT[m.t].p(g,m.cv.width,m.cv.height,m,dt,m.T,u)}
+ if(isTab('ana'))for(const m of LAY){if(!m.cv||m.frz||m.cv.clientHeight<24||m.cv.clientWidth<24)continue;fit(m.cv);const g=m.cv.getContext('2d');MT[m.t].p(g,m.cv.width,m.cv.height,m,dt,m.T,u)}
  takeTick();if(E.track){$('tTime').textContent=fmtT(tpos())+' / '+fmtT(tdur())}drawOv();
  if(isTab('vid')){if(!E.off&&!(V.on&&V.kind==='fast'))vDraw(dt);if(V.on){$('vStat').textContent='● '+(V.kind==='fast'?'Video maken '+Math.round(V.prog*100)+'%'+(V.workers>1?' · '+V.workers+' kernen tegelijk':''):V.kind==='track'?'Video maken '+fmtT(tpos())+' / '+fmtT(tdur()):'Opnemen '+fmtT((performance.now()-V.t0)/1000))}else $('vStat').textContent=''}
  if(frame.n=(frame.n||0)+1,frame.n%15===0)refreshKeys()}

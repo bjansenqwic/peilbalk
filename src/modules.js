@@ -230,8 +230,8 @@ function paintRec(g,W,H,m,dt,T,u){if(!T.pl||T.pk!==W+'x'+H){T.pl=recPlate(W,H,u)
 const MODN={loud:'Luidheid',vu:'VU-meter',spec:'Spectrum',sgram:'Spectrogram',scope:'Oscilloscoop',img:'Stereobeeld',hist:'Luidheidsverloop',tuner:'Stemapparaat',rec:'Recorder'};
 const WT={sgram:1.3,spec:1,scope:.6,loud:.75,vu:.8,img:.9,hist:.8,tuner:.6,rec:.9};
 const VSZ=[0,.6,1,1.65];
-function vCells(W,H,mods,title){const U=Math.min(W,H)/1080,pad=Math.round(34*U),head=Math.round((title?112:64)*U),fm=!!S.vFrame,gap=Math.round((fm?18:12)*U),land=W>H*1.2,cols=mods.length>=3&&land?2:mods.length>=4&&W===H?2:1,rows=[];
- let cur=[];for(const m of mods){const z=m.vsz||2;if(cols>1&&z===3){if(cur.length)rows.push(cur);rows.push([m]);cur=[];continue}cur.push(m);if(cur.length>=cols){rows.push(cur);cur=[]}}if(cur.length)rows.push(cur);
+function vCells(W,H,mods,title){const U=Math.min(W,H)/1080,pad=Math.round(34*U),head=Math.round((title?112:64)*U),fm=!!S.vFrame,gap=Math.round((fm?18:12)*U),land=W>H*1.2,ind=S.vInd||'auto',cols=ind==='naast'?Math.max(1,mods.length):ind==='onder'?1:mods.length>=3&&land?2:mods.length>=4&&W===H?2:1,rows=[];
+ let cur=[];for(const m of mods){const z=m.vsz||2;if(cols>1&&z===3&&ind!=='naast'){if(cur.length)rows.push(cur);rows.push([m]);cur=[];continue}cur.push(m);if(cur.length>=cols){rows.push(cur);cur=[]}}if(cur.length)rows.push(cur);
  const rw=r=>Math.max(...r.map(m=>(WT[m.t]||1)*VSZ[m.vsz||2])),tw=rows.reduce((s,r)=>s+rw(r),0),avail=H-head-pad*2-gap*Math.max(0,rows.length-1);let y=pad+head;const cells=[],lab=fm?Math.round(24*U):0,fr=fm?Math.round(8*U):0;
  for(const r of rows){const h=Math.round(avail*rw(r)/tw),tot=W-2*pad-gap*(r.length-1),sz=r.reduce((s,m)=>s+VSZ[m.vsz||2],0);let x=pad;r.forEach(m=>{const w=Math.round(tot*VSZ[m.vsz||2]/sz),iw=w-2*fr,ih=h-lab-fr;cells.push({m,x:Math.round(x),y,w,h,ix:Math.round(x)+fr,iy:y+lab,iw,ih,T:{}});x+=w+gap});y+=h+gap}
  cells.need=needOf(mods);cells.frame=fm;return cells}
@@ -243,10 +243,12 @@ function vStatic(W,H,cells,title){const c=mkCanvas(W,H),g=c.getContext('2d'),U=M
  if(title){g.fillStyle='#f2f4f8';g.font=fnt(44*U,'600');let t=title;while(g.measureText(t).width>W*.6&&t.length>3)t=t.slice(0,-2);if(t!==title)t+='…';g.fillText(t,pad,pad+42*U)}
  if(cells.frame)for(const k of cells){const fg=g.createLinearGradient(0,k.y,0,k.y+k.h);fg.addColorStop(0,S.look==='hw'?'#24262c':'#2d2d2d');fg.addColorStop(1,S.look==='hw'?'#16171b':'#2d2d2d');g.fillStyle=fg;rrect(g,k.x,k.y,k.w,k.h,10*U);g.fill();g.fillStyle='rgba(255,255,255,.07)';g.fillRect(k.x+10*U,k.y,k.w-20*U,1);g.fillStyle='rgba(220,228,240,.75)';g.font=fnt(15*U,'600');g.fillText(MODN[k.m.t]||'',k.x+12*U,k.y+17*U)}
  if(!cells.length){g.fillStyle='rgba(255,255,255,.5)';g.font=fnt(28*U);g.textAlign='center';g.fillText('Kies welke modules in beeld komen',W/2,H/2);g.textAlign='left'}return c}
+const VFLT={geen:'',warm:'sepia(.28) saturate(1.4) hue-rotate(-10deg) brightness(1.04)',ijs:'saturate(1.2) hue-rotate(190deg) brightness(1.05)',neon:'saturate(2) contrast(1.18) brightness(1.08)',synth:'hue-rotate(-62deg) saturate(1.6) contrast(1.05)',zw:'grayscale(1) contrast(1.2)',vintage:'sepia(.6) saturate(1.25) contrast(.92) brightness(.98)'};
+function vFilter(g,x,y,w,h){const f=VFLT[S.vFlt||'geen'];if(!f||!('filter' in g))return;g.save();g.filter=f;g.drawImage(g.canvas,x,y,w,h,x,y,w,h);g.restore()}
 function vCompose(g,W,H,cells,title,sub,dt){const U=Math.min(W,H)/1080,pad=Math.round(34*U),key=W+'x'+H+'|'+title;if(!cells.st||cells.stk!==key){cells.st=vStatic(W,H,cells,title);cells.stk=key}
  g.drawImage(cells.st,0,0);g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='rgba(220,228,240,.6)';g.font=mfnt(24*U);if(sub)g.fillText(sub,pad,pad+(title?84:30)*U);
  g.textAlign='right';g.fillStyle=C.acc;g.font=mfnt(40*U,'600');g.fillText(f1(LM.s)+' LUFS',W-pad,pad+40*U);g.fillStyle='rgba(220,228,240,.6)';g.font=mfnt(20*U);g.fillText('kort · I '+f1(LM.i)+' · TP '+f1(LM.tpMax),W-pad,pad+(title?80:64)*U);g.textAlign='left';
- for(const c of cells)cellPaint(c,dt,g)}
+ for(const c of cells)cellPaint(c,dt,g);vFilter(g,0,0,W,H)}
 
 /* ===== moduletypes ===== */
 const MAXO=[[20000,'20 kHz'],[16000,'16 kHz'],[10000,'10 kHz'],[5000,'5 kHz']];
