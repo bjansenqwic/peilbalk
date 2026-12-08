@@ -63,3 +63,14 @@ Let op: na het wisselen van sleutel moet je de app één keer verwijderen en opn
 ### Bibliotheken
 - [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT) voor het schrijven van MP4-video's.
 - [mp4box.js](https://github.com/gpac/mp4box.js) (BSD-3-Clause, `lib/mp4box.LICENSE`) voor het snel uitpakken van eigen video's bij *Eigen video + balk*.
+
+## Mac: app en plugin voor Ableton
+
+Elke push bouwt automatisch (GitHub Actions, `.github/workflows/mac.yml`) en zet de nieuwste versie bij de release **mac-latest**:
+
+- **App:** <https://github.com/bjansenqwic/peilbalk/releases/download/mac-latest/Peilbalk-mac.dmg> (Apple Silicon en Intel). Electron met dezelfde webcode; **Intern** neemt het systeemgeluid van je Mac op (macOS 14.2 of nieuwer). Video's en opnames komen in *Films › Peilbalk* en *Muziek › Peilbalk*.
+- **Plugin:** <https://github.com/bjansenqwic/peilbalk/releases/download/mac-latest/Peilbalk-plugin-mac.zip>: VST3 en AU (JUCE 8), met de Peilbalk-interface en het tape-effect als automatiseerbare parameters. Installeren met het meegeleverde script; zie `plugin/dist/LEESMIJ.txt`.
+
+Openen zonder Apple Developer-account: de app is ad-hoc ondertekend. Open hem de eerste keer met rechtermuisknop › Open, of via Systeeminstellingen › Privacy en beveiliging › "Open toch".
+
+De plugin gebruikt JUCE onder de AGPLv3-licentie; het tape-effect (`plugin/Source/Tape.h`) is een directe vertaling van `TapeCore` in `src/core.js`.

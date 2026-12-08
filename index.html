@@ -4087,6 +4087,7 @@ function plInit(){document.documentElement.classList.add('plugin');
  be.addEventListener('pcm',async e=>{if(!e||!e.d)return;if(!PL.node||Math.abs(e.sr-PL.sr)>1){if(PL.busy)return;PL.busy=true;try{await plFeed(e.sr||48000)}finally{PL.busy=false}}PL.node.push(e.d)});
  be.addEventListener('params',plParams);
  setTab('ana');setTimeout(()=>be.emitEvent('pb',{type:'ready'}),50)}
+window.__pbState=()=>JSON.stringify({plugin:PLUGIN,mods:document.querySelectorAll('#row .mod').length,tabs:[...document.querySelectorAll('#tabbar button')].filter(b=>b.offsetParent).map(b=>b.dataset.tab),ctx:E.ctx?E.ctx.state:'geen',feed:!!PL.node,sr:PL.sr,active:E.active,kort:isFinite(LM.s)?+LM.s.toFixed(1):null,piek:isFinite(LM.tpMax)?+LM.tpMax.toFixed(1):null,worklet:E.feedOk===1});
 if(PLUGIN)setTimeout(plInit,0);
 /* ===== bestanden opslaan (ook in de online versie) ===== */
 let DLN=null;setTimeout(async()=>{try{if(window.claude&&claude.use)DLN=await claude.use('downloads')}catch(e){}},0);

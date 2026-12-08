@@ -78,6 +78,22 @@ void PeilbalkEditor::timerCallback()
     }
     if (paramsDirty.exchange (false)) sendParams();
 
+    // zelftest voor de build (alleen met PEILBALK_SELFTEST=pad): na 4 s de staat van de webinterface wegschrijven
+    if (! selfTestDone && ++selfTestTicks > 45)
+    {
+        selfTestDone = true;
+        const auto out = juce::SystemStats::getEnvironmentVariable ("PEILBALK_SELFTEST", {});
+        if (out.isNotEmpty())
+            web->evaluateJavascript ("window.__pbState ? window.__pbState() : 'geen __pbState'",
+                                     [out] (juce::WebBrowserComponent::EvaluationResult r)
+                                     {
+                                         juce::String txt;
+                                         if (auto* v = r.getResult()) txt = v->toString();
+                                         else if (auto* e = r.getError()) txt = "FOUT: " + e->message;
+                                         juce::File (out).replaceWithText (txt);
+                                     });
+    }
+
     const int maxFrames = 16384;
     if ((int) bl.size() < maxFrames) { bl.resize ((size_t) maxFrames); br.resize ((size_t) maxFrames); }
     const int n = proc.readAnalysis (bl.data(), br.data(), maxFrames);
